@@ -1,0 +1,35 @@
+# Local pod: the app plus a throwaway Postgres. No volume, so `make reset` (or removing the pod) wipes all progress.
+# Run with:  podman kube play --replace deploy/pod.yaml   (see Makefile)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: harec
+  labels:
+    app: harec-journey
+spec:
+  restartPolicy: Always
+  containers:
+    - name: db
+      image: docker.io/library/postgres:17-alpine
+      env:
+        - name: POSTGRES_USER
+          value: harec
+        - name: POSTGRES_PASSWORD
+          value: harec
+        - name: POSTGRES_DB
+          value: harec
+    - name: app
+      image: localhost/harec-journey:latest
+      env:
+        # containers in a pod share localhost; the app retries until Postgres accepts connections
+        - name: DATABASE_URL
+          value: postgres://harec:harec@127.0.0.1:5432/harec
+        # must match the URL in the browser, or SvelteKit rejects form posts (CSRF protection)
+        - name: ORIGIN
+          value: http://localhost:8731
+        - name: PORT
+          value: "3000"
+      ports:
+        - containerPort: 3000
+          hostPort: 8731
+          hostIP: 127.0.0.1
