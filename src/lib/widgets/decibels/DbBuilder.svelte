@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { exactRatio, ratioOf, ratioText, recipe, signed } from '#lib/content/data/decibels';
 
 	const w = useWidget();
@@ -64,10 +65,10 @@
 	});
 
 	function hop(d: number) {
-		const from = db;
+		const before = routeRatio;
 		steps = [...steps, d];
 		const r = d === 10 ? 'multiplies the power by 10' : d === 3 ? 'doubles the power' : d === -3 ? 'halves the power' : 'divides the power by 10';
-		note = `${signed(d)} dB ${r}: ${ratioText(ratioOf(from))} → ${ratioText(ratioOf(from + d))}.`;
+		note = `${signed(d)} dB ${r}: ${ratioText(before)} → ${ratioText(routeRatio)}.`;
 	}
 	function undo() {
 		steps = steps.slice(0, -1);
@@ -170,7 +171,7 @@
 			{shortest} dB, which gives {ratioText(tableRatio)}. The true value is {ratioText(trueRatio)}: both are close, and the exam uses the table’s.
 		</p>
 	{/if}
-	<p class="small status" aria-live="polite">{note}</p>
+	<p class="small status" aria-live="polite"><AbbrText text={note} /></p>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}

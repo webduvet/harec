@@ -14,6 +14,7 @@
 		type Ledger
 	} from '#lib/waves/feedlines-line';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { useNarrow } from './narrow.svelte';
 
 	const w = useWidget();
@@ -58,6 +59,8 @@
 		{ id: 'fool', text: 'Fooled by the feeder: make the SWR at the antenna 6 or more while the meter at the transmitter shows less than 2.' }
 	];
 	let achieved = $state<Record<string, boolean>>({});
+	/** the first mission's settings, but skipped to the end: say why it didn't tick */
+	const skipNoted = $derived(!Number.isFinite(ledger.trips) && cableId === 'ideal' && swr === 3 && !achieved.lost);
 	function check() {
 		// trip by trip only: "Skip to the end" shows the answer but doesn't count
 		if (cableId === 'ideal' && swr === 3 && Number.isFinite(ledger.trips) && ledger.antenna >= 99) achieved.lost = true;
@@ -119,7 +122,7 @@
 			</div>
 		</div>
 		<div class="grp">
-			<span class="small"><b>SWR at the antenna</b></span>
+			<span class="small"><b><Abbr t="SWR" /> at the antenna</b></span>
 			<div class="chips">
 				{#each SWRS as s (s)}
 					<button class={['btn', 'small', swr === s ? 'primary' : 'ghost']} onclick={() => set(() => (swr = s))}>{s}</button>
@@ -175,7 +178,7 @@
 		{/if}
 	</svg>
 
-	<p class="small cap-line">{len} m of {cable.name}{cableId === 'ideal' ? '' : ` · loses ${cable.loss[band]} dB per 100 m at ${band} MHz`}</p>
+	<p class="small cap-line">{len} m of {cableId === 'ideal' ? 'ideal line (no loss)' : cable.name}{cableId === 'ideal' ? '' : ` · loses ${cable.loss[band]} dB per 100 m at ${band} MHz`}</p>
 
 	<div class="row" style="--gap: 0.5rem">
 		<button class="btn small primary" onclick={trip} disabled={done}>Next trip ▸</button>
@@ -183,6 +186,10 @@
 		<button class="btn small ghost" onclick={() => (ledger = ledgerStart(P))}>Send a new burst</button>
 		<span class="tiny muted">{Number.isFinite(ledger.trips) ? `Trips so far: ${ledger.trips}` : 'Skipped to the end: every trip done'}</span>
 	</div>
+
+	{#if skipNoted}
+		<p class="tiny note" aria-live="polite">Skipping doesn’t tick the first mission: send a new burst and follow it with “Next trip”.</p>
+	{/if}
 
 	<div class="ledger">
 		<p class="eyebrow">Where 100 W of transmitter energy ends up</p>
@@ -219,7 +226,7 @@
 	<div class="facts small">
 		<div><span class="k">Feeder’s own loss (matched)</span><b class="mono">{db(matched)} dB</b></div>
 		<div><span class="k">Total loss at this SWR</span><b class="mono">{db(total)} dB</b> <span class="tiny muted">(+{db(extra)} dB from the mismatch)</span></div>
-		<div><span class="k">SWR at the antenna → at the transmitter end</span><b class="mono">{swr} → {atTx.toFixed(1)}</b></div>
+		<div><span class="k"><Abbr t="SWR" /> at the antenna → at the transmitter end</span><b class="mono">{swr} → {atTx.toFixed(1)}</b></div>
 		<div>
 			<span class="k">Meter at the transmitter end (sending steadily)</span>
 			<b class="mono">forward {W(meter.fwd)} W · reflected {W(meter.ref)} W</b>
@@ -243,7 +250,7 @@
 
 	<ul class="missions" aria-live="polite">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

@@ -3,6 +3,7 @@
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { plotPath } from '#lib/waves/wave';
 	import { bitRate, bitsPerSymbol, toSymbols } from '#lib/waves/modulation-math';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -58,6 +59,13 @@
 	let verdict = $state<'right' | 'wrong' | 'shown' | null>(null);
 	let decoded = $state(false);
 	const want = $derived(puzzle.map((v) => code(v, 2)).join(''));
+	/** which of the three symbols have a wrong pair of bits, as words */
+	const wrongSymbols = $derived.by(() => {
+		const bad = puzzle.map((_, i) => i).filter((i) => `${guess[2 * i]}${guess[2 * i + 1]}` !== want.slice(2 * i, 2 * i + 2));
+		const names = bad.map((i) => String(i + 1));
+		if (names.length === 3) return 'All three symbols are off.';
+		return names.length === 2 ? `Symbols ${names[0]} and ${names[1]} are off.` : `Symbol ${names[0]} is off.`;
+	});
 	function flip(i: number) {
 		if (verdict === 'right' || verdict === 'shown') return;
 		guess[i] = guess[i] ? 0 : 1;
@@ -94,8 +102,8 @@
 		<div>
 			<span class="small">Send with</span>
 			<div class="row" style="--gap: 0.25rem" role="group" aria-label="Kind of keying">
-				<button class={['btn', 'small', kind === 'fsk' && 'primary']} aria-pressed={kind === 'fsk'} onclick={() => (kind = 'fsk')}>tones (FSK)</button>
-				<button class={['btn', 'small', kind === 'psk' && 'primary']} aria-pressed={kind === 'psk'} onclick={() => (kind = 'psk')}>phases (PSK)</button>
+				<button class={['btn', 'small', kind === 'fsk' && 'primary']} aria-pressed={kind === 'fsk'} onclick={() => (kind = 'fsk')}><span><AbbrText text="tones (FSK)" interactive={false} /></span></button>
+				<button class={['btn', 'small', kind === 'psk' && 'primary']} aria-pressed={kind === 'psk'} onclick={() => (kind = 'psk')}><span><AbbrText text="phases (PSK)" interactive={false} /></span></button>
 			</div>
 		</div>
 		<div>
@@ -177,7 +185,7 @@
 	</p>
 
 	<div class="puzzle">
-		<p class="small"><b>Decode a 4-PSK message.</b> Three symbols arrive. Use the 4-PSK code book (0° → 00, 90° → 01, 180° → 10, 270° → 11) and set the six bits.</p>
+		<p class="small"><b><AbbrText text="Decode a 4-PSK message." /></b> Three symbols arrive. Use the 4-<AbbrText text="PSK" /> code book (0° → 00, 90° → 01, 180° → 10, 270° → 11) and set the six bits.</p>
 		<div class="row" style="--gap: 1rem; align-items: center; flex-wrap: wrap">
 			<svg viewBox="0 0 180 70" class="pz" role="img" aria-label="Three received phases: {puzzle.map((v) => `${v * 90} degrees`).join(', ')}">
 				{#each puzzle as v, i (i)}
@@ -205,7 +213,7 @@
 		{#if verdict}
 			<p class={['small', 'status', verdict === 'right' ? 'good' : verdict === 'wrong' ? 'bad' : 'info']} aria-live="polite">
 				{#if verdict === 'wrong'}
-					Not quite. Look up each arrow’s angle in the code book: each one gives two bits.
+					Not quite. {wrongSymbols} Look up each arrow’s angle in the code book: each one gives two bits.
 				{:else}
 					{verdict === 'right' ? '✓ Right! ' : ''}{puzzle.map((v) => `${v * 90}° → ${code(v, 2)}`).join(', ')}: the message is {want.match(/../g)!.join(' ')}. Six bits in three symbols.
 				{/if}
@@ -215,7 +223,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as ms (ms.id)}
-			<li class={{ done: achieved[ms.id] }}><span aria-hidden="true">{achieved[ms.id] ? '✓' : '○'}</span> {ms.text}</li>
+			<li class={{ done: achieved[ms.id] }}><span aria-hidden="true">{achieved[ms.id] ? '✓' : '○'}</span> <AbbrText text={ms.text} /></li>
 		{/each}
 	</ul>
 </div>
@@ -332,8 +340,6 @@
 	.cap {
 		font-size: 0.7rem;
 		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
 		color: var(--muted);
 		margin: 0 0 0.2rem;
 	}

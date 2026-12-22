@@ -31,13 +31,17 @@ export function layers(c: Conditions): Layer[] {
 	const s = Math.max(0, Math.min(1, c.solar));
 	if (c.day) {
 		return [
-			{ name: 'D', h: D_HEIGHT, from: 55, to: 90, fo: 0, reflects: false },
+			{ name: 'D', h: D_HEIGHT, from: 50, to: 90, fo: 0, reflects: false },
 			{ name: 'E', h: 110, from: 95, to: 135, fo: 2.8 + 1.2 * s, reflects: true },
 			{ name: 'F1', h: 200, from: 165, to: 230, fo: 3.8 + 1.0 * s, reflects: false },
 			{ name: 'F2', h: 300, from: 250, to: 400, fo: 5 + 7 * s, reflects: true }
 		];
 	}
-	return [{ name: 'F', h: 350, from: 290, to: 450, fo: 2.8 + 3.2 * s, reflects: true }];
+	return [
+		// the E layer stays overnight, but too weak to matter in this model
+		{ name: 'E', h: 110, from: 95, to: 125, fo: 0, reflects: false },
+		{ name: 'F', h: 350, from: 300, to: 450, fo: 2.8 + 3.2 * s, reflects: true }
+	];
 }
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -56,6 +60,22 @@ export function halfHopAngle(beta: number, h: number): number {
 export function muf(layer: Layer, betaDeg: number): number {
 	if (!layer.reflects) return 0;
 	return layer.fo / Math.cos(incidence(rad(betaDeg), layer.h));
+}
+
+/**
+ * Skip distance: the closest a sky wave comes down on this frequency, over all elevation angles, km.
+ * About 0 when even a ray sent straight up returns; null when nothing returns at any angle.
+ */
+export function skipDistanceKm(fMHz: number, c: Conditions): number | null {
+	const reflecting = layers(c).filter((l) => l.reflects);
+	let best: number | null = null;
+	for (let beta = 1; beta <= 90; beta += 0.25) {
+		const layer = reflecting.find((l) => fMHz <= muf(l, beta));
+		if (!layer) continue;
+		const km = 2 * RE * halfHopAngle(rad(beta), layer.h);
+		if (best === null || km < best) best = km;
+	}
+	return best;
 }
 
 /** D-layer absorption for one pass through it, dB. Grows as 1/f² and with a slanting path. */

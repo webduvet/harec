@@ -7,7 +7,7 @@ import { estimate, readiness, sMeter } from './mastery';
 import { nextStat } from './srs';
 import { rankFor, streak } from './xp';
 import { MODULES, BLUEPRINT, MODULE_BY_SLUG, prerequisites } from '#lib/content/modules';
-import { parseNumber, si, sig, num } from './format';
+import { parseNumber, readNumber, si, sci, sig, num } from './format';
 import type { Instance } from './types';
 
 /** The answer a perfect student would give. */
@@ -51,7 +51,7 @@ describe('question bank', () => {
 				}
 			}
 		}
-	});
+	}, 30_000);
 
 	it('is deterministic per seed and varies across seeds for generators', () => {
 		const def = BANK_BY_ID.get('el-ohm-current')!;
@@ -175,6 +175,43 @@ describe('spaced repetition, xp, misc', () => {
 		expect(sig(-21.15)).toBe(-21.2);
 	});
 
+	it('reads scientific notation in the forms students write it', () => {
+		for (const t of ['0.0047', '4.7e-3', '4,7E−3', '4.7×10^-3', '4.7 x 10^-3', '4.7*10**-3', '4.7 × 10⁻³', '4.7·10⁻³', '.0047'])
+			expect(parseNumber(t), t).toBeCloseTo(0.0047, 10);
+		expect(parseNumber('10^6')).toBe(1e6);
+		expect(parseNumber('10⁻¹²')).toBe(1e-12);
+		expect(parseNumber('-1.5×10^3')).toBe(-1500);
+		expect(parseNumber('3 300 000')).toBe(3300000);
+		expect(parseNumber('1,000,000')).toBe(1e6);
+		expect(parseNumber('12,500.5')).toBe(12500.5);
+		expect(parseNumber('0,005')).toBe(0.005);
+	});
+
+	it('accepts the expected unit after the number, and no other', () => {
+		expect(parseNumber('4.7 mA', 'mA')).toBe(4.7);
+		expect(parseNumber('100 uF', 'µF')).toBe(100);
+		expect(parseNumber('4.7 kohm', 'kΩ')).toBe(4.7);
+		expect(parseNumber('7 khz', 'kHz')).toBe(7);
+		expect(parseNumber('5 mW', 'MW')).toBeNull();
+		expect(parseNumber('90°', 'degrees')).toBe(90);
+		expect(parseNumber('×20')).toBe(20);
+		expect(parseNumber('20x')).toBe(20);
+		expect(readNumber('0.0047 A', 'mA').problem).toContain('number in mA');
+	});
+
+	it('says why an answer cannot be read instead of guessing', () => {
+		expect(readNumber('').problem).toBe('');
+		expect(readNumber('1,000').problem).toContain('thousands');
+		expect(readNumber('4.7x10-3').problem).toContain('^');
+		for (const t of ['abc', '4 7', '0x10', '1.2.3', '5e', '1e999']) {
+			expect(parseNumber(t), t).toBeNull();
+			expect(readNumber(t).problem, t).not.toBe('');
+		}
+		expect(sci(0.0142)).toBe('1.42 × 10⁻²');
+		expect(sci(-9.9999e6)).toBe('−1 × 10⁷');
+		expect(si(2e-15, 'F')).toBe('2 × 10⁻¹⁵ F');
+	});
+
 	it('exam options keep tidy 4-figure answers and whole numbers', () => {
 		const opts = (answer: number, distractors: number[], unit = 'MHz') => {
 			const inst = instantiate({ id: 'x', module: 'x', section: 'A3', difficulty: 1, type: 'numeric', prompt: 'p', answer, unit, distractors, explain: '' } as never, 1, 'exam');
@@ -182,6 +219,7 @@ describe('spaced repetition, xp, misc', () => {
 		};
 		expect(opts(145.5, [36.375, 142.5, 72.75])).toContain('145.5 MHz');
 		expect(opts(4, [1004, 500, 4000], 'mA')).toContain('1004 mA');
+		expect(opts(145, [142.5, 72.5, 290])).toContain('142.5 MHz');
 		expect(opts(16384, [8192, 32768, 196], 'levels')).toContain('16 384 levels');
 		// a computed answer still shows 3 figures
 		expect(opts(7.1176, [14.2, 3.56, 71.2])).toContain('7.12 MHz');

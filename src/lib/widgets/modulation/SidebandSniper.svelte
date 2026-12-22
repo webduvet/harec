@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
-	import { parseNumber } from '#lib/quiz/format';
+	import { parseNumber, plain } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -46,6 +48,8 @@
 	let result = $state<'right' | 'wrong' | 'shown' | null>(null);
 	let solved = $state<Partial<Record<Kind, boolean>>>({});
 	let typed = $state('');
+	/** what happened to the last typed frequency */
+	let note = $state('');
 
 	const answers = $derived(
 		p.kind === 'voice' ? [p.c - p.tones[1], p.c + p.tones[1]] : p.tones.flatMap((t) => [p.c - t, p.c + t]).sort((a, b) => a - b)
@@ -79,6 +83,7 @@
 		const near = marks.findIndex((m) => Math.abs(m - f) < 0.3);
 		marks = near >= 0 ? marks.filter((_, i) => i !== near) : [...marks, f].sort((a, b) => a - b);
 		result = null;
+		note = '';
 	}
 	// a click, not pointerdown: on a phone, a finger that lands on the plot to scroll the page must not drop a mark
 	function tap(e: MouseEvent) {
@@ -89,14 +94,26 @@
 	}
 	function addTyped(e: Event) {
 		e.preventDefault();
-		const v = parseNumber(typed);
-		if (v === null) return;
-		toggle(v);
+		if (reveal) return;
+		const v = parseNumber(typed, 'kHz');
+		if (v === null) return; // the note under the box already says why
+		const f = snap(v);
+		if (Math.abs(f - p.c) > SPAN) {
+			note = `${plain(v, 10)} is off this plot. Type a frequency in kHz between ${fmt(p.c - SPAN)} and ${fmt(p.c + SPAN)}.`;
+			return;
+		}
+		// “Add mark” never removes one: tapping the plot does that
+		if (marks.some((m) => Math.abs(m - f) < 0.3)) note = `There is already a mark at ${fmt(f)} kHz. Tap it on the plot to remove it.`;
+		else {
+			toggle(f);
+			note = f === v ? `Mark added at ${fmt(f)} kHz.` : `Mark added at ${fmt(f)} kHz (marks snap to the nearest 0.5 kHz).`;
+		}
 		typed = '';
 	}
 	const hit = (m: number) => answers.some((a) => Math.abs(a - m) < 0.26);
 	function check() {
 		const ok = marks.length === answers.length && marks.every(hit);
+		note = '';
 		result = ok ? 'right' : 'wrong';
 		if (ok) {
 			solved[p.kind] = true;
@@ -115,6 +132,8 @@
 			p = { kind, c, tones };
 		}
 		marks = [];
+		typed = '';
+		note = '';
 		result = null;
 	}
 
@@ -143,7 +162,7 @@
 </script>
 
 <div class="ss">
-	<p class="q">{question}</p>
+	<p class="q"><AbbrText text={question} /></p>
 	<div class="plot">
 		<svg viewBox="0 0 620 262" role="img" aria-label={aria}>
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -200,9 +219,11 @@
 
 	<form class="row typed" style="--gap: 0.4rem" onsubmit={addTyped}>
 		<label class="small" for="ss-typed">or type a frequency</label>
-		<input id="ss-typed" class="mono" bind:value={typed} inputmode="decimal" autocomplete="off" aria-label="Frequency in kilohertz to mark" disabled={reveal} />
+		<input id="ss-typed" class="mono" bind:value={typed} oninput={() => (note = '')} inputmode="text" autocomplete="off" aria-label="Frequency in kilohertz to mark" disabled={reveal} />
 		<span class="small mono">kHz</span>
 		<button class="btn small" disabled={reveal || !typed.trim()}>Add mark</button>
+		{#if !reveal}<NumberNote text={typed} unit="kHz" />{/if}
+		<span class="tiny muted note" aria-live="polite">{reveal ? '' : note}</span>
 	</form>
 
 	<div class="row actions" style="--gap: 0.5rem">
@@ -326,6 +347,9 @@
 	}
 	.typed input {
 		width: 6.5rem;
+	}
+	.typed .note {
+		flex-basis: 100%;
 	}
 	.status {
 		padding: 0.5rem 0.75rem;

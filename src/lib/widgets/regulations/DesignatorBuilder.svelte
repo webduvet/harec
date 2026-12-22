@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 	import { DESIGNATOR_SLOTS, DESIGNATOR_TASKS, knownAs } from '#lib/content/data/regulations';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -51,7 +52,10 @@
 			if (!wrong.length) {
 				built[buildAt] = true;
 				feedback = { ok: true, text: `✓ ${code}: ${knownAs(code) ?? 'correct'}.` };
-			} else feedback = { ok: false, text: `Not yet: the ${wrong.map((i) => ORD[i]).join(' and ')} character${wrong.length > 1 ? 's are' : ' is'} wrong.` };
+			} else {
+				const which = wrong.length === 3 ? 'all three characters are' : `the ${wrong.map((i) => ORD[i]).join(' and ')} character${wrong.length > 1 ? 's are' : ' is'}`;
+				feedback = { ok: false, text: `Not yet: ${which} wrong.` };
+			}
 			return;
 		}
 		if (!wrong.length) {
@@ -86,7 +90,7 @@
 		{#if mode === 'build'}
 			{#if task}
 				<p class="eyebrow">Build {buildAt + 1} of {BUILD.length}</p>
-				<p class="desc">{task.text}</p>
+				<p class="desc"><AbbrText text={task.text} /></p>
 			{:else}
 				<p class="eyebrow">All five built</p>
 				<p class="desc">Now the blind round: the labels disappear, and one mistake ends it.</p>
@@ -101,7 +105,7 @@
 			<button class="btn small primary" onclick={() => startBlind(true)}>New blind round</button>
 		{:else if task}
 			<p class="eyebrow">Blind round · {blindAt + 1} of 3 · labels hidden</p>
-			<p class="desc">{task.text}</p>
+			<p class="desc"><AbbrText text={task.text} /></p>
 		{/if}
 	</div>
 
@@ -132,9 +136,11 @@
 		<div class="say">
 			{#if showHelp && complete}
 				<p class="small">
-					{#each parts as p, i (i)}{#if p}<b>{p.s}</b> {p.long}{i < 2 ? ' · ' : ''}{/if}{/each}
+					{#each parts as p, i (i)}{#if p}<b>{p.s}</b> <AbbrText text={p.long} />{i < 2 ? ' · ' : ''}{/if}{/each}
 				</p>
-				<p class="small known">{knownAs(code) ? `Known as: ${knownAs(code)}` : 'Not one of the common amateur designators.'}</p>
+				<p class="small known">
+					<AbbrText text={knownAs(code) ? `Known as: ${knownAs(code)}` : 'Not one of the common amateur designators.'} />
+				</p>
 			{:else if !complete}
 				<p class="small muted">Pick one option in each column.</p>
 			{:else}
@@ -143,7 +149,9 @@
 		</div>
 		{#if task}<button class="btn primary small" onclick={check} disabled={!complete}>Check</button>{/if}
 	</div>
-	{#if feedback}<p class={['small', 'fb', feedback.ok ? 'good' : 'bad']}>{feedback.text}</p>{/if}
+	<div aria-live="polite">
+		{#if feedback}<p class={['small', 'fb', feedback.ok ? 'good' : 'bad']}><AbbrText text={feedback.text} /></p>{/if}
+	</div>
 
 	{#if showHelp}
 		<figure>
@@ -167,7 +175,7 @@
 
 	<ul class="missions">
 		{#each BUILD as b, i (i)}
-			<li class={{ done: built[i] }}><span aria-hidden="true">{built[i] ? '✓' : '○'}</span> {built[i] ? b.code : '???'}: {b.text}</li>
+			<li class={{ done: built[i] }}><span aria-hidden="true">{built[i] ? '✓' : '○'}</span> {built[i] ? b.code : '???'}: <AbbrText text={b.text} /></li>
 		{/each}
 		<li class={{ done: blindPassed }}><span aria-hidden="true">{blindPassed ? '✓' : '○'}</span> A clean blind round (3 in a row, no labels)</li>
 	</ul>

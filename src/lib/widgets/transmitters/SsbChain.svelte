@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { plotPath } from '#lib/waves/wave';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import Chain from './Chain.svelte';
 	import { useNarrow } from './narrow.svelte';
 
@@ -109,10 +110,10 @@
 		<div class="blk anchor"><span>Microphone</span></div>
 	{:else}
 		<button class={['blk', probe === id && 'on']} aria-pressed={probe === id} onclick={() => (probe = id as Probe)}>
-			<span>{NAMES[id]}</span>
+			<span><AbbrText text={NAMES[id]} interactive={false} /></span>
 			{#if id === 'osc'}<span class="tiny mono">9.000 MHz</span>{/if}
 			{#if id === 'vfo'}<span class="tiny mono">{mhz(vfo)} MHz</span>{/if}
-			{#if id === 'filter'}<span class="tiny mono">{usb ? 'USB' : 'LSB'}</span>{/if}
+			{#if id === 'filter'}<span class="tiny mono"><AbbrText text={usb ? 'USB' : 'LSB'} interactive={false} /></span>{/if}
 			{#if id === 'mixer'}<span class="tiny">keeps {keep === 'sum' ? 'sum' : 'difference'}</span>{/if}
 			{#if probe === id}<span class="tiny probe">● probing</span>{/if}
 		</button>
@@ -140,14 +141,14 @@
 				aria-pressed={usb}
 				onclick={() => {
 					usb = true;
-				}}>USB</button
+				}}><AbbrText text="USB" interactive={false} /></button
 			>
 			<button
 				class={['btn', 'small', !usb && 'primary']}
 				aria-pressed={!usb}
 				onclick={() => {
 					usb = false;
-				}}>LSB</button
+				}}><AbbrText text="LSB" interactive={false} /></button
 			>
 		</div>
 		<div class="grp" role="group" aria-label="What the mixer's filter keeps">
@@ -155,18 +156,18 @@
 			<button class={['btn', 'small', keep === 'sum' && 'primary']} aria-pressed={keep === 'sum'} onclick={() => (keep = 'sum')}>sum</button>
 			<button class={['btn', 'small', keep === 'diff' && 'primary']} aria-pressed={keep === 'diff'} onclick={() => (keep = 'diff')}>difference</button>
 		</div>
-		<label class="vfo">
-			<span class="small">VFO <b class="mono">{mhz(vfo)} MHz</b></span>
+		<div class="vfo">
+			<span class="small"><AbbrText text="VFO" /> <b class="mono">{mhz(vfo)} MHz</b></span>
 			<span class="row" style="--gap: 0.35rem">
 				<button class="btn small ghost" onclick={() => (vfo = Math.max(4500, vfo - 10))} aria-label="VFO down 10 kilohertz">−10 kHz</button>
 				<input type="range" min="4500" max="5500" step="10" bind:value={vfo} aria-label="VFO frequency in kilohertz" />
 				<button class="btn small ghost" onclick={() => (vfo = Math.min(5500, vfo + 10))} aria-label="VFO up 10 kilohertz">+10 kHz</button>
 			</span>
-		</label>
+		</div>
 	</div>
 
 	<div class="panel">
-		<div class="ptitle"><b>Output of: {NAMES[probe]}</b><span class="chip">{power}</span></div>
+		<div class="ptitle"><b>Output of: <AbbrText text={NAMES[probe]} /></b><span class="chip">{power}</span></div>
 		<svg viewBox="0 0 {VW} 196" class={[nar.on && 'nar']} role="img" aria-label="Spectrum at the output of the {NAMES[probe]}. {said}">
 			{#each [0, -20, -40, -60] as db (db)}
 				<line x1={L} y1={Y(db)} x2={R} y2={Y(db)} class="grid" />
@@ -231,12 +232,12 @@
 				{/if}
 			{/if}
 		</svg>
-		<p class="small said" aria-live="polite">{said}</p>
+		<p class="small said" aria-live="polite"><AbbrText text={said ?? ''} /></p>
 	</div>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={[achieved[m.id] && 'done']}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={[achieved[m.id] && 'done']}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

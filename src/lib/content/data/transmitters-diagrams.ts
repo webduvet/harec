@@ -1,3 +1,5 @@
+import { abbrTitle, splitAbbr } from '../glossary';
+
 /**
  * Transmitter block diagrams for the transmitters module: one spec per diagram, shared by the lesson figures, the
  * "name the missing block" questions and the TxBuilder widget, so all three always agree.
@@ -324,7 +326,11 @@ function box(b: Stage, x: number, y: number, w: number, h: number, opts: Diagram
 	lines.forEach((t, i) => {
 		out += `<text x="${f1(cx)}" y="${f1(top + i * (fs + 2))}" class="${b.anchor ? 'txd-t txd-ta' : 'txd-t'}" text-anchor="middle">${esc(t)}</text>`;
 	});
-	return out;
+	// hovering a box whose name holds an abbreviation spells it out
+	const tips = splitAbbr(b.label)
+		.filter((r) => r.abbr)
+		.map((r) => `${r.abbr}: ${abbrTitle(r.abbr!)}`);
+	return tips.length ? `<g><title>${esc(tips.join(' '))}</title>${out}</g>` : out;
 }
 
 function antenna(x: number, y: number) {

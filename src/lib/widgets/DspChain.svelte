@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { quantise } from '#lib/waves/dsp';
 	import { plotPath } from '#lib/waves/wave';
@@ -58,11 +59,10 @@
 	});
 
 	const sound = $derived.by(() => {
-		const bits: string[] = [];
-		if (skipRcf) return 'harsh and buzzy: the staircase steps are themselves high-pitched noise';
-		bits.push(nr ? 'clean voice' : 'voice with a background hiss');
+		const bits: string[] = [nr ? 'clean voice' : 'voice with a background hiss'];
 		if (skipAaf) bits.push('plus a false low growl: the whine came back as an alias, and nothing can remove it now');
-		return bits.join(', ');
+		const heard = bits.join(', ');
+		return skipRcf ? `${heard}. It all sounds harsh and buzzy, because the staircase steps are themselves high-pitched noise` : heard;
 	});
 
 	const TEXT: Record<Id, () => string> = {
@@ -111,11 +111,12 @@
 				class={['stage', sel === s.id && 'on', ((s.id === 'aaf' && skipAaf) || (s.id === 'rcf' && skipRcf)) && 'skipped', (s.id === 'adc' || s.id === 'dsp' || s.id === 'dac') && 'digital']}
 				onclick={() => pick(s.id)}
 			>
-				<b>{s.name}</b><span>{(s.id === 'aaf' && skipAaf) || (s.id === 'rcf' && skipRcf) ? 'bypassed' : s.sub}</span>
+				<b><AbbrText text={s.name} interactive={false} /></b><span>{(s.id === 'aaf' && skipAaf) || (s.id === 'rcf' && skipRcf) ? 'bypassed' : s.sub}</span>
 			</button>
 		{/each}
 	</div>
 	<p class="tiny muted zones"><span class="z a">analogue</span><span class="z d">digital: just numbers</span><span class="z a">analogue</span></p>
+	<p class="tiny muted zones-narrow">Blue boxes are digital (just numbers). The others are analogue.</p>
 
 	<svg viewBox="0 0 600 160" role="img" aria-label="Signal at the {STAGES.find((s) => s.id === sel)?.name} stage">
 		<line x1={X0} y1="80" x2={X1} y2="80" class="zero" />
@@ -128,10 +129,10 @@
 			<path d={view.d} class={['sig', view.kind === 'stairs' && 'steps']} />
 		{/if}
 	</svg>
-	<p class="small explain" aria-live="polite">{TEXT[sel]()}</p>
+	<p class="small explain" aria-live="polite"><AbbrText text={TEXT[sel]()} /></p>
 
 	<div class="row toggles" style="--gap: 1.25rem">
-		<label class="row" style="--gap: 0.4rem"><input type="checkbox" bind:checked={nr} /> <span class="small">Noise reduction (DSP)</span></label>
+		<label class="row" style="--gap: 0.4rem"><input type="checkbox" bind:checked={nr} /> <span class="small"><AbbrText text="Noise reduction (DSP)" interactive={false} /></span></label>
 		<label class="row" style="--gap: 0.4rem"><input type="checkbox" bind:checked={skipAaf} /> <span class="small">Bypass the anti-aliasing filter</span></label>
 		<label class="row" style="--gap: 0.4rem"><input type="checkbox" bind:checked={skipRcf} /> <span class="small">Bypass the reconstruction filter</span></label>
 	</div>
@@ -200,6 +201,25 @@
 	.z.d {
 		color: var(--info);
 		font-weight: 600;
+	}
+	.zones-narrow {
+		display: none;
+		margin: 0.2rem 0 0;
+	}
+	/* on a phone the stages wrap onto several rows, where a label row underneath would point at the wrong boxes */
+	@media (max-width: 640px) {
+		.chain {
+			flex-wrap: wrap;
+		}
+		.stage {
+			min-width: 92px;
+		}
+		.zones {
+			display: none;
+		}
+		.zones-narrow {
+			display: block;
+		}
 	}
 	svg {
 		width: 100%;

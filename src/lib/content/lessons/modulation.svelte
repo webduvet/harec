@@ -97,7 +97,7 @@
 	</table>
 	</div>
 	<p>
-		FM and PM are close cousins (together they are called <b>angle modulation</b>), because nudging the phase of a wave briefly changes its
+		<Abbr t="FM" /> and <Abbr t="PM" /> are close cousins (together they are called <b>angle modulation</b>), because nudging the phase of a wave briefly changes its
 		frequency too.
 	</p>
 	<h3>Smooth messages and step messages</h3>
@@ -115,23 +115,23 @@
 	<h3>Mode or modulation?</h3>
 	<p>
 		Two terms that sound alike, and the exam likes to swap them. The <b>operating mode</b> says <i>what</i> you are sending and how it is coded:
-		<b>phone</b> (voice), CW (Morse), data (<Abbr t="RTTY" />, <Abbr t="FT8" />, <Abbr t="PSK31" />) or pictures (<Abbr t="SSTV" />). The
-		<b>type of modulation</b>, also called the <b>modulation scheme</b>, says <i>how</i> it rides on the carrier: AM, <Abbr t="SSB" />, FM, FSK,
-		PSK…
+		<b>phone</b> (voice), <Abbr t="CW" /> (Morse), data (<Abbr t="RTTY" />, <Abbr t="FT8" />, <Abbr t="PSK31" />) or pictures (<Abbr t="SSTV" />). The
+		<b>type of modulation</b>, also called the <b>modulation scheme</b>, says <i>how</i> it rides on the carrier: <Abbr t="AM" />, <Abbr t="SSB" />, <Abbr t="FM" />, <Abbr t="FSK" />,
+		<Abbr t="PSK" />…
 	</p>
 	<p class="example card">
 		A group of friends meets every evening on 3.72 MHz to swap news by voice, on single sideband. Operating mode: <b>phone</b>. Type of
-		modulation: <b>SSB</b>. When one of them joins later from a handheld on 2 m, the mode is still phone, but the modulation is now FM.
+		modulation: <b><Abbr t="SSB" /></b>. When one of them joins later from a handheld on 2 m, the mode is still phone, but the modulation is now <Abbr t="FM" />.
 	</p>
 	<Callout kind="analogy">
 		<p>
 			Think of a parcel and the van that delivers it. The operating mode is the parcel: a chat, a Morse message, a page of text. The type of
-			modulation is the van: AM, SSB, FM… The same parcel can travel in different vans, and one van can carry many kinds of parcel.
+			modulation is the van: <Abbr t="AM" />, <Abbr t="SSB" />, <Abbr t="FM" />… The same parcel can travel in different vans, and one van can carry many kinds of parcel.
 		</p>
 	</Callout>
 	<p>
 		Remember <b>emission designators</b> from <a href="/learn/regulations#emissions">Regulations</a>: three characters saying how a signal is
-		modulated, what kind of signal does the modulating, and what information it carries. Ordinary SSB voice is <span class="mono">J3E</span>:
+		modulated, what kind of signal does the modulating, and what information it carries. Ordinary <Abbr t="SSB" /> voice is <span class="mono">J3E</span>:
 		J = single sideband with the carrier removed, 3 = one analogue channel, E = telephony (speech). This module gives the designator of each
 		mode as you meet it, and the last section puts them all side by side.
 	</p>
@@ -176,17 +176,17 @@
 		Real audio is many tones at once, and each tone makes its own pair. So instead of two lines you get two <b>bands</b> of frequencies: the
 		<b>upper sideband</b> (<Abbr t="USB" />) above the carrier and the <b>lower sideband</b> (<Abbr t="LSB" />) below it. Each one is a complete
 		copy of your message. The lower one is a <b>mirror image</b>: low notes sit close to the carrier on both sides, and high notes sit furthest
-		away, above it in the USB and below it in the LSB.
+		away, above it in the <Abbr t="USB" /> and below it in the <Abbr t="LSB" />.
 	</p>
 	<Callout kind="analogy">
 		<p>
-			On a waterfall an AM signal looks like a butterfly: the carrier is the body, and the two sidebands are wings that mirror each other.
+			On a waterfall an <Abbr t="AM" /> signal looks like a butterfly: the carrier is the body, and the two sidebands are wings that mirror each other.
 			Remember the butterfly: in a moment we will start pulling it apart.
 		</p>
 	</Callout>
 	<p>
 		The <b>bandwidth</b> of a signal is the span from the lowest to the highest frequency it occupies: all its sidebands, plus the carrier if it
-		is sent. For AM, which has a sideband on each side, it is twice the highest audio frequency. Speech up to 3 kHz gives a 6 kHz wide signal.
+		is sent. For <Abbr t="AM" />, which has a sideband on each side, it is twice the highest audio frequency. Speech up to 3 kHz gives a 6 kHz wide signal.
 	</p>
 	<Formula block tex={'\\text{BW} = 2 \\times f_{\\text{mod}}'} symbols={AM_BW} label="AM" />
 	<Callout kind="analogy">
@@ -196,26 +196,27 @@
 		</p>
 	</Callout>
 	<p>
-		Notice that the AM carrier itself never changes, whatever you say. It carries <b>none</b> of the information; all of it is in the
+		Notice that the <Abbr t="AM" /> carrier itself never changes, whatever you say. It carries <b>none</b> of the information; all of it is in the
 		sidebands. Keep that in mind for <Abbr t="SSB" />.
 	</p>
 	<Widget id="sideband-sniper" title="Where do the sidebands go?" challenge="Solve all three puzzles.">
 		<SidebandSniper />
 	</Widget>
 	<p class="small muted">
-		The pictures here are zoomed right in. 6 kHz is only about 0.2 % of 3.7 MHz, so on a full-band view an AM signal is a narrow sliver.
+		The pictures here are zoomed right in. 6 kHz is only about 0.2 % of 3.7 MHz, so on a full-band view an <Abbr t="AM" /> signal is a narrow sliver.
 	</p>
 	<Callout kind="exam">
-		<p>AM bandwidth = 2 × the highest audio frequency. 3 kHz audio gives 6 kHz, not 3 kHz.</p>
+		<p><Abbr t="AM" /> bandwidth = 2 × the highest audio frequency. 3 kHz audio gives 6 kHz, not 3 kHz.</p>
 	</Callout>
 	<Drill title="Why a sum and a difference?" level="rabbit">
 		<p>
-			An AM transmitter effectively multiplies the carrier by the audio. Multiply two sine waves and, by a rule from trigonometry, you get
-			exactly two new ones, at the difference and the sum of their frequencies:
+			An <Abbr t="AM" /> transmitter effectively multiplies the carrier by “a steady value plus the audio”. The steady part simply gives the carrier back.
+			The audio part is one sine wave multiplied by another, and by a rule from trigonometry that gives exactly two new sine waves, at the difference
+			and the sum of their frequencies:
 		</p>
 		<Formula block tex={'\\sin a \\times \\sin b = \\tfrac{1}{2}\\cos(a - b) - \\tfrac{1}{2}\\cos(a + b)'} symbols={SUM_DIFF} />
 		<p>
-			Those are the lower and upper sidebands. The modulator also lets some of the original audio through, but that is far down at audio
+			Those are the lower and upper sidebands. A real modulator may also let some of the original audio through, but that is far down at audio
 			frequencies, a long way from the radio signal, and a filter removes it.
 		</p>
 	</Drill>
@@ -225,7 +226,7 @@
 
 <Block id="am" title="AM and modulation depth" gist="In AM the carrier’s strength follows the audio. The modulation index m says how deep the swings go: 100 % is the limit." ref="§11.4.1.2–11.4.1.3, 11.5">
 	<p>
-		Look at an AM signal on an oscilloscope and you see thousands of fast carrier cycles inside a slowly changing outline. That outline is the
+		Look at an <Abbr t="AM" /> signal on an oscilloscope and you see thousands of fast carrier cycles inside a slowly changing outline. That outline is the
 		<b>envelope</b>, and it traces the shape of the audio. The top edge and the bottom edge mirror each other.
 	</p>
 	{@render fig(envelopeFig)}
@@ -275,24 +276,24 @@
 			sound better: it makes you wider and harder to understand.
 		</p>
 	</Callout>
-	<h3>AM in the real world</h3>
+	<h3><Abbr t="AM" /> in the real world</h3>
 	<p>
 		Crackles from lightning (<Abbr t="QRN" />) add bumps to a signal’s strength, and fading (<Abbr t="QSB" />) makes it rise and fall (both
-		in <a href="/learn/qcodes#signal-codes">the Q-code signal reports</a>). In AM the strength <i>is</i> the message, so you hear every one of
+		in <a href="/learn/qcodes#signal-codes">the Q-code signal reports</a>). In <Abbr t="AM" /> the strength <i>is</i> the message, so you hear every one of
 		them.
 	</p>
 	<Callout kind="analogy">
 		<p>
 			A message written in the <i>thickness</i> of the ink is ruined by every smudge. A message written in the <i>colour</i> of the ink barely
-			notices smudges. AM writes in thickness; FM, coming soon, writes in colour.
+			notices smudges. <Abbr t="AM" /> writes in thickness; <Abbr t="FM" />, coming soon, writes in colour.
 		</p>
 	</Callout>
 	<p>
-		AM also wastes power: the carrier is sent at full strength even when you say nothing, and it holds no information. Ordinary AM is
+		<Abbr t="AM" /> also wastes power: the carrier is sent at full strength even when you say nothing, and it holds no information. Ordinary <Abbr t="AM" /> is
 		<b>double sideband</b> (<Abbr t="DSB" />) with a full carrier. Its designator is <span class="mono">A3E</span>: A = amplitude modulation
-		with both sidebands, 3 = one analogue channel, E = telephony. Amateur AM is about
+		with both sidebands, 3 = one analogue channel, E = telephony. Amateur <Abbr t="AM" /> is about
 		6 kHz wide (broadcasters use around 9–10 kHz). It is simple to make and receive, and aircraft radio still uses it, but on amateur
-		<Abbr t="MF" /> and <Abbr t="HF" /> it has been replaced by SSB, and on VHF and UHF by FM.
+		<Abbr t="MF" /> and <Abbr t="HF" /> it has been replaced by <Abbr t="SSB" />, and on <Abbr t="VHF" /> and <Abbr t="UHF" /> by <Abbr t="FM" />.
 	</p>
 	<Callout kind="exam">
 		<p>Know m = swing ÷ carrier level, that 100 % is the target, and that more than 100 % means distortion and splatter.</p>
@@ -305,13 +306,13 @@
 		<Formula block tex={'P_{\\text{total}} = P_{\\text{carrier}} \\times \\left(1 + \\frac{m^2}{2}\\right)'} symbols={AM_POWER} />
 		<p>
 			At 100 %, m = 1: a 100 W carrier makes 150 W in all, and only 50 W of it (25 W per sideband) is in the sidebands. The carrier takes about
-			<b>two thirds</b> of the power and carries none of the message. That is the strongest argument for SSB.
+			<b>two thirds</b> of the power and carries none of the message. That is the strongest argument for <Abbr t="SSB" />.
 		</p>
 	</Drill>
 	<Drill title="A radio with no battery" level="rabbit">
 		<p>
-			AM is so simple to receive that a coil, a diode and an earpiece are enough: the diode follows the envelope, and the radio signal itself
-			powers the earpiece. These crystal sets are a big reason AM was the first broadcast mode.
+			<Abbr t="AM" /> is so simple to receive that a coil, a diode and an earpiece are enough: the diode follows the envelope, and the radio signal itself
+			powers the earpiece. These crystal sets are a big reason <Abbr t="AM" /> was the first broadcast mode.
 		</p>
 	</Drill>
 	<Drill title="Two ways to over-modulate" level="rabbit">
@@ -329,35 +330,35 @@
 <Block id="ssb" title="SSB: one sideband, no carrier" gist="Throw away AM’s carrier and one of its twin sidebands: less than half the bandwidth, and every watt carries your voice. The usual voice mode on HF." ref="§11.6">
 	<Callout kind="analogy">
 		<p>
-			AM is like reading your message out twice, through two loudspeakers, while a siren blares non-stop underneath. SSB reads it once,
+			<Abbr t="AM" /> is like reading your message out twice, through two loudspeakers, while a siren blares non-stop underneath. <Abbr t="SSB" /> reads it once,
 			through one loudspeaker, and switches the siren off. The message is the same; the power bill is a fraction of it.
 		</p>
 	</Callout>
 	<p>
-		<b>Single sideband</b> (<Abbr t="SSB" />, designator <span class="mono">J3E</span>) makes two changes to AM:
+		<b>Single sideband</b> (<Abbr t="SSB" />, designator <span class="mono">J3E</span>) makes two changes to <Abbr t="AM" />:
 	</p>
 	<ul>
 		<li>the <b>carrier is suppressed</b> (it carried no information anyway);</li>
-		<li><b>one sideband is removed</b>; you choose to send the lower (LSB) or the upper (USB).</li>
+		<li><b>one sideband is removed</b>; you choose to send the lower (<Abbr t="LSB" />) or the upper (<Abbr t="USB" />).</li>
 	</ul>
 	<div class="pair">
-		<figure class="fig">{@html amSpectrum}<figcaption>AM: carrier plus two mirror-image sidebands</figcaption></figure>
-		<figure class="fig">{@html usbSpectrum}<figcaption>SSB, upper sideband: one “wing”, no carrier</figcaption></figure>
+		<figure class="fig">{@html amSpectrum}<figcaption><Abbr t="AM" />: carrier plus two mirror-image sidebands</figcaption></figure>
+		<figure class="fig">{@html usbSpectrum}<figcaption><Abbr t="SSB" />, upper sideband: one “wing”, no carrier</figcaption></figure>
 	</div>
 	<p>What you gain:</p>
 	<ul>
 		<li>
-			<b>Less than half the bandwidth.</b> Speech from about 300 Hz to 3 kHz makes an SSB signal about 2.7 kHz wide, against about 6 kHz for
-			AM.
+			<b>Less than half the bandwidth.</b> Speech from about 300 Hz to 3 kHz makes an <Abbr t="SSB" /> signal about 2.7 kHz wide, against about 6 kHz for
+			<Abbr t="AM" />.
 		</li>
 		<li><b>All the power goes into the message</b>, none into a carrier or a second copy.</li>
-		<li><b>No whistles</b> when two signals overlap: in AM, two carriers close together beat against each other and whistle.</li>
+		<li><b>No whistles</b> when two signals overlap: in <Abbr t="AM" />, two carriers close together beat against each other and whistle.</li>
 	</ul>
 	<p>
-		On SSB the dial shows where the carrier <i>would</i> be. On LSB your voice sits just below the dial; on USB just above it. Low notes are
+		On <Abbr t="SSB" /> the dial shows where the carrier <i>would</i> be. On <Abbr t="LSB" /> your voice sits just below the dial; on <Abbr t="USB" /> just above it. Low notes are
 		close to the dial and high notes further away.
 	</p>
-	<h3>Tuning SSB in</h3>
+	<h3>Tuning <Abbr t="SSB" /> in</h3>
 	<p>
 		With no carrier on the air, the receiver puts its own steady carrier back in, at its dial frequency, from its carrier insertion oscillator
 		(<Abbr t="CIO" />, which you met in <a href="/learn/resonance#oscillators">Oscillators</a>). The pitch you hear for each part of
@@ -376,15 +377,15 @@
 	</Widget>
 	<h3>Which sideband?</h3>
 	<p>
-		Remember from <a href="/learn/bandplans#sidebands">LSB, USB and the edge of the band</a>: for voice, <b>LSB below 10 MHz</b>, <b>USB above
-		10 MHz and on 60 m</b>, and keep the dial at least <b>3 kHz</b> inside a band or segment edge. Most data modes, such as FT8 and PSK31, use
-		USB on every band; RTTY is normally sent on LSB. Now you can see why the convention matters: listen on the wrong sideband and the high and
+		Remember from <a href="/learn/bandplans#sidebands">LSB, USB and the edge of the band</a>: for voice, <b><Abbr t="LSB" /> below 10 MHz</b>, <b><Abbr t="USB" /> above
+		10 MHz and on 60 m</b>, and keep the dial at least <b>3 kHz</b> inside a band or segment edge. Most data modes, such as <Abbr t="FT8" /> and <Abbr t="PSK31" />, use
+		<Abbr t="USB" /> on every band; <Abbr t="RTTY" /> is normally sent on <Abbr t="LSB" />. Now you can see why the convention matters: listen on the wrong sideband and the high and
 		low notes swap places, so the voice is gibberish however you tune.
 	</p>
 	<Callout kind="exam">
 		<p>
-			SSB needs less than half the bandwidth of AM, never twice as much. A spectrum with about 2.7 kHz of signal above the dial and no carrier
-			line is USB.
+			<Abbr t="SSB" /> needs less than half the bandwidth of <Abbr t="AM" />, never twice as much. A spectrum with about 2.7 kHz of signal above the dial and no carrier
+			line is <Abbr t="USB" />.
 		</p>
 	</Callout>
 	<Drill title="Why 300 Hz to 3 kHz?">
@@ -401,7 +402,7 @@
 	<Callout kind="analogy">
 		<p>
 			Picture a trombonist sliding a note up and down. How <i>far</i> the slide moves is how far the frequency swings. How <i>often</i> it moves
-			back and forth each second is a second, separate thing. FM works just like that.
+			back and forth each second is a second, separate thing. <Abbr t="FM" /> works just like that.
 		</p>
 	</Callout>
 	<p>
@@ -417,35 +418,35 @@
 		The furthest the frequency moves away from the carrier, on the loudest sounds, is the <b>peak deviation</b>, measured in kHz.
 	</p>
 	<p>
-		The spectrum of FM is busier than AM’s. Instead of one sideband pair per tone there is a whole row of lines, spaced exactly one audio
+		The spectrum of <Abbr t="FM" /> is busier than <Abbr t="AM" />’s. Instead of one sideband pair per tone there is a whole row of lines, spaced exactly one audio
 		frequency apart on both sides. In theory the row never ends; in practice only a few lines are strong enough to matter. More deviation
 		means more strong lines, so a wider signal.
 	</p>
 	<p>
-		Unlike AM, the FM carrier line is part of the message: its height rises and falls as the deviation changes, and at certain loudnesses it
-		vanishes completely. So FM cannot throw its carrier away the way SSB does.
+		Unlike <Abbr t="AM" />, the <Abbr t="FM" /> carrier line is part of the message: its height rises and falls as the deviation changes, and at certain loudnesses it
+		vanishes completely. So <Abbr t="FM" /> cannot throw its carrier away the way <Abbr t="SSB" /> does.
 	</p>
-	<h3>Why FM sounds so clean</h3>
+	<h3>Why <Abbr t="FM" /> sounds so clean</h3>
 	<p>
-		Crackles and fading mostly change a signal’s strength. An FM receiver ignores strength and listens only to frequency, so the audio stays
+		Crackles and fading mostly change a signal’s strength. An <Abbr t="FM" /> receiver ignores strength and listens only to frequency, so the audio stays
 		clear right up until the signal is very weak. The price is a wider signal and more complex equipment.
 	</p>
 	<p>
-		FM’s designator is <span class="mono">F3E</span>: F = frequency modulation, 3 = analogue, E = telephony. It is the voice mode for VHF and
-		UHF: handhelds, repeaters (hilltop relay stations), broadcasters and public services. It is too wide for the crowded <Abbr t="HF" /> bands;
-		only the top of the 10 m band has room for FM.
+		<Abbr t="FM" />’s designator is <span class="mono">F3E</span>: F = frequency modulation, 3 = analogue, E = telephony. It is the voice mode for <Abbr t="VHF" /> and
+		<Abbr t="UHF" />: handhelds, repeaters (hilltop relay stations), broadcasters and public services. It is too wide for the crowded <Abbr t="HF" /> bands;
+		only the top of the 10 m band has room for <Abbr t="FM" />.
 	</p>
 	<p>
-		Changing the phase instead of the frequency (<Abbr t="PM" />) gives almost the same signal. On an FM receiver it sounds a little bright and
-		tinny, but a simple audio filter in the transmitter fixes that. For voice PM is rare, but its digital form, PSK, is everywhere, as you will
+		Changing the phase instead of the frequency (<Abbr t="PM" />) gives almost the same signal. On an <Abbr t="FM" /> receiver it sounds a little bright and
+		tinny, but a simple audio filter in the transmitter fixes that. For voice <Abbr t="PM" /> is rare, but its digital form, <Abbr t="PSK" />, is everywhere, as you will
 		see.
 	</p>
 	<Callout kind="exam">
-		<p>FM: constant amplitude, frequency follows the audio. Better against noise than AM, but wider.</p>
+		<p><Abbr t="FM" />: constant amplitude, frequency follows the audio. Better against noise than <Abbr t="AM" />, but wider.</p>
 	</Callout>
 	<Drill title="Bessel’s numbers" level="rabbit">
 		<p>
-			The heights of the FM lines follow a family of curves worked out by the mathematician Friedrich Bessel. One neat consequence: as you turn
+			The heights of the <Abbr t="FM" /> lines follow a family of curves worked out by the mathematician Friedrich Bessel. One neat consequence: as you turn
 			up the deviation, the carrier line disappears completely, for the first time when the deviation is about 2.4 times the audio frequency
 			(and again at about 5.5 and 8.7 times). Engineers once used that to set a transmitter’s deviation precisely: feed in a known tone, turn
 			up the deviation and watch for the carrier to vanish the first time.
@@ -457,37 +458,37 @@
 
 <Block id="fm-bandwidth" title="Deviation, index and Carson’s rule" gist="FM bandwidth ≈ 2 × (peak deviation + highest audio). 2.5 kHz deviation on 2 m gives 11 kHz; 5 kHz on 70 cm gives 16 kHz." ref="§11.4.2.1–11.4.2.2">
 	<p>
-		Two numbers describe an FM signal: the peak deviation and the highest audio frequency. Their ratio is the FM <b>modulation index</b>:
+		Two numbers describe an <Abbr t="FM" /> signal: the peak deviation and the highest audio frequency. Their ratio is the <Abbr t="FM" /> <b>modulation index</b>:
 	</p>
 	<Formula block tex={'m = \\frac{f_{\\text{dev}}}{f_{\\text{mod}}}'} symbols={FM_INDEX} />
 	<p>
-		Both are in kHz, so the units cancel and the index is a plain number. Amateur voice on VHF uses 2.5 kHz deviation with audio up to 3 kHz:
+		Both are in kHz, so the units cancel and the index is a plain number. Amateur voice on <Abbr t="VHF" /> uses 2.5 kHz deviation with audio up to 3 kHz:
 		2.5 ÷ 3 ≈ <b>0.8</b>. On 70 cm it is 5 kHz: 5 ÷ 3 ≈ <b>1.7</b>.
 	</p>
 	<p>
 		More deviation gives more strong sidebands, so a wider signal, but the receiver gets a bigger swing to work with, which means cleaner audio
-		(a better <Abbr t="SNR" />). Less deviation is narrower but noisier. That is the FM trade-off: bandwidth for quality.
+		(a better <Abbr t="SNR" />). Less deviation is narrower but noisier. That is the <Abbr t="FM" /> trade-off: bandwidth for quality.
 	</p>
 	<h3>Carson’s rule</h3>
-	<p>A handy rule of thumb gives the bandwidth that holds nearly all (about 98 %) of an FM signal’s power:</p>
+	<p>A handy rule of thumb gives the bandwidth that holds nearly all (about 98 %) of an <Abbr t="FM" /> signal’s power:</p>
 	<Formula block tex={'\\text{BW} = 2 \\times (f_{\\text{dev}} + f_{\\text{mod}})'} symbols={CARSON} label="Carson’s rule" />
 	<div class="tablewrap">
 	<table class="feel">
 		<thead><tr><th>Where</th><th>Deviation</th><th>Highest audio</th><th>Carson bandwidth</th><th>Channels</th></tr></thead>
 		<tbody>
-			<tr><td>2 m (VHF)</td><td class="mono">2.5 kHz</td><td class="mono">3 kHz</td><td class="mono">2 × (2.5 + 3) = 11 kHz</td><td class="mono">12.5 kHz apart</td></tr>
-			<tr><td>70 cm (UHF)</td><td class="mono">5 kHz</td><td class="mono">3 kHz</td><td class="mono">2 × (5 + 3) = 16 kHz</td><td class="mono">25 kHz apart</td></tr>
-			<tr><td>FM broadcasting</td><td class="mono">75 kHz</td><td class="mono">15 kHz</td><td class="mono">2 × (75 + 15) = 180 kHz</td><td>—</td></tr>
+			<tr><td>2 m (<Abbr t="VHF" />)</td><td class="mono">2.5 kHz</td><td class="mono">3 kHz</td><td class="mono">2 × (2.5 + 3) = 11 kHz</td><td class="mono">12.5 kHz apart</td></tr>
+			<tr><td>70 cm (<Abbr t="UHF" />)</td><td class="mono">5 kHz</td><td class="mono">3 kHz</td><td class="mono">2 × (5 + 3) = 16 kHz</td><td class="mono">25 kHz apart</td></tr>
+			<tr><td><Abbr t="FM" /> broadcasting</td><td class="mono">75 kHz</td><td class="mono">15 kHz</td><td class="mono">2 × (75 + 15) = 180 kHz</td><td>—</td></tr>
 		</tbody>
 	</table>
 	</div>
 	<p>
-		Amateur voice FM, with an index around 1, is called narrow-band FM (<Abbr t="NBFM" />). Broadcasters use “wide” FM, with an index of 5, for
+		Amateur voice <Abbr t="FM" />, with an index around 1, is called narrow-band <Abbr t="FM" /> (<Abbr t="NBFM" />). Broadcasters use “wide” <Abbr t="FM" />, with an index of 5, for
 		hi-fi music.
 	</p>
 	<Callout kind="analogy">
 		<p>
-			FM on VHF and UHF uses fixed channels, like lanes on a motorway. An 11 kHz bus fits in a 12.5 kHz lane. Turn the deviation up too far and
+			<Abbr t="FM" /> on <Abbr t="VHF" /> and <Abbr t="UHF" /> uses fixed channels, like lanes on a motorway. An 11 kHz bus fits in a 12.5 kHz lane. Turn the deviation up too far and
 			the bus scrapes the next lane: you splash into the neighbouring channel.
 		</p>
 	</Callout>
@@ -501,7 +502,7 @@
 		<p>2.5 kHz deviation and 3 kHz audio → 2 × 5.5 = 11 kHz. Not 5.5 kHz, and not 6 kHz.</p>
 	</Callout>
 	<Callout kind="tip">
-		<p>The FM channels at the top of the 10 m band are 10 kHz apart.</p>
+		<p>The <Abbr t="FM" /> channels at the top of the 10 m band are 10 kHz apart.</p>
 	</Callout>
 	<Drill title="Turn Carson round">
 		<p>To find the largest deviation that fits a given bandwidth, halve the bandwidth and take away the audio frequency:</p>
@@ -515,8 +516,8 @@
 <Block id="cw" title="CW: on, off, and key clicks" gist="CW switches the carrier on and off. Soften each edge over a few milliseconds and it stays about 150 Hz wide; switch too hard and it sprays key clicks." ref="§11.8">
 	<p>
 		<Abbr t="CW" /> is the oldest radio mode, and it is digital: the carrier is simply switched on and off in the pattern of Morse code. That is
-		<b>on-off keying</b> (<Abbr t="OOK" />), the simplest kind of ASK. Its designator is <span class="mono">A1A</span>: A = amplitude
-		modulation, 1 = digital with no audio tone in between, A = telegraphy to be read by ear. A CW signal is very narrow and gets through when
+		<b>on-off keying</b> (<Abbr t="OOK" />), the simplest kind of <Abbr t="ASK" />. Its designator is <span class="mono">A1A</span>: A = amplitude
+		modulation, 1 = digital with no audio tone in between, A = telegraphy to be read by ear. A <Abbr t="CW" /> signal is very narrow and gets through when
 		almost nothing else does. (Learning Morse itself is outside this course; here we only care about the signal.)
 	</p>
 	<p>
@@ -552,23 +553,23 @@
 	</table>
 	</div>
 	<p>
-		A well-shaped CW signal is 50–200 Hz wide, and the <Abbr t="IARU" /> Region 1 band plans limit signals in the CW segments to 200 Hz. The
+		A well-shaped <Abbr t="CW" /> signal is 50–200 Hz wide, and the <Abbr t="IARU" /> Region 1 band plans limit signals in the <Abbr t="CW" /> segments to 200 Hz. The
 		<i>shape</i> of the edge matters as much as its length: a smooth S-shaped curve is narrower than a straight ramp of the same length.
 		Smoothing the edges is called <b>pulse shaping</b>. Older rigs do it with a key-click filter, modern ones in <Abbr t="DSP" />. The
-		amplifiers after it must keep that shape: a linear (class AB) final does so on its own. An efficient class C final, which is fine for CW
+		amplifiers after it must keep that shape: a linear (class AB) final does so on its own. An efficient class C final, which is fine for <Abbr t="CW" />
 		(<a href="/learn/components#classes">Amplifier classes</a>), doesn’t copy a shape faithfully, so the keying is shaped in the stage that
 		drives it, plus careful filtering (more in <a href="/learn/transmitters#cw-tx">The CW transmitter</a>).
 	</p>
 	<p>
-		CW still has sidebands, because it is a kind of AM: two small ones, one each side, that carry the on and off changes. A signal 120 Hz wide
+		<Abbr t="CW" /> still has sidebands, because it is a kind of <Abbr t="AM" />: two small ones, one each side, that carry the on and off changes. A signal 120 Hz wide
 		reaches about 60 Hz either side of its carrier. Without them you couldn’t tell a short dot from a long dash.
 	</p>
 	<Widget id="key-click-lab" title="Shape your keying" challenge="Complete all three missions.">
 		<KeyClickLab />
 	</Widget>
-	<p class="small muted">The spectrum in the lab is in decibels: −20 dB is 100 times less power, −40 dB 10 000 times less (<a href="/learn/decibels">Decibels</a>).</p>
+	<p class="small muted">The spectrum in the lab is in decibels: −20 <Abbr t="dB" /> is 100 times less power, −40 dB 10 000 times less (<a href="/learn/decibels">Decibels</a>).</p>
 	<Callout kind="exam">
-		<p>Rise and fall 4–6 ms. CW is 50–200 Hz wide, and the IARU limit in CW segments is 200 Hz. Rise time too short → key clicks.</p>
+		<p>Rise and fall 4–6 ms. <Abbr t="CW" /> is 50–200 Hz wide, and the <Abbr t="IARU" /> limit in <Abbr t="CW" /> segments is 200 Hz. Rise time too short → key clicks.</p>
 	</Callout>
 	<Callout kind="warn">
 		<p>Key clicks interfere with everyone near your frequency. Check the rise-time setting in your rig’s menu before you go on the air.</p>
@@ -576,7 +577,7 @@
 	<Drill title="Why “continuous” wave?" level="rabbit">
 		<p>
 			The very first transmitters made sparks. Each spark rang the antenna like a bell, sending a burst of waves that died away quickly and
-			spread across a huge range of frequencies. CW was the improvement: a steady sine wave of constant strength for as long as the key is down.
+			spread across a huge range of frequencies. <Abbr t="CW" /> was the improvement: a steady sine wave of constant strength for as long as the key is down.
 		</p>
 	</Drill>
 	<Check qid="md-key-clicks" />
@@ -611,7 +612,7 @@
 		<li><Abbr t="FT8" /> uses 8 tones, so 3 bits each: 6.25 baud × 3 = 18.75 bit/s (and much of that is checking data).</li>
 	</ul>
 	<p>
-		Text has to be turned into bits first, by a <b>code</b>. Morse gives common letters short patterns and rare letters long ones. RTTY uses a
+		Text has to be turned into bits first, by a <b>code</b>. Morse gives common letters short patterns and rare letters long ones. <Abbr t="RTTY" /> uses a
 		5-bit code for every character, the Baudot code (<Abbr t="ITA2" />). Computers use 8 bits or more per character; modern codes have room for
 		every language and every emoji.
 	</p>
@@ -620,13 +621,13 @@
 		<SymbolPacker />
 	</Widget>
 	<Callout kind="exam">
-		<p>Baud = symbols per second. Bit rate = baud × bits per symbol. 4-PSK (2 bits per symbol) at 1 200 baud = 2 400 bit/s.</p>
+		<p>Baud = symbols per second. Bit rate = baud × bits per symbol. 4-<Abbr t="PSK" /> (2 bits per symbol) at 1 200 baud = 2 400 bit/s.</p>
 	</Callout>
 	<Drill title="CW speed in bits">
 		<p>
-			Morse timing is built from one unit, the length of a dot (a <b>dit</b>). A dit is 1 unit on and 1 off, a dash (dah) 3 on and 1 off, the
-			gap between letters 3 units and between words 7. Speeds are measured with a standard word that is exactly 50 units long. So at
-			<i>WPM</i> words a minute you send 50 × WPM units a minute, and counting each unit as a bit:
+			Morse timing is built from one unit, the length of a dot (a <b>dit</b>). A dit is 1 unit on and 1 off, a dash (dah) 3 on and 1 off.
+			Between letters the off time stretches to 3 units in all, and between words to 7. Speeds are measured with a standard word that is exactly
+			50 units long, gaps included. So at <i><Abbr t="WPM" /></i> words a minute you send 50 × WPM units a minute, and counting each unit as a bit:
 		</p>
 		<Formula block tex={'R_{\\text{bit}} = \\frac{\\text{WPM}}{1.2}'} symbols={CW_SPEED} label="bit/s" />
 		<Formula block tex={'t_{\\text{dit}} = \\frac{1200}{\\text{WPM}}'} symbols={CW_SPEED} label="milliseconds" />
@@ -643,10 +644,10 @@
 </Block>
 
 <Block id="digital-modes" title="RTTY, FT8 and PSK" gist="RTTY shifts between two tones, FT8 steps through eight, PSK flips the phase. Most are made by software as audio and sent through an SSB transmitter." ref="§11.9–11.11">
-	<h3>RTTY: two tones</h3>
+	<h3><Abbr t="RTTY" />: two tones</h3>
 	<p>
 		<Abbr t="RTTY" /> (radio teletype) is the second-oldest digital mode. Two operators type to each other live, so it is a <b>conversational</b>
-		mode, and it is big in contests. It is FSK with two tones, <b>mark</b> and <b>space</b>, 170 Hz apart. It runs at 45.45 baud (usually just
+		mode, and it is big in contests. It is <Abbr t="FSK" /> with two tones, <b>mark</b> and <b>space</b>, 170 Hz apart. It runs at 45.45 baud (usually just
 		called 45 baud) using the 5-bit code plus start and stop units, about six characters a second, and takes 300–500 Hz. There is no error
 		correction: a burst of noise prints the wrong letters, although having two tones helps a little against fading.
 	</p>
@@ -654,83 +655,83 @@
 	<p>There are two ways to make the tones, with different designators:</p>
 	<ul>
 		<li>
-			<b>Direct FSK</b>: the transmitter’s own frequency jumps between the two values: <span class="mono">F1B</span> (F = frequency, 1 = digital
+			<b>Direct <Abbr t="FSK" /></b>: the transmitter’s own frequency jumps between the two values: <span class="mono">F1B</span> (F = frequency, 1 = digital
 			with no subcarrier, B = telegraphy for a machine to read). For general data rather than text, <span class="mono">F1D</span>.
 		</li>
 		<li>
-			<Abbr t="AFSK" />: software makes the two tones as <b>audio</b> and feeds them into the microphone input of an SSB transmitter. The tones
-			are a subcarrier, so the designator is <span class="mono">J2B</span> (J = SSB, 2 = digital on a subcarrier). Done well, it looks exactly
-			the same on the air. RTTY by audio uses LSB by convention. Feed the tones into an FM transmitter instead and you get
+			<Abbr t="AFSK" />: software makes the two tones as <b>audio</b> and feeds them into the microphone input of an <Abbr t="SSB" /> transmitter. The tones
+			are a subcarrier, so the designator is <span class="mono">J2B</span> (J = <Abbr t="SSB" />, 2 = digital on a subcarrier). Done well, it looks exactly
+			the same on the air. <Abbr t="RTTY" /> by audio uses <Abbr t="LSB" /> by convention. Feed the tones into an <Abbr t="FM" /> transmitter instead and you get
 			<span class="mono">F2B</span>, or <span class="mono">F2D</span> for data such as <b>packet radio</b> on 2 m (computers passing blocks
 			of data to each other by radio, like a slow wireless network).
 		</li>
 	</ul>
-	<h3>FT8: eight tones, fifteen seconds</h3>
+	<h3><Abbr t="FT8" />: eight tones, fifteen seconds</h3>
 	<p>
-		<Abbr t="FT8" /> appeared in 2017. It is 8-tone FSK at 6.25 baud, with smoothly shaped edges (pulse shaping again), and each signal is only
-		about 50 Hz wide, so dozens of them fit side by side in the 3 kHz slice one SSB receiver hears. Everyone transmits in fixed <b>15-second slots</b>
-		(about 13 seconds of signal in each), so your computer clock must be right: FT8 is <b>time-synced</b>, not conversational. Messages are tiny
+		<Abbr t="FT8" /> appeared in 2017. It is 8-tone <Abbr t="FSK" /> at 6.25 baud, with smoothly shaped edges (pulse shaping again), and each signal is only
+		about 50 Hz wide, so dozens of them fit side by side in the 3 kHz slice one <Abbr t="SSB" /> receiver hears. Everyone transmits in fixed <b>15-second slots</b>
+		(about 13 seconds of signal in each), so your computer clock must be right: <Abbr t="FT8" /> is <b>time-synced</b>, not conversational. Messages are tiny
 		and fixed in format, about 13 characters: call signs, a locator, a signal report.
 	</p>
 	<p>
-		FT8 also uses <b>forward error correction</b> (<Abbr t="FEC" />): extra, carefully chosen checking data, nearly as much again as the
+		<Abbr t="FT8" /> also uses <b>forward error correction</b> (<Abbr t="FEC" />): extra, carefully chosen checking data, nearly as much again as the
 		message, so the receiver can repair damaged bits by itself.
 	</p>
 	<Callout kind="analogy">
 		<p>
-			In a crossword you can fill in a smudged letter without asking anyone, because the crossing words tell you what it must be. FEC works the
-			same way, which is why FT8 can decode signals too weak for you to hear.
+			In a crossword you can fill in a smudged letter without asking anyone, because the crossing words tell you what it must be. <Abbr t="FEC" /> works the
+			same way, which is why <Abbr t="FT8" /> can decode signals too weak for you to hear.
 		</p>
 	</Callout>
 	{@render fig(ft8Fig)}
 	<p>
-		FT8 is made by a computer as audio and sent through a USB transmitter: <span class="mono">J2B</span> (or <span class="mono">J2D</span>).
-		Too much audio drive widens the signal and splatters, just like over-modulated AM.
+		<Abbr t="FT8" /> is made by a computer as audio and sent through a <Abbr t="USB" /> transmitter: <span class="mono">J2B</span> (or <span class="mono">J2D</span>).
+		Too much audio drive widens the signal and splatters, just like over-modulated <Abbr t="AM" />.
 	</p>
 	<Callout kind="tip">
-		<p>Check your computer’s clock before an FT8 session. A couple of seconds out and nobody will decode you.</p>
+		<p>Check your computer’s clock before an <Abbr t="FT8" /> session. A couple of seconds out and nobody will decode you.</p>
 	</Callout>
-	<h3>PSK: flipping the phase</h3>
+	<h3><Abbr t="PSK" />: flipping the phase</h3>
 	<p>
 		<Abbr t="PSK" /> keeps the strength and the frequency and makes the wave jump to a different point in its cycle (recall
 		<a href="/learn/ac-signals#phase">Phase</a>). The simplest jump is 180°: the wave flips upside down. Two possible phases means two symbols,
-		1 bit each: 2-PSK, also called <Abbr t="BPSK" />. With four phases 90° apart you get 4-PSK (<Abbr t="QPSK" />), with 2 bits per symbol.
+		1 bit each: 2-<Abbr t="PSK" />, also called <Abbr t="BPSK" />. With four phases 90° apart you get 4-<Abbr t="PSK" /> (<Abbr t="QPSK" />), with 2 bits per symbol.
 	</p>
 	{@render fig(pskFig)}
 	<p>
-		<Abbr t="PSK31" /> is 2-PSK at 31.25 baud: a keyboard chat mode about 100 Hz wide or less, with no error correction (a 4-PSK version,
+		<Abbr t="PSK31" /> is 2-<Abbr t="PSK" /> at 31.25 baud: a keyboard chat mode about 100 Hz wide or less, with no error correction (a 4-<Abbr t="PSK" /> version,
 		<Abbr t="QPSK31" />, adds it). When the transmitter shifts its own phase it is <span class="mono">G1B</span> (G = phase modulation); made by software and
-		sent through USB it is <span class="mono">J2B</span>. Sudden phase jumps splatter too, so the changes are smoothed.
+		sent through <Abbr t="USB" /> it is <span class="mono">J2B</span>. Sudden phase jumps splatter too, so the changes are smoothed.
 	</p>
 	<div class="tablewrap">
 	<table class="feel">
 		<thead><tr><th>Mode</th><th>Good at</th><th>Weak at</th></tr></thead>
 		<tbody>
-			<tr><td>RTTY</td><td>fast, live typing; contests</td><td>no error correction; 300–500 Hz wide</td></tr>
-			<tr><td>FT8</td><td>signals too weak to hear; very narrow</td><td>slow; only short, fixed messages</td></tr>
-			<tr><td>PSK31</td><td>very narrow live chat</td><td>no error correction</td></tr>
+			<tr><td><Abbr t="RTTY" /></td><td>fast, live typing; contests</td><td>no error correction; 300–500 Hz wide</td></tr>
+			<tr><td><Abbr t="FT8" /></td><td>signals too weak to hear; very narrow</td><td>slow; only short, fixed messages</td></tr>
+			<tr><td><Abbr t="PSK31" /></td><td>very narrow live chat</td><td>no error correction</td></tr>
 		</tbody>
 	</table>
 	</div>
 	<Drill title="Fix it yourself, or ask again?">
 		<p>
-			There are two ways to beat errors. <b>FEC</b> sends extra data so the receiver can repair the damage itself (FT8 does this; the old
+			There are two ways to beat errors. <b><Abbr t="FEC" /></b> sends extra data so the receiver can repair the damage itself (<Abbr t="FT8" /> does this; the old
 			<Abbr t="AMTOR" /> mode could simply send every character twice). The other way is <b>check and resend</b>: packet radio adds a check
 			number (<Abbr t="CRC" />) to each block, and the receiver asks for any damaged block again (<Abbr t="ARQ" />). That needs a two-way link
 			but never prints rubbish.
 		</p>
-		<p class="small muted">CRC, ARQ and AMTOR are not in the Irish syllabus, but they are in the <Abbr t="CEPT" /> one.</p>
+		<p class="small muted"><Abbr t="CRC" />, <Abbr t="ARQ" /> and <Abbr t="AMTOR" /> are not in the Irish syllabus, but they are in the <Abbr t="CEPT" /> one.</p>
 	</Drill>
 	<Drill title="Change amplitude and phase together" level="rabbit">
 		<p>
 			Combine several strengths with several phases and you get <Abbr t="QAM" />. With 16 combinations each symbol carries 4 bits. Wi-Fi and
 			digital <Abbr t="TV" /> use far bigger versions of it.
 		</p>
-		<p class="small muted">QAM is in the CEPT syllabus, not the Irish one.</p>
+		<p class="small muted"><Abbr t="QAM" /> is in the <Abbr t="CEPT" /> syllabus, not the Irish one.</p>
 	</Drill>
 	<Drill title="FT8’s family" level="rabbit">
 		<p>
-			FT8 has relatives built on the same ideas: <Abbr t="FT4" /> for fast contest contacts, low-power beacon modes such as <Abbr t="WSPR" /> for
+			<Abbr t="FT8" /> has relatives built on the same ideas: <Abbr t="FT4" /> for fast contest contacts, low-power beacon modes such as <Abbr t="WSPR" /> for
 			testing propagation, and specialist modes for bouncing signals off the Moon or the trails of meteors.
 		</p>
 	</Drill>
@@ -744,17 +745,17 @@
 	<table class="feel">
 		<thead><tr><th>Mode</th><th>What changes</th><th>Designator</th><th>Typical width</th><th>Where you meet it</th></tr></thead>
 		<tbody>
-			<tr><td>CW</td><td>carrier on and off</td><td class="mono">A1A</td><td class="mono">50–200 Hz</td><td>HF, CW segments</td></tr>
-			<tr><td>RTTY</td><td>2 tones, 170 Hz apart</td><td class="mono">F1B · J2B</td><td class="mono">300–500 Hz</td><td>HF data, contests</td></tr>
-			<tr><td>FT8</td><td>8 tones</td><td class="mono">J2B · J2D</td><td class="mono">about 50 Hz</td><td>HF, weak signals</td></tr>
-			<tr><td>PSK31</td><td>phase flips</td><td class="mono">G1B · J2B</td><td class="mono">about 100 Hz or less</td><td>HF chat</td></tr>
-			<tr><td>AM</td><td>amplitude</td><td class="mono">A3E</td><td class="mono">about 6 kHz</td><td>rare on amateur bands; aircraft</td></tr>
-			<tr><td>SSB</td><td>one sideband, no carrier</td><td class="mono">J3E</td><td class="mono">about 2.7 kHz</td><td>HF voice</td></tr>
-			<tr><td>FM</td><td>frequency</td><td class="mono">F3E</td><td class="mono">11 kHz (2 m), 16 kHz (70 cm)</td><td>VHF and UHF voice</td></tr>
+			<tr><td><Abbr t="CW" /></td><td>carrier on and off</td><td class="mono">A1A</td><td class="mono">50–200 Hz</td><td><Abbr t="HF" />, <Abbr t="CW" /> segments</td></tr>
+			<tr><td><Abbr t="RTTY" /></td><td>2 tones, 170 Hz apart</td><td class="mono">F1B · J2B</td><td class="mono">300–500 Hz</td><td><Abbr t="HF" /> data, contests</td></tr>
+			<tr><td><Abbr t="FT8" /></td><td>8 tones</td><td class="mono">J2B · J2D</td><td class="mono">about 50 Hz</td><td><Abbr t="HF" />, weak signals</td></tr>
+			<tr><td><Abbr t="PSK31" /></td><td>phase flips</td><td class="mono">G1B · J2B</td><td class="mono">about 100 Hz or less</td><td><Abbr t="HF" /> chat</td></tr>
+			<tr><td><Abbr t="AM" /></td><td>amplitude</td><td class="mono">A3E</td><td class="mono">about 6 kHz</td><td>rare on amateur bands; aircraft</td></tr>
+			<tr><td><Abbr t="SSB" /></td><td>one sideband, no carrier</td><td class="mono">J3E</td><td class="mono">about 2.7 kHz</td><td><Abbr t="HF" /> voice</td></tr>
+			<tr><td><Abbr t="FM" /></td><td>frequency</td><td class="mono">F3E</td><td class="mono">11 kHz (2 m), 16 kHz (70 cm)</td><td><Abbr t="VHF" /> and <Abbr t="UHF" /> voice</td></tr>
 		</tbody>
 	</table>
 	</div>
-	<p>Data sent through an FM transmitter, such as packet radio, is <span class="mono">F2B</span> or <span class="mono">F2D</span>.</p>
+	<p>Data sent through an <Abbr t="FM" /> transmitter, such as packet radio, is <span class="mono">F2B</span> or <span class="mono">F2D</span>.</p>
 	<h3>Decoding a designator</h3>
 	<p class="small muted">A short recap (full tables in <a href="/learn/regulations#emissions">Emission designators</a>):</p>
 	<div class="decoder">
@@ -784,15 +785,15 @@
 	</Callout>
 	<h3>Fingerprints</h3>
 	<ul>
-		<li>A carrier line in the middle: AM, FM or CW.</li>
-		<li>Mirror-image “wings” either side of a carrier: AM.</li>
-		<li>Everything on one side of the dial and no carrier: SSB, USB if above, LSB if below.</li>
-		<li>A wide comb of evenly spaced lines: FM.</li>
-		<li>Two parallel tracks, close together: RTTY.</li>
-		<li>Neat little blocks that all start and stop together: FT8.</li>
-		<li>One thin, steady double line: PSK31.</li>
+		<li>A carrier line in the middle: <Abbr t="AM" />, <Abbr t="FM" /> or <Abbr t="CW" />.</li>
+		<li>Mirror-image “wings” either side of a carrier: <Abbr t="AM" />.</li>
+		<li>Everything on one side of the dial and no carrier: <Abbr t="SSB" />, <Abbr t="USB" /> if above, <Abbr t="LSB" /> if below.</li>
+		<li>A wide comb of evenly spaced lines: <Abbr t="FM" />.</li>
+		<li>Two parallel tracks, close together: <Abbr t="RTTY" />.</li>
+		<li>Neat little blocks that all start and stop together: <Abbr t="FT8" />.</li>
+		<li>One thin, steady double line: <Abbr t="PSK31" />.</li>
 	</ul>
-	<p class="small">Check the scale first: CW and data are measured in hertz, voice in kilohertz.</p>
+	<p class="small">Check the scale first: <Abbr t="CW" /> and data are measured in hertz, voice in kilohertz.</p>
 	<Widget id="mode-spotter" title="Name that mode" challenge="Get 6 of 8 right first time in one round.">
 		<ModeSpotter />
 	</Widget>

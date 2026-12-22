@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Terms from './Terms.svelte';
 
 	const w = useWidget();
 
@@ -30,6 +31,8 @@
 	let checked1 = $state(false);
 	let chosen = $state<string[]>([]);
 	let checked2 = $state(false);
+	/** a fourth box was tapped while three are already ticked */
+	let full = $state(false);
 
 	const allSorted = $derived(ITEMS.every((i) => sorted[i.id]));
 	const phase1 = $derived(checked1 && ITEMS.every((i) => sorted[i.id] === i.who));
@@ -43,7 +46,9 @@
 		checked1 = false;
 	}
 	function togglePromise(p: Claim) {
-		chosen = chosen.includes(p.text) ? chosen.filter((t) => t !== p.text) : chosen.length < 3 ? [...chosen, p.text] : chosen;
+		full = !chosen.includes(p.text) && chosen.length === 3;
+		if (full) return;
+		chosen = chosen.includes(p.text) ? chosen.filter((t) => t !== p.text) : [...chosen, p.text];
 		checked2 = false;
 	}
 </script>
@@ -95,24 +100,24 @@
 
 <div class="cs">
 	<div class="top">
-		<span class="chip ie">EU rules</span>
+		<span class="chip ie"><span><Terms text="EU" /> rules</span></span>
 		<span class="small muted">Part 1: {phase1 ? '✓' : '○'} sort the gear · Part 2: {phase2 ? '✓' : '○'} the three promises</span>
 	</div>
 
-	<p class="small">Who vouches that each item is safe and clean? <b>🏭 The maker</b>, with a CE mark, or <b>🧑‍🔧 you</b>, the licensed amateur?</p>
+	<p class="small">Who vouches that each item is safe and clean? <b>🏭 The maker</b>, with a <Terms text="CE" /> mark, or <b>🧑‍🔧 you</b>, the licensed amateur?</p>
 	<div class="cards">
 		{#each ITEMS as it (it.id)}
 			{const v = $derived(checked1 && sorted[it.id] ? sorted[it.id] === it.who : null)}
 			<div class={['card', 'item', v === true && 'good', v === false && 'bad']}>
 				{@render drawing(it)}
-				<p class="name">{it.name}</p>
+				<p class="name"><Terms text={it.name} /></p>
 				<div class="row" style="--gap: 0.3rem">
 					<button type="button" class={['opt', sorted[it.id] === 'maker' && 'on']} aria-pressed={sorted[it.id] === 'maker'} onclick={() => sortTo(it, 'maker')}
-						>🏭 Maker vouches (CE)</button
+						>🏭 Maker vouches (<Terms text="CE" interactive={false} />)</button
 					>
 					<button type="button" class={['opt', sorted[it.id] === 'me' && 'on']} aria-pressed={sorted[it.id] === 'me'} onclick={() => sortTo(it, 'me')}>🧑‍🔧 I vouch</button>
 				</div>
-				{#if v !== null}<p class="why tiny">{v ? '✓' : '✗ Not quite.'} {v ? it.why : 'Think: who built it or changed it last?'}</p>{/if}
+				{#if v !== null}<p class="why tiny">{v ? '✓' : '✗ Not quite.'} <Terms text={v ? it.why : 'Think: who built it or changed it last?'} /></p>{/if}
 			</div>
 		{/each}
 	</div>
@@ -125,23 +130,29 @@
 		</span>
 	</div>
 
-	<h4>Part 2 · What does the CE mark promise? Pick three.</h4>
+	<h4>Part 2 · What does the <Terms text="CE" /> mark promise? Pick three.</h4>
 	<div class="promises">
 		{#each PROMISES as p (p.text)}
 			{const on = $derived(chosen.includes(p.text))}
 			{const v = $derived(checked2 && on ? p.right : null)}
 			<button type="button" class={['prom', on && 'on', v === true && 'good', v === false && 'bad']} aria-pressed={on} onclick={() => togglePromise(p)}>
 				<span class="box2" aria-hidden="true">{on ? '☑' : '☐'}</span>
-				{p.text}
+				<span><Terms text={p.text} interactive={false} /></span>
 			</button>
 		{/each}
 	</div>
 	<div class="row" style="--gap: 0.5rem; align-items: center">
-		<button type="button" class="btn small primary" disabled={chosen.length !== 3} onclick={() => (checked2 = true)}>Check the promises</button>
+		<button type="button" class="btn small primary" disabled={chosen.length !== 3}
+			onclick={() => {
+				checked2 = true;
+				full = false;
+			}}>Check the promises</button
+		>
 		<span class="small" aria-live="polite">
-			{#if chosen.length !== 3}<span class="muted">{chosen.length}/3 picked</span>
-			{:else if phase2}<span class="good">✓ Safety, EMC, and clean use of the spectrum.</span>
-			{:else if checked2}<span class="bad">Not quite: the CE mark makes no promise about bands, licences or perfect immunity.</span>{/if}
+			{#if full}<span class="bad">Three are already picked: untick one before you pick another.</span>
+			{:else if chosen.length !== 3}<span class="muted">{chosen.length}/3 picked</span>
+			{:else if phase2}<span class="good">✓ Safety, <Terms text="EMC" />, and clean use of the spectrum.</span>
+			{:else if checked2}<span class="bad">Not quite: the <Terms text="CE" /> mark makes no promise about bands, licences or perfect immunity.</span>{/if}
 		</span>
 	</div>
 </div>

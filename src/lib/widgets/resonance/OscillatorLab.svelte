@@ -2,6 +2,8 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { FILTER_PASS, OSC_F0, OSC_T0, oscillator, type OscFilter } from '#lib/circuits/resonance-math';
 	import { plotPath } from '#lib/waves/wave';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const GAINS = [1, 1.5, 2.5, 4, 8];
@@ -176,7 +178,7 @@
 			<span class="small">Filter in the loop</span>
 			<div class="seg" role="group" aria-label="Filter in the feedback loop">
 				{#each FILTERS as fl (fl.id)}
-					<button class={{ on: filter === fl.id }} aria-pressed={filter === fl.id} onclick={() => (filter = fl.id)}>{fl.name}</button>
+					<button class={{ on: filter === fl.id }} aria-pressed={filter === fl.id} onclick={() => (filter = fl.id)}><AbbrText text={fl.name} interactive={false} /></button>
 				{/each}
 			</div>
 		</div>
@@ -238,7 +240,7 @@
 		{/each}
 	</ul>
 	<p class="tiny muted">
-		Illustrative values: the filter passes half the signal at its resonant frequency; warmth shifts the LC circuit by −50 parts per million per °C and
+		Illustrative values: the filter passes half the signal at its resonant frequency; warmth shifts the <Abbr t="LC" /> circuit by −50 parts per million per °C and
 		the crystal by only 0.5.
 	</p>
 </div>

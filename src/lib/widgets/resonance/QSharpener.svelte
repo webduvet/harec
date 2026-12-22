@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { crystalGain, tunedGain } from '#lib/circuits/resonance-math';
-	import { parseNumber } from '#lib/quiz/format';
+	import { readNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
 
 	const w = useWidget();
 	const F0 = 7100; // kHz
@@ -34,7 +35,7 @@
 	let R = $state(20);
 	let part = $state<'lc' | 'crystal'>('lc');
 	let guess = $state('');
-	let guessResult = $state<'right' | 'wrong' | 'bw' | null>(null);
+	let guessResult = $state<'right' | 'wrong' | 'bw' | 'unread' | null>(null);
 	let triedBest = $state(false);
 	let done = $state<boolean[]>([false, false, false, false]);
 
@@ -64,11 +65,17 @@
 	function next() {
 		mi = Math.min(3, mi + 1);
 		part = 'lc';
+		// a fresh lossy coil for the interfering station, or a coil sharpened in mission 1 would pass mission 2 by itself
+		if (mi === 1) R = 20;
 		if (mi === 3) R = 8;
 	}
 	function checkGuess() {
-		const v = parseNumber(guess);
-		if (v === null) return;
+		const read = readNumber(guess);
+		if (read.value === null) {
+			guessResult = 'unread';
+			return;
+		}
+		const v = read.value;
 		const q = F0 / MYSTERY_B;
 		guessResult = Math.abs(v - q) <= q * 0.05 ? 'right' : Math.abs(v - MYSTERY_B) <= 3 ? 'bw' : 'wrong';
 	}
@@ -105,13 +112,17 @@
 					? 'That is the bandwidth B. Now turn it into Q: Q = f ÷ B (both in kHz).'
 					: guessResult === 'wrong'
 						? 'Not quite. Find where the curve crosses the 0.707 line on each side: B is the gap between them. Then Q = 7100 kHz ÷ B.'
-						: 'Where does the curve cross the half-power line? Count the grid squares (10 kHz each).';
+						: guessResult === 'unread'
+							? guess.trim()
+								? 'Not checked: I can’t read that as a number yet. Fix what is in the box (the note under it says why).'
+								: 'Type your value for Q in the box first.'
+							: 'Where does the curve cross the half-power line? Count the grid squares (10 kHz each).';
 		if (part === 'crystal')
 			return nLevel! < 0.1
 				? `Crystal filter: the neighbour is down to ${nLevel!.toFixed(3)}, almost nothing, while your whole voice signal passes (${voiceEdge.toFixed(2)} at its edges).${triedBest ? '' : ' First try the best coil to see why a crystal is needed.'}`
 				: '';
 		return R <= 1.5
-			? `Even the best coil (Q ${Math.round(Q)}) leaves the neighbour at ${nLevel!.toFixed(2)}, well above half power. No coil is that sharp: switch to the crystal filter.`
+			? `Even a very good coil (Q ${Math.round(Q)}) leaves the neighbour at ${nLevel!.toFixed(2)}, well above half power. No coil is that sharp: switch to the crystal filter.`
 			: `Neighbour at ${nLevel!.toFixed(2)}. Lower the coil’s loss to sharpen it… can you get it below 0.707?`;
 	});
 </script>
@@ -168,9 +179,18 @@
 		<div class="mystery">
 			<label class="row" style="--gap: 0.5rem; align-items: center">
 				<span class="small"><b>Q of the mystery circuit:</b></span>
-				<input type="text" inputmode="decimal" bind:value={guess} aria-label="Your value for Q" onkeydown={(e) => e.key === 'Enter' && checkGuess()} />
+				<input
+					type="text"
+					inputmode="decimal"
+					autocomplete="off"
+					bind:value={guess}
+					aria-label="Your value for Q"
+					oninput={() => guessResult !== 'right' && (guessResult = null)}
+					onkeydown={(e) => e.key === 'Enter' && checkGuess()}
+				/>
 			</label>
 			<button class="btn small primary" disabled={!guess.trim() || guessResult === 'right'} onclick={checkGuess}>Check</button>
+			<NumberNote text={guess} />
 		</div>
 	{:else}
 		<div class="controls">

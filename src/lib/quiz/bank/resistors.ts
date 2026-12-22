@@ -47,7 +47,7 @@ export default defineBank('resistors', 'A4', [
 			]);
 			return {
 				type: 'mc',
-				prompt: `A resistor is marked <b>${ohms(v)} ±${t} %</b>. Which range could its real value fall in?`,
+				prompt: `A resistor is marked <b>${ohms(v)} ±${t} %</b>. What are the lowest and highest values it may really have?`,
 				choices,
 				correct,
 				explain: `${t} % of ${ohms(v)} is ${ohms((v * t) / 100)}. So the real value can be anywhere from ${range(lo, hi)}. Tolerance is a percentage of the value, not a fixed number of ohms.`
@@ -77,14 +77,14 @@ export default defineBank('resistors', 'A4', [
 		block: 'resistor',
 		prompt: 'Why do resistors come in “odd” values such as 4.7 kΩ, 5.6 kΩ and 6.8 kΩ, rather than 4, 5 and 6 kΩ?',
 		choices: [
-			'They follow a standard series of preferred values, spaced so that each value plus its tolerance meets the next',
+			'They follow a standard series of preferred values, spaced so that each value’s tolerance range roughly meets the next one’s',
 			'Round numbers are reserved for military and professional equipment',
 			'The values are what is left after the resistor has been trimmed by heat',
 			'Odd values make the colour code easier to read'
 		],
 		correct: 0,
 		explain:
-			'The E12 series has 12 values per decade (1.0, 1.2, 1.5 … 6.8, 8.2), each about 20 % above the last. With ±10 % tolerance the ranges just touch, so any value you need is covered.'
+			'The E12 series has 12 values per decade (1.0, 1.2, 1.5 … 6.8, 8.2), each about 20 % above the last. With ±10 % tolerance the ranges just about touch, so there is always a standard part close to the value you need.'
 	},
 	{
 		id: 'rs-wirewound-rf',
@@ -211,9 +211,15 @@ export default defineBank('resistors', 'A4', [
 			for (;;) {
 				const Rv = e12(r, 10, 10000);
 				const I = r.pick([0.005, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.5]);
-				const Pw = I * I * Rv;
+				// round off float noise: 0.1 × 0.1 × 100 comes out a hair above 1, which would mark “2 W” as right
+				const Pw = sig(I * I * Rv, 6);
 				const ok = RATINGS.find((x) => x >= Pw);
 				if (!ok || Pw < 0.05 || ok / Pw < 1.15) continue;
+				const comfortable = RATINGS.find((x) => x >= 2 * Pw);
+				const practice =
+					comfortable === ok
+						? 'That is already at least double the power, so it is a comfortable choice too.'
+						: `In practice, following the “at least double” rule, you would fit ${comfortable ? `a ${comfortable} W` : 'a bigger'} part, which runs cooler and lasts longer.`;
 				const idx = RATINGS.indexOf(ok);
 				const wrong = RATINGS.filter((x, i) => i !== idx && Math.abs(i - idx) <= 3);
 				const { choices, correct } = choicesFrom(
@@ -226,7 +232,7 @@ export default defineBank('resistors', 'A4', [
 					prompt: `A current of ${si(I, 'A')} flows through ${/^(8|18 )/.test(ohms(Rv)) ? 'an' : 'a'} ${ohms(Rv)} resistor. What is the <b>smallest</b> standard power rating that will not be exceeded?`,
 					choices,
 					correct,
-					explain: `P = I² × R = ${I} × ${I} × ${Rv} = ${num(Pw)} W. The smallest rating at or above that is ${ok} W. Anything smaller would overheat. In practice you would pick the next size up again, for a cooler, longer-lived part.`
+					explain: `P = I² × R = ${I} × ${I} × ${Rv} = ${num(Pw)} W. The smallest rating at or above that is ${ok} W. Anything smaller would overheat. ${practice}`
 				};
 			}
 		}
@@ -306,7 +312,8 @@ export default defineBank('resistors', 'A4', [
 				unit,
 				tolerance: 0.005,
 				distractors: [sig(naive, 4), sig(req(P(...vals.map((v, i) => R(`R${i}`, v)))) * f, 4), sig(Math.max(...vals) * f, 4), sig(ans * 10, 4)],
-				explain: `In series, just add them, after converting to the same unit: ${vals.map((v) => `${v} Ω`).join(' + ')} = ${num(total, 4)} Ω = ${ohms(total)}.`,
+				// show the exact sum in ohms: 15 000 + 39 000 + 82 is 54 082, and only the kΩ form is rounded
+				explain: `In series, just add them, after converting to the same unit: ${vals.map((v) => `${num(v, 6)} Ω`).join(' + ')} = ${num(total, 6)} Ω${total >= 1000 ? ` ${sig(total, 4) === total ? '=' : '≈'} ${si(total, 'Ω', 4)}` : ''}.`,
 				figure: fig(S(...vals.map((v, i) => R(`R${i + 1}`, v))))
 			};
 		}
@@ -354,13 +361,14 @@ export default defineBank('resistors', 'A4', [
 		generate: (r) => {
 			const V = r.pick([9, 12, 13.8, 24]);
 			const v1 = sig(r.pick([0.2, 0.25, 0.3, 0.4, 0.6, 0.75]) * V, 3);
-			const ans = sig(V - v1, 3);
+			// 4 figures, so 13.8 − 2.76 stays 11.04 and the sum in the explanation is exact
+			const ans = sig(V - v1, 4);
 			return {
 				type: 'numeric',
 				prompt: `Two resistors are in series across a ${V} V battery. The voltage across the first is ${v1} V. What is the voltage across the second? Answer in V.`,
 				answer: ans,
 				unit: 'V',
-				distractors: [v1, V, sig(V + v1, 3), sig(V / 2, 3)],
+				distractors: [v1, V, sig(V + v1, 4), sig(V / 2, 3)],
 				explain: `Around a loop the voltages add up to the supply (Kirchhoff’s voltage law): ${V} − ${v1} = ${ans} V.`
 			};
 		}
@@ -488,14 +496,15 @@ export default defineBank('resistors', 'A4', [
 		block: 'parallel',
 		generate: (r) => {
 			const total = r.pick([0.5, 1, 1.5, 2, 3]);
-			const a = sig(total * r.pick([0.2, 0.25, 0.4, 0.6, 0.75]), 3);
-			const ans = sig(total - a, 3);
+			// 4 figures, so 1.5 − 0.375 stays 1.125 (not 1.13)
+			const a = sig(total * r.pick([0.2, 0.25, 0.4, 0.6, 0.75]), 4);
+			const ans = sig(total - a, 4);
 			return {
 				type: 'numeric',
 				prompt: `A current of ${total} A flows into a junction where the circuit splits into two parallel branches. One branch carries ${a} A. How much flows in the other branch? Answer in A.`,
 				answer: ans,
 				unit: 'A',
-				distractors: [a, total, sig(total + a, 3), sig(total / 2, 3)],
+				distractors: [a, total, sig(total + a, 4), sig(total / 2, 3)],
 				explain: `What flows into a junction must flow out (Kirchhoff’s current law): ${total} − ${a} = ${ans} A.`
 			};
 		}
@@ -594,8 +603,11 @@ export default defineBank('resistors', 'A4', [
 				prompt: `A voltage divider is made from R1 = ${ohms(r1)} (top, connected to +${Vin} V) and R2 = ${ohms(r2)} (bottom, connected to 0 V). What is the output voltage across R2? Answer in V.`,
 				answer: ans,
 				unit: 'V',
-				distractors: [sig((Vin * r1) / (r1 + r2), 3), sig((Vin * r2) / r1, 3), sig(Vin / 2, 3), Vin].filter((x) => Math.abs(x - ans) > 0.01),
-				explain: `V<sub>out</sub> = V<sub>in</sub> × R2 ÷ (R1 + R2) = ${Vin} × ${r2} ÷ ${r1 + r2} = ${num(Vout)} V. The bigger resistor always takes the bigger share of the voltage.`
+				// the last two only get used when equal resistors leave too few others (they beat “30 V out of 6 V”)
+				distractors: [sig((Vin * r1) / (r1 + r2), 3), sig((Vin * r2) / r1, 3), sig(Vin / 2, 3), Vin, sig(Vin / 4, 3), sig((Vin * 2) / 3, 3)].filter(
+					(x) => Math.abs(x - ans) > 0.01
+				),
+				explain: `V<sub>out</sub> = V<sub>in</sub> × R2 ÷ (R1 + R2) = ${Vin} × ${r2} ÷ ${r1 + r2} = ${num(Vout)} V. ${r1 === r2 ? 'Two equal resistors split the supply in half.' : 'The bigger resistor always takes the bigger share of the voltage.'}`
 			};
 		}
 	},

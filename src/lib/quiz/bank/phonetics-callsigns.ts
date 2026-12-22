@@ -1,5 +1,6 @@
 import { defineBank, choicesFrom } from './define';
 import type { Rng } from '../rng';
+import { splitAbbr } from '../../content/glossary';
 import { IMPOSTORS, LETTERS, LETTER_BY_CH, DIGIT_BY_CH, impostorNote, sayWords, showCall, spellWords } from '../../content/data/phonetic';
 import {
 	BROKEN_REASONS,
@@ -29,7 +30,12 @@ const ISLANDS = [
 const byPre = (pre: string) => PLACES.find((p) => p.forms.some((f) => f.pre === pre))!;
 /** "a, b and c" */
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-const call = (c: string) => `<b class="mono">${showCall(c)}</b>`;
+/** Call signs and their pieces are not abbreviations ("OM" is Slovakia, not "old man"; a suffix "DX" is not "long
+ *  distance"). Where the quiz's automatic tooltips would grab one, empty comments between the characters stop it. */
+const noTip = (t: string) => (splitAbbr(t).some((x) => x.abbr) ? [...t].join('<!---->') : t);
+/** A call sign (or part of one) as text a student reads: slashed zero, and no abbreviation tooltip. */
+const shown = (c: string) => noTip(showCall(c));
+const call = (c: string) => `<b class="mono">${shown(c)}</b>`;
 /** "the Netherlands", "the Isle of Man", "Spain" */
 const theName = (name: string) => (['Netherlands', 'Isle of Man', 'USA'].includes(name) ? `the ${name}` : name);
 
@@ -438,9 +444,9 @@ export default defineBank('phonetics-callsigns', 'B4', [
 			return {
 				type: 'mc',
 				prompt: `In the call sign ${call(c)}, which part is the suffix?`,
-				choices: choices.map(showCall),
+				choices: choices.map(shown),
 				correct,
-				explain: `Find the single digit first: <b>${showCall(s.digit)}</b>. Everything before it is the prefix (${showCall(s.prefix)}), everything after it is the suffix: <b>${showCall(s.suffix)}</b>.`
+				explain: `Find the call sign’s own digit first (the one in place 2 or 3): <b>${showCall(s.digit)}</b>. Everything before it is the prefix (${shown(s.prefix)}), everything after it is the suffix: <b>${shown(s.suffix)}</b>.`
 			};
 		}
 	},
@@ -458,10 +464,10 @@ export default defineBank('phonetics-callsigns', 'B4', [
 			return {
 				type: 'mc',
 				prompt: 'Which of these call signs is correctly formed under the normal rules?',
-				choices: [good, ...bad].map(showCall),
+				choices: [good, ...bad].map(shown),
 				correct: 0,
-				explain: `${call(good)}: prefix ${showCall(s.prefix)}, digit ${showCall(s.digit)}, suffix ${showCall(s.suffix)}. The others: ${bad
-					.map((b, i) => `${showCall(b)}: ${REASON_TEXT[reasons[i]].toLowerCase()}`)
+				explain: `${call(good)}: prefix ${shown(s.prefix)}, digit ${showCall(s.digit)}, suffix ${shown(s.suffix)}. The others: ${bad
+					.map((b, i) => `${shown(b)}: ${REASON_TEXT[reasons[i]].toLowerCase()}`)
 					.join('; ')}.`
 			};
 		}
@@ -508,10 +514,10 @@ export default defineBank('phonetics-callsigns', 'B4', [
 			return {
 				type: 'mc',
 				prompt: 'Only one of these call signs follows the normal rules. Which one?',
-				choices: [good, ...picked].map(showCall),
+				choices: [good, ...picked].map(shown),
 				correct: 0,
 				explain: `${call(good)} looks odd but is fine: ${NOTE[kind]}. Rule 3 says the suffix has up to 4 characters and the last one must be a letter. The others: ${picked
-					.map((b) => `${showCall(b)}: ${REASON_TEXT[diagnose(b)!].toLowerCase()}`)
+					.map((b) => `${shown(b)}: ${REASON_TEXT[diagnose(b)!].toLowerCase()}`)
 					.join('; ')}.`
 			};
 		}
@@ -541,7 +547,7 @@ export default defineBank('phonetics-callsigns', 'B4', [
 				correct,
 				explain:
 					pick === 'valid'
-						? `Written down it is ${call(c)}: prefix ${s.prefix}, digit ${s.digit}, suffix ${s.suffix}. It ends in a letter and the suffix has no more than 4 characters, so it is correctly formed.`
+						? `Written down it is ${call(c)}: prefix ${shown(s.prefix)}, digit ${showCall(s.digit)}, suffix ${shown(s.suffix)}. It ends in a letter and the suffix has no more than 4 characters, so it is correctly formed.`
 						: `Written down it is ${call(c)}. ${BROKEN_HOW[pick]}`
 			};
 		}
@@ -584,7 +590,10 @@ export default defineBank('phonetics-callsigns', 'B4', [
 				choices,
 				correct,
 				// the prefix this call sign really has (CT, not the table's CT7; EI or EJ)
-				explain: `The prefix <b>${place.forms.find((f) => c.startsWith(f.pre))!.pre}</b> belongs to <b>${theName(place.name)}</b>.${place.hook ? ` ${place.hook}` : ''}`
+				explain: `The prefix <b>${noTip(place.forms.find((f) => c.startsWith(f.pre))!.pre)}</b> belongs to <b>${theName(place.name)}</b>.${
+					// "OK and OM are twins": there OM is a prefix too
+					place.hook ? ` ${place.hook.replace(/\bOM\b/g, noTip)}` : ''
+				}`
 			};
 		}
 	},
@@ -606,7 +615,7 @@ export default defineBank('phonetics-callsigns', 'B4', [
 				prompt: `The station ${call(c)} has a UK-style call sign. Where is it?`,
 				choices,
 				correct,
-				explain: `UK call signs, and those of the Isle of Man, Jersey and Guernsey, start with M, 2 or G, and the <b>second letter</b> says where: I Northern Ireland, M Scotland, W Wales, D Isle of Man, J Jersey, U Guernsey, and none (or the E of 2E) for England. ${showCall(c)} is <b>${place.name}</b>.`
+				explain: `UK call signs, and those of the Isle of Man, Jersey and Guernsey, start with M, 2 or G, and the <b>second letter</b> says where: I Northern Ireland, M Scotland, W Wales, D Isle of Man, J Jersey, U Guernsey, and none (or the E of 2E) for England. ${shown(c)} is in <b>${theName(place.name)}</b>.`
 			};
 		}
 	},
@@ -633,9 +642,9 @@ export default defineBank('phonetics-callsigns', 'B4', [
 			return {
 				type: 'match',
 				prompt: 'These prefixes look alike. Match each one with its country.',
-				pairs: pres.map((p) => [`<b class="mono">${p}</b>`, byPre(p).name] as [string, string]),
+				pairs: pres.map((p) => [`<b class="mono">${noTip(p)}</b>`, byPre(p).name] as [string, string]),
 				explain:
-					pres.map((p) => `${p} = ${byPre(p).name}`).join(', ') +
+					pres.map((p) => `${noTip(p)} = ${byPre(p).name}`).join(', ') +
 					(shared ? '. Learn them as a family: the first letter is shared, the second one decides.' : '. They look alike, so learn them as a group.')
 			};
 		}
@@ -724,9 +733,9 @@ export default defineBank('phonetics-callsigns', 'B4', [
 			return {
 				type: 'mc',
 				prompt: 'Which of these is a normal Irish call sign?',
-				choices: [good, ...wrong.map((w) => w.c)],
+				choices: [good, ...wrong.map((w) => noTip(w.c))],
 				correct: 0,
-				explain: `A normal Irish call sign is EI, one digit, then 1 to 4 letters: ${call(good)}. ${wrong.map((w) => `${w.c}: ${w.why}`).join('; ')}.`
+				explain: `A normal Irish call sign is EI, one digit, then 1 to 4 letters: ${call(good)}. ${wrong.map((w) => `${noTip(w.c)}: ${w.why}`).join('; ')}.`
 			};
 		}
 	},
@@ -874,7 +883,7 @@ export default defineBank('phonetics-callsigns', 'B4', [
 					`An Irish licensee who has moved to ${place} for good`
 				],
 				correct: 0,
-				explain: `In front of the slash is where the station is now: ${host.visit}/ is ${place}. After it comes the operator’s own call sign, ${showCall(base)}, and its EI shows it was issued in Ireland. A visitor from ${place} to Ireland would put EI/ in front of their own call instead. A call sign never names the station you are talking to, and the prefix in front is for short visits: someone who moves abroad for good gets a licence there.${isUk ? ` Careful: ${host.visit}/ <i>in front</i> means ${place}, while /M or /MM <i>at the end</i> would mean mobile or maritime mobile.` : ''}`
+				explain: `In front of the slash is where the station is now: ${noTip(host.visit)}/ is ${place}. After it comes the operator’s own call sign, ${showCall(base)}, and its EI shows it was issued in Ireland. A visitor from ${place} to Ireland would put EI/ in front of their own call instead. A call sign never names the station you are talking to, and the prefix in front is for short visits: someone who moves abroad for good gets a licence there.${isUk ? ` Careful: ${noTip(host.visit)}/ <i>in front</i> means ${place}, while /M or /MM <i>at the end</i> would mean mobile or maritime mobile.` : ''}`
 			};
 		}
 	},
@@ -895,9 +904,9 @@ export default defineBank('phonetics-callsigns', 'B4', [
 			return {
 				type: 'mc',
 				prompt: `A visitor from ${theName(from.name)} with the call sign ${call(visitor)} operates during a short visit to Ireland, <b>${where}</b>. Which call sign is correct?`,
-				choices: [right, other, `${visitor}/EI`, swap].map(showCall),
+				choices: [right, other, `${visitor}/EI`, swap].map(shown),
 				correct: 0,
-				explain: `Visitors put Ireland’s prefix in front: <b>EI/</b> on the mainland and <b>EJ/</b> on an Irish offshore island. So here it is ${showCall(right)}. The prefix goes in front, and the visitor keeps their own call sign.`
+				explain: `Visitors put Ireland’s prefix in front: <b>EI/</b> on the mainland and <b>EJ/</b> on an Irish offshore island. So here it is ${shown(right)}. The prefix goes in front, and the visitor keeps their own call sign.`
 			};
 		}
 	},
@@ -930,13 +939,13 @@ export default defineBank('phonetics-callsigns', 'B4', [
 				type: 'mc',
 				prompt: `On ${isl.name}, an Irish offshore island, you hear two stations: ${call(local)} and ${call(guest)}. Which is true?`,
 				choices: [
-					`${showCall(local)} holds an Irish licence; the other is a visitor from ${place}`,
+					`${shown(local)} holds an Irish licence; the other is a visitor from ${place}`,
 					`Both hold Irish licences`,
 					`${showCall(local)} is a visitor from abroad; the other holds an Irish licence`,
 					`Both are visitors from abroad`
 				],
 				correct: 0,
-				explain: `An Irish licensee on an island just swaps EI for EJ, so ${showCall(local)} signs ${showCall(local.replace(/^EJ/, 'EI'))} at home. A visitor keeps their own call sign and puts EJ/ in front: ${showCall(visitor)} is from ${place} (${from.shown}). An Irish call sign never gets EJ/ with a slash in front.`
+				explain: `An Irish licensee on an island just swaps EI for EJ, so ${showCall(local)} signs ${showCall(local.replace(/^EJ/, 'EI'))} at home. A visitor keeps their own call sign and puts EJ/ in front: ${shown(visitor)} is from ${place} (${noTip(from.shown)}). An Irish call sign never gets EJ/ with a slash in front.`
 			};
 		}
 	},
@@ -1009,7 +1018,7 @@ export default defineBank('phonetics-callsigns', 'B4', [
 			return {
 				type: 'mc',
 				prompt: `Your call sign is ${call(base)}. Which of these is a correct way to identify yourself on the air?`,
-				choices: [`“This is ${base}”`, `“This is ${base.slice(2)}”`, `“This is ${name}, in Sligo”`, `“This is ${base.slice(3)}”`],
+				choices: [`“This is ${base}”`, `“This is ${base.slice(2)}”`, `“This is ${name}, in Sligo”`, `“This is ${noTip(base.slice(3))}”`],
 				correct: 0,
 				explain: `Always your full call sign, exactly as issued: ${base}. The digit and suffix alone, or your first name, do not identify the station, and in Ireland that is against the rules.`
 			};

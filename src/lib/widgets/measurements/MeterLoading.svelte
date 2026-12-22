@@ -24,7 +24,8 @@
 	let vr = $state(10e3);
 	let vm = $state(200e3);
 	let ar = $state(10);
-	let am = $state(5);
+	// start on values that meet none of the missions, so opening a tab never ticks one by itself
+	let am = $state(0.5);
 
 	const VS = 10;
 	const AV = 1.5;

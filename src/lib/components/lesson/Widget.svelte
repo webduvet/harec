@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { getLesson, setWidget } from './context.svelte';
+	import AbbrText from './AbbrText.svelte';
 
 	let {
 		id,
@@ -30,13 +31,13 @@
 <div class="widget" class:done>
 	<div class="bar">
 		<span class="kind">Interactive</span>
-		<span class="title">{title}</span>
+		<span class="title"><AbbrText text={title} interactive={false} /></span>
 		<button class="reset" type="button" onclick={() => resetKey++} title="Put everything back to how it started">↺ Reset</button>
 	</div>
 	{#if challenge}
 		<div class="challenge" class:done>
 			<span class="flag" aria-hidden="true">{done ? '✓' : '◎'}</span>
-			<span><b>{done ? 'Challenge complete:' : 'Challenge:'}</b> {challenge}</span>
+			<span><b>{done ? 'Challenge complete:' : 'Challenge:'}</b> <AbbrText text={challenge} /></span>
 		</div>
 	{/if}
 	<div class="stage">
@@ -74,6 +75,8 @@
 		font-weight: 700;
 	}
 	.reset {
+		flex: none;
+		white-space: nowrap;
 		margin-left: auto;
 		align-self: center;
 		font: 600 0.78rem var(--font-sans);

@@ -314,6 +314,8 @@ export function symbolSvg(kind: SymbolKind, w = 110, h = 56, label = `${kind} sy
 
 /** Parse a typed resistance: "470", "4.7k", "4k7", "2R2", "1M", "1.5 kΩ", "330 ohm". Returns ohms or null. */
 export function parseOhms(input: string): number | null {
+	// 1,000 could be a thousand or one point zero: refuse rather than guess
+	if (/^\s*[1-9]\d{0,2},\d{3}(?!\d)/.test(input)) return null;
 	const s = input.trim().replace(/\s+/g, '').replace(/(ohms?|Ω)$/i, '').replace(',', '.');
 	const m = /^(\d*\.?\d+)([kKMRr]?)(\d*)$/.exec(s);
 	if (!m) return null;

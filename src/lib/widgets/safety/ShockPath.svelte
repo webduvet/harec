@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 	import { SOURCES, SKINS, BODY_OHMS, HEART_MA, ZONES, shock, zoneOf, fmtMA, type Source, type Skin } from '#lib/content/data/safety-shock';
 
 	const w = useWidget();
@@ -191,7 +192,7 @@
 			<p class="mono small calc">I = V ÷ R = {vText(source)} V ÷ {ohmText(ohms)} Ω = {ampText(s.paths[0].mA)} per path{#if s.paths.length === 2}; two paths: {ampText(s.mA)} in all{/if}</p>
 			<p class="small"><b>{ampText(s.mA)}:</b> {zone?.label ?? 'too small to notice'}.{#if danger}{' '}<b>DANGER:</b> the current crosses your chest.{/if}</p>
 		{/if}
-		<p class="tiny muted">Rough, typical values: real bodies vary a lot. Thresholds are for mains AC; DC needs somewhat more for the same effect. Don’t count on it.</p>
+		<p class="tiny muted">Rough, typical values: real bodies vary a lot. Thresholds are for mains <Abbr t="AC" />; <Abbr t="DC" /> needs somewhat more for the same effect. Don’t count on it.</p>
 	</div>
 
 	<ul class="missions">

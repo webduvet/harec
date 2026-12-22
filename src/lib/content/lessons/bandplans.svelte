@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import MustOrShould from '#lib/widgets/bandplans/MustOrShould.svelte';
 	import PlanReader from '#lib/widgets/bandplans/PlanReader.svelte';
 	import BandCop from '#lib/widgets/bandplans/BandCop.svelte';
@@ -58,18 +59,18 @@
 		use it, and radio waves ignore borders. Someone has to say who goes where, or everybody would drown everybody else out.
 	</p>
 	<p>
-		In <a href="/learn/regulations#who-rules">ITU &amp; CEPT Regulations</a> you met the <Abbr t="ITU" />, which shares the spectrum out between services
+		In <a href="/learn/regulations#who-rules"><AbbrText text="ITU & CEPT Regulations" interactive={false} /></a> you met the <Abbr t="ITU" />, which shares the spectrum out between services
 		for the whole world. From there, the rules get more and more detailed, like zooming in on a map:
 	</p>
 	<div class="layers" role="img" aria-label="Four layers of rules, from the widest to the most detailed: the ITU Radio Regulations for the world, the national frequency plan for your country, your licence conditions for you, and the IARU band plan inside each band. The first three are law; the band plan is a voluntary agreement.">
-		<div class="layer law" style:--w="100%"><b>ITU Radio Regulations</b><span>the whole world: which service gets which frequencies</span><em>law</em></div>
+		<div class="layer law" style:--w="100%"><b><Abbr t="ITU" /> Radio Regulations</b><span>the whole world: which service gets which frequencies</span><em>law</em></div>
 		<div class="layer law" style:--w="90%"><b>National frequency plan</b><span>your country: every service, every frequency</span><em>law</em></div>
 		<div class="layer law" style:--w="80%"><b>Your licence conditions</b><span>you: your bands, your power, where you may operate from</span><em>law</em></div>
 		<div class="layer plan" style:--w="70%"><b>Band plan</b><span>inside each band: lanes for Morse, data and voice</span><em>agreement</em></div>
 	</div>
 	<ul>
 		<li>
-			Each country turns the ITU’s world table into its own <b>national frequency plan</b>, which says which services may use which frequencies
+			Each country turns the <Abbr t="ITU" />’s world table into its own <b>national frequency plan</b>, which says which services may use which frequencies
 			in that country.
 		</li>
 		<li>
@@ -98,13 +99,13 @@
 	<Callout kind="ireland">
 		<p>
 			The Irish regulator is <Abbr t="ComReg" />. Its <i>Radio Frequency Plan for Ireland</i> lists every allocation in the whole spectrum: you
-			don’t study it, but you should know it exists and what it is for. The amateur rules are in ComReg’s <i>Amateur Station Licence
+			don’t study it, but you should know it exists and what it is for. The amateur rules are in <Abbr t="ComReg" />’s <i>Amateur Station Licence
 			Guidelines</i> (document 09/45): the bands, the power limits, and for some frequencies that are unique to Ireland, the permitted types of
 			signal. Following them is a condition of your licence.
 		</p>
 		<p>
-			For the bands amateurs share around the world, ComReg leaves the question of which mode goes where to the IARU Region 1 band plan, and asks
-			you to follow it. Should the band plan ever say one thing and ComReg another, ComReg wins.
+			For the bands amateurs share around the world, <Abbr t="ComReg" /> leaves the question of which mode goes where to the <Abbr t="IARU" /> Region 1 band plan, and asks
+			you to follow it. Should the band plan ever say one thing and <Abbr t="ComReg" /> another, <Abbr t="ComReg" /> wins.
 		</p>
 	</Callout>
 	<Drill title="Why not just make band plans law?">
@@ -130,33 +131,33 @@
 		<li><b>Data modes</b>: computer-to-computer signals. Most are narrow, from about 50 Hz to a few hundred hertz.</li>
 		<li>
 			<b><Abbr t="SSB" /> voice</b> (single sideband): the usual voice mode on the short-wave bands. Your speech fills a block about 2.7 kHz wide,
-			on one side of the frequency your radio shows. You met SSB in <a href="/learn/regulations#emissions">Emission designators</a>; the Modulation module goes deeper.
+			on one side of the frequency your radio shows. You met <Abbr t="SSB" /> in <a href="/learn/regulations#emissions">Emission designators</a>; the Modulation module goes deeper.
 		</li>
 		<li><b><Abbr t="FM" /> voice</b>: about 11 kHz wide on 2 m (16 kHz on 70 cm), so it is used on the higher bands, where there is more room.</li>
 	</ul>
 	<p>
-		Now imagine one SSB station parked on top of a dozen Morse signals: it wipes them all out, and the Morse operators can do nothing about it.
+		Now imagine one <Abbr t="SSB" /> station parked on top of a dozen Morse signals: it wipes them all out, and the Morse operators can do nothing about it.
 		That is why every band has a <b>band plan</b>, dividing it into <b>segments</b> by type of signal (mode) and by width. The usual pattern,
-		going up a band: <b>CW at the low end</b>, <b>narrow data in the middle</b>, and <b>wide modes such as SSB higher up</b>.
+		going up a band: <b><Abbr t="CW" /> at the low end</b>, <b>narrow data in the middle</b>, and <b>wide modes such as <Abbr t="SSB" /> higher up</b>.
 	</p>
 	<div class="fig">{@html layoutFig}</div>
 	<Callout kind="analogy">
 		<p>
 			A car park with bays for motorbikes, cars and coaches. A coach parked across six motorbike bays is technically parked, but nobody else can
-			use those bays. CW is the motorbike, SSB the car, FM the coach.
+			use those bays. <Abbr t="CW" /> is the motorbike, <Abbr t="SSB" /> the car, <Abbr t="FM" /> the coach.
 		</p>
 	</Callout>
 	<p>With each kind of signal in its own lane, far fewer signals trample each other, and every group of users gets its fair go at the band.</p>
 	<p>
 		No plan is perfect, though. Picture a club that meets on one particular frequency every evening. To them it’s routine, but the plan doesn’t
-		mention it, so a newcomer who only reads the plan starts calling CQ right on top of them. Clashes like that are how plans get better: the
-		IARU watches how the bands are really used and rewrites its plans to match. Each revision is slow, but the plan you learn today will
+		mention it, so a newcomer who only reads the plan starts calling <Abbr t="CQ" /> right on top of them. Clashes like that are how plans get better: the
+		<Abbr t="IARU" /> watches how the bands are really used and rewrites its plans to match. Each revision is slow, but the plan you learn today will
 		probably change while you are on the air.
 	</p>
 	<h3>Three regions, three plans</h3>
 	<p>
-		The ITU splits the world into three regions (see <a href="/learn/regulations#regions">Three ITU Regions</a>), and the IARU follows the same
-		split. Each region adopts its own band plans for the bands the ITU
+		The <Abbr t="ITU" /> splits the world into three regions (see <a href="/learn/regulations#regions">Three ITU Regions</a>), and the <Abbr t="IARU" /> follows the same
+		split. Each region adopts its own band plans for the bands the <Abbr t="ITU" />
 		gives to amateurs. <b>Region 1</b> is Europe, Africa, the Middle East west of the Persian Gulf and the former Soviet Union; Region 2 the
 		Americas; Region 3 the rest of Asia and Oceania.
 		The exam uses only the Region 1 plans.
@@ -166,7 +167,7 @@
 	</Callout>
 	<Callout kind="ireland">
 		<p>
-			Both ComReg’s documents and the IARU plans change from time to time. ComReg offers e-mail alerts when it publishes something new about the
+			Both <Abbr t="ComReg" />’s documents and the <Abbr t="IARU" /> plans change from time to time. <Abbr t="ComReg" /> offers e-mail alerts when it publishes something new about the
 			radio spectrum, and the <Abbr t="IRTS" /> (the Irish national society) announces band-plan changes in its news.
 		</p>
 	</Callout>
@@ -183,7 +184,7 @@
 
 <Block id="reading-plan" title="Reading a real band plan" gist="Every column of a band plan means something: segment edges in kHz, the widest signal allowed, the modes, and centres of activity." ref="§25.2">
 	<p>
-		Here is how the IARU Region 1 plan for the 80 m band looks once you know how to read it. Each line is one segment. Let’s take the columns one
+		Here is how the <Abbr t="IARU" /> Region 1 plan for the 80 m band looks once you know how to read it. Each line is one segment. Let’s take the columns one
 		at a time.
 	</p>
 	<ul>
@@ -205,16 +206,16 @@
 	<ul>
 		<li>
 			<b>Maximum bandwidth (Hz)</b>: the widest a single transmission may be in that segment. On 80 m: 200 Hz (enough for Morse), 500 Hz
-			(narrow data) or 2 700 Hz. Notice that 2 700 Hz is 2.7 kHz: just right for SSB voice.
+			(narrow data) or 2 700 Hz. Notice that 2 700 Hz is 2.7 kHz: just right for <Abbr t="SSB" /> voice.
 		</li>
 		<li>
-			<b>Preferred mode and usage</b>: on the left the modes allowed (“CW”, “narrow band modes”, “all modes”); on the right how that stretch is
+			<b>Preferred mode and usage</b>: on the left the modes allowed (“<Abbr t="CW" />”, “narrow band modes”, “all modes”); on the right how that stretch is
 			best used. “Priority for intercontinental operation” means: keep it free for long-distance contacts with other continents (<Abbr t="DX" />). “Contest preferred” marks where contests should happen (a <b>contest</b> is an on-air race to make as many contacts as possible in a
 			set time). “Automatically controlled data stations” are unattended stations that answer on their own.
 		</li>
 		<li>
 			<b>Centre of activity</b>: a frequency on or near which a particular activity gathers. On 80 m: 3 555 kHz for slow Morse (<Abbr t="QRS" /> means “send more slowly”), 3 560 kHz for low-power Morse (<Abbr t="QRP" /> means low power), 3 630 kHz for digital voice, 3 690 kHz for
-			low-power SSB, 3 735 kHz for sending pictures, and 3 760 kHz, the Region 1 emergency centre. (Ireland uses 3 660 kHz as its 80 m
+			low-power <Abbr t="SSB" />, 3 735 kHz for sending pictures, and 3 760 kHz, the Region 1 emergency centre. (Ireland uses 3 660 kHz as its 80 m
 			emergency centre instead: see <a href="/learn/bandplans#emergency">Emergency centres of activity</a>.)
 		</li>
 	</ul>
@@ -255,7 +256,7 @@
 				<tr class={r.zone}>
 					<td class="mono nowrap">{r.lo}–{r.hi}</td>
 					<td>
-						{r.text}{#if r.lo === 3600}<span class="sub">Lowest dial setting for LSB voice on 80 m: 3 603 kHz (why 3 603? see the next block)</span>{/if}
+						<AbbrText text={r.text} />{#if r.lo === 3600}<span class="sub">Lowest dial setting for <Abbr t="LSB" /> voice on 80 m: 3 603 kHz (why 3 603? see the next block)</span>{/if}
 					</td>
 				</tr>
 			{/each}
@@ -263,19 +264,19 @@
 	</table>
 	<div class="fig">{@html plan80Fig}</div>
 	<p>
-		The most important thing about it: <b>“all modes” really means all</b>. Voice, data <i>and</i> CW. So:
+		The most important thing about it: <b>“all modes” really means all</b>. Voice, data <i>and</i> <Abbr t="CW" />. So:
 	</p>
 	<ul>
-		<li><b>CW</b> is fine anywhere you are allowed to transmit, not just at the bottom of the band.</li>
-		<li><b>Data</b> is fine from 3 570 kHz all the way up, but never in the CW-only bottom (3 500–3 570 kHz).</li>
+		<li><b><Abbr t="CW" /></b> is fine anywhere you are allowed to transmit, not just at the bottom of the band.</li>
+		<li><b>Data</b> is fine from 3 570 kHz all the way up, but never in the <Abbr t="CW" />-only bottom (3 500–3 570 kHz).</li>
 		<li><b>Voice</b> belongs from 3 600 kHz up, and the <i>whole</i> voice signal must be above that line, not just the frequency on your dial.</li>
 	</ul>
 	<p>
-		There are only two kinds of place that even CW must avoid: beacon frequencies, and emergency centres of activity while they are in
+		There are only two kinds of place that even <Abbr t="CW" /> must avoid: beacon frequencies, and emergency centres of activity while they are in
 		emergency use. You’ll meet both at the end of this module. Other bands follow the same pattern as 80 m.
 	</p>
 	<Callout kind="warn">
-		<p>Don’t assume CW belongs only at the bottom. A Morse signal at 3 720 kHz, in the all-modes part, is perfectly in order.</p>
+		<p>Don’t assume <Abbr t="CW" /> belongs only at the bottom. A Morse signal at 3 720 kHz, in the all-modes part, is perfectly in order.</p>
 	</Callout>
 	<Widget id="band-cop" title="80 m band patrol" challenge="Judge every signal correctly in two patrols.">
 		<BandCop />
@@ -283,7 +284,7 @@
 	<Callout kind="memory">
 		<p>
 			“Morse to <b>70</b>, data to <b>600</b>, all modes to <b>800</b>”: 3 570, 3 600 and 3 800 kHz. And the two “intercontinental” strips sit at
-			the two ends: CW at the very bottom, voice at the very top.
+			the two ends: <Abbr t="CW" /> at the very bottom, voice at the very top.
 		</p>
 	</Callout>
 	<Callout kind="exam"><p>This simplified 80 m plan is the only band plan you must memorise for the exam.</p></Callout>
@@ -293,7 +294,7 @@
 
 <Block id="sidebands" title="LSB, USB and the edge of the band" gist="Voice uses LSB below 10 MHz and USB above, with 60 m the exception and no voice at all on 30 m. Keep the dial 3 kHz from any edge." ref="§25.3, 25.3.1">
 	<p>
-		With SSB, your voice doesn’t sit <i>on</i> the frequency your radio shows (the <b>dial frequency</b>). It sits beside it, on <b>one side</b>.
+		With <Abbr t="SSB" />, your voice doesn’t sit <i>on</i> the frequency your radio shows (the <b>dial frequency</b>). It sits beside it, on <b>one side</b>.
 		Speech runs from deep sounds of about 300 Hz to hissy ones of about 3 000 Hz, and each sound lands that far from the dial. So your signal
 		fills the space from <b>0.3 kHz to 3 kHz</b> away from the dial: a block 2.7 kHz wide, whose far edge is 3 kHz out. You choose which side:
 	</p>
@@ -306,17 +307,17 @@
 		The receiving station must use the same sideband as you, or it hears only garbled noise. So amateurs follow a simple convention for voice:
 	</p>
 	<ul>
-		<li><b>Below 10 MHz: LSB</b> (160, 80 and 40 m).</li>
-		<li><b>Above 10 MHz: USB</b> (20 m and everything higher, including <Abbr t="VHF" /> and <Abbr t="UHF" />).</li>
-		<li><b>60 m is the exception</b>: it is below 10 MHz, but uses <b>USB</b>.</li>
+		<li><b>Below 10 MHz: <Abbr t="LSB" /></b> (160, 80 and 40 m).</li>
+		<li><b>Above 10 MHz: <Abbr t="USB" /></b> (20 m and everything higher, including <Abbr t="VHF" /> and <Abbr t="UHF" />).</li>
+		<li><b>60 m is the exception</b>: it is below 10 MHz, but uses <b><Abbr t="USB" /></b>.</li>
 		<li>
-			<b>30 m has no SSB voice at all</b>. This narrow band (10.100–10.150 MHz) is for CW and narrow data only. (You may still hear voices there
-			now and then: some countries in southern Africa and Australia allow SSB on part of it.)
+			<b>30 m has no <Abbr t="SSB" /> voice at all</b>. This narrow band (10.100–10.150 MHz) is for <Abbr t="CW" /> and narrow data only. (You may still hear voices there
+			now and then: some countries in southern Africa and Australia allow <Abbr t="SSB" /> on part of it.)
 		</li>
 	</ul>
 	<p>
-		This is good practice, not law: LSB on 20 m wouldn’t be illegal, but almost nobody would understand you. And it is a rule for <b>voice</b>.
-		Data modes have their own habits (<Abbr t="RTTY" /> normally uses LSB, while <Abbr t="FT8" /> and most other data modes use USB), and CW uses
+		Which sideband you pick is good practice, not law: <Abbr t="LSB" /> on 20 m wouldn’t be illegal, but almost nobody would understand you. And it is a rule for <b>voice</b>.
+		Data modes have their own habits (<Abbr t="RTTY" /> normally uses <Abbr t="LSB" />, while <Abbr t="FT8" /> and most other data modes use <Abbr t="USB" />), and <Abbr t="CW" /> uses
 		neither: it is just the carrier switched on and off (see <a href="/learn/ac-signals#carrier">Carrying information</a>).
 	</p>
 	<Callout kind="memory"><p>Below ten, go Lower; above ten, go Upper. Sixty is the rebel, and thirty stays silent.</p></Callout>
@@ -329,11 +330,11 @@
 	<Formula block tex={'f_{\\text{dial}} \\leq f_{\\text{edge}} - 3\\ \\text{kHz}'} label="USB near an upper edge" />
 	<div class="examples">
 		<div class="card flat">
-			<p class="eyebrow">80 m, LSB, voice allowed from 3 600 kHz</p>
+			<p class="eyebrow">80 m, <Abbr t="LSB" />, voice allowed from 3 600 kHz</p>
 			<p class="mono">3 600 + 3 = <b>3 603 kHz</b>: the lowest dial setting</p>
 		</div>
 		<div class="card flat">
-			<p class="eyebrow">20 m, USB, band ends at 14 350 kHz</p>
+			<p class="eyebrow">20 m, <Abbr t="USB" />, band ends at 14 350 kHz</p>
 			<p class="mono">14 350 − 3 = <b>14 347 kHz</b>: the highest dial setting</p>
 		</div>
 	</div>
@@ -343,21 +344,21 @@
 			the whole car is on the wall side, so you stop a car-length away. That car-length is 3 kHz.
 		</p>
 	</Callout>
-	<Widget id="edge-dial" title="Tune to the edge" challenge="Park a legal voice signal as close as you can to the line, in all three missions.">
+	<Widget id="edge-dial" title="Tune to the edge" challenge="Park your voice as close as you can to the line, without crossing it, in all three missions.">
 		<EdgeDial />
 	</Widget>
 	<Drill title="Why 3 kHz and not 2.7?">
 		<p>
 			The voice block is 2.7 kHz wide, but it doesn’t start right at the dial: the deepest speech sounds, around 300 Hz, land 0.3 kHz away, and
 			the highest, around 3 kHz, land 3 kHz away. Add the 0.3 kHz gap to the 2.7 kHz block and the far edge is 3 kHz from the dial. That is why
-			the lowest LSB dial on 80 m is 3 603 kHz and not 3 602.7: at 3 602.7 the bottom 0.3 kHz of your voice would spill below 3 600 kHz. The
+			the lowest <Abbr t="LSB" /> dial on 80 m is 3 603 kHz and not 3 602.7: at 3 602.7 the bottom 0.3 kHz of your voice would spill below 3 600 kHz. The
 			same idea works at every band edge and every segment edge, and a little extra room never hurts, because real filters aren’t perfectly
 			sharp.
 		</p>
 	</Drill>
 	<Callout kind="exam">
 		<p>
-			Expect “which sideband on band X?”, “no SSB on which band?” and dial-setting questions. The lowest dial setting for LSB voice on 80 m is
+			Expect “which sideband on band X?”, “no <Abbr t="SSB" /> on which band?” and dial-setting questions. The lowest dial setting for <Abbr t="LSB" /> voice on 80 m is
 			3 603 kHz.
 		</p>
 	</Callout>
@@ -390,18 +391,18 @@
 	</p>
 	<Callout kind="ireland" title="Ireland: band edges and status (ComReg)">
 		<p>
-			You need this table by heart. Open it, study it, then fold it away again and see how much of it you can do from memory in the challenge
+			These are <Abbr t="ComReg" />’s figures, and you need this table by heart. Open it, study it, then fold it away again and see how much of it you can do from memory in the challenge
 			below.
 		</p>
 		<details class="peek">
 			<summary>Show the Irish band table</summary>
 			<table class="bt">
-				<thead><tr><th>Band</th><th>ITU range</th><th>Edges (MHz)</th><th>Status</th></tr></thead>
+				<thead><tr><th>Band</th><th><Abbr t="ITU" /> range</th><th>Edges (MHz)</th><th>Status</th></tr></thead>
 				<tbody>
 					{#each IE_BANDS as b (b.name)}
 						<tr class={b.status}>
 							<td class="nowrap"><b>{b.name}</b></td>
-							<td>{b.itu}</td>
+							<td><Abbr t={b.itu} /></td>
 							<td class="mono nowrap">{edges(b)}</td>
 							<td>{b.status === 'secondary' ? 'secondary' : 'primary'}</td>
 						</tr>
@@ -422,7 +423,7 @@
 	<Callout kind="exam">
 		<p>
 			You need the whole Irish band table: edges, power, status, contests, maritime mobile and emergency centres. This block covers the first
-			columns; the next blocks cover the rest. Learn the ITU range names too.
+			columns; the next blocks cover the rest. Learn the <Abbr t="ITU" /> range names too.
 		</p>
 	</Callout>
 	<Check qid="bp-secondary-which" />
@@ -435,9 +436,9 @@
 		from edge to edge. That is great fun on a wide band, but it would leave no room on a small one.
 	</p>
 	<p>
-		Three bands are especially small. The 30, 17 and 12 m bands were added for amateurs by the <Abbr t="WARC" /> (World Administrative Radio
-		Conference) in 1979, so they are called the <b>WARC bands</b>. 30 m is only 50 kHz wide. The IARU Region 1 plan says <b>no contests</b> on the
-		WARC bands, and none on 60 m either.
+		Some bands are very small. Three of them, 30, 17 and 12 m, were added for amateurs by the <Abbr t="WARC" /> (World Administrative Radio
+		Conference) in 1979, so they are called the <b><Abbr t="WARC" /> bands</b>. 30 m is only 50 kHz wide, and 60 m is narrower still, at 15 kHz. The <Abbr t="IARU" /> Region 1 plan says <b>no contests</b> on the
+		<Abbr t="WARC" /> bands, and none on 60 m either.
 	</p>
 	<Callout kind="analogy">
 		<p>
@@ -466,7 +467,7 @@
 			</tbody>
 		</table>
 		<p class="small">
-			The contest column follows the IARU Region 1 plan. The /MM column is the Irish licence rule: no maritime mobile on 1.8, 5, 10, 50, 70 or
+			The contest column follows the <Abbr t="IARU" /> Region 1 plan. The /MM column is the Irish licence rule: no maritime mobile on 1.8, 5, 10, 50, 70 or
 			430 MHz.
 		</p>
 	</Callout>
@@ -492,7 +493,7 @@
 		transmitter</b>, or at the output of the amplifier if you use one.
 	</p>
 	<Callout kind="analogy">
-		<p>PEP is your loudest shout, not your average chatting volume. The limit is about the shout.</p>
+		<p><Abbr t="PEP" /> is your loudest shout, not your average chatting volume. The limit is about the shout.</p>
 	</Callout>
 	<p>
 		<b><Abbr t="dBW" /></b> is a second way to write a power, as decibels above 1 W. You met it in <a href="/learn/licence#land-mobile">On the
@@ -509,17 +510,17 @@
 		A licence usually gives one main limit for a home station, with a few bands set lower. 60 m is often different in a second way: its limit is
 		<b><Abbr t="EIRP" /></b> (effective isotropic radiated power), counted <i>after</i> the antenna. It is the power an
 		imaginary antenna that sends equally in every direction would need to match your signal in its strongest direction. A beam antenna that
-		focuses your signal three times over turns 5 W from the radio into 15 W EIRP.
+		focuses your signal three times over turns 5 W from the radio into 15 W <Abbr t="EIRP" />.
 	</p>
 	<Callout kind="analogy">
 		<p>
-			A torch with a reflector: the bulb is the same, but looking into the beam it seems far brighter. EIRP counts how bright it looks in the
+			A torch with a reflector: the bulb is the same, but looking into the beam it seems far brighter. <Abbr t="EIRP" /> counts how bright it looks in the
 			beam.
 		</p>
 	</Callout>
 	<Callout kind="ireland" title="Ireland: home-station limits (ComReg)">
 		<p>
-			At home, most Irish bands allow <b>400 W PEP</b> (26 dBW). The ones to remember are the exceptions, marked ◆ in the table.
+			At home, most Irish bands allow <b>400 W <Abbr t="PEP" /></b> (26 dBW). The ones to remember are the exceptions, marked ◆ in the table.
 		</p>
 		<table class="pw">
 			<thead><tr><th>Band</th><th>Limit</th><th>dBW</th></tr></thead>
@@ -527,40 +528,40 @@
 				{#each powerRows as r (r.band)}
 					<tr class={{ odd: r.odd }}>
 						<td>{r.band}</td>
-						<td class="mono nowrap">{r.w} W {r.eirp ? 'EIRP' : 'PEP'}{r.odd ? ' ◆' : ''}</td>
+						<td class="mono nowrap">{r.w} W <Abbr t={r.eirp ? 'EIRP' : 'PEP'} />{r.odd ? ' ◆' : ''}</td>
 						<td class="mono">{r.dbw}</td>
 					</tr>
 				{/each}
 			</tbody>
 		</table>
 		<p class="small">
-			◆ the exceptions to 400 W. On 60 m there are also six <b>spot frequencies</b>, listed by ComReg and outside the 5.3515–5.3665 MHz range,
-			where up to <b>200 W PEP</b> is allowed. Only on those spots: never in the range itself. You don’t need to know the spot frequencies.
+			◆ the exceptions to 400 W. On 60 m there are also six <b>spot frequencies</b>, listed by <Abbr t="ComReg" /> and outside the 5.3515–5.3665 MHz range,
+			where up to <b>200 W <Abbr t="PEP" /></b> is allowed. Only on those spots: never in the range itself. You don’t need to know the spot frequencies.
 		</p>
 	</Callout>
 	<h3>In a car or on a boat</h3>
 	<p>
 		You met both in Your Licence: <b>land mobile</b> (<span class="mono">/M</span>) is a station installed in a road vehicle (<a
 			href="/learn/licence#land-mobile">On the road: /M</a>), and <b>maritime mobile</b> (<span class="mono">/MM</span>) a boat (<a
-			href="/learn/licence#maritime-mobile">On the water: /MM</a>). Licences usually allow less power on the move. In Ireland that is 50 W PEP on
-		/M (25 W on 4 m) and 10 W PEP on /MM, and a lower home limit still applies; the full tables are in those two blocks.
+			href="/learn/licence#maritime-mobile">On the water: /MM</a>). Licences usually allow less power on the move. In Ireland that is 50 W <Abbr t="PEP" /> on
+		/M (25 W on 4 m) and 10 W <Abbr t="PEP" /> on /MM, and a lower home limit still applies; the full tables are in those two blocks.
 	</p>
 	<Widget id="power-limit" title="What’s my limit?" challenge="Complete all five missions.">
 		<PowerLimit />
 	</Widget>
 	<Callout kind="memory">
 		<p>
-			The Irish limits in one breath: “400 unless odd: 160-top 10, sixty 15 EIRP, six 100, four 50, seventy-bottom 50. In a car 50 (on four,
+			The Irish limits in one breath: “400 unless odd: 160-top 10, sixty 15 <Abbr t="EIRP" />, six 100, four 50, seventy-bottom 50. In a car 50 (on four,
 			25). On a boat 10.”
 		</p>
 	</Callout>
 	<Drill title="dBW without a calculator">
 		<p>
-			Every <b>+10 dB</b> multiplies the power by 10, and every <b>+3 dB</b> roughly doubles it. Start from 10 dBW = 10 W and 20 dBW = 100 W.
+			Every <b>+10 <Abbr t="dB" /></b> multiplies the power by 10, and every <b>+3 dB</b> roughly doubles it. Start from 10 dBW = 10 W and 20 dBW = 100 W.
 			Then 17 dBW is 3 dB below 100 W, so about half: 50 W. 14 dBW is 3 dB below that: 25 W. 26 dBW is 6 dB (two doublings) above 100 W: 400 W.
 		</p>
 	</Drill>
-	<Callout kind="warn"><p>PEP is measured at the transmitter (or amplifier) output, not at the antenna. Only the 60 m limit counts the antenna.</p></Callout>
+	<Callout kind="warn"><p><Abbr t="PEP" /> is measured at the transmitter (or amplifier) output, not at the antenna. Only the 60 m limit counts the antenna.</p></Callout>
 	<Callout kind="exam"><p>The land mobile limit on 4 m (25 W) is an Irish exam favourite.</p></Callout>
 	<Check qid="bp-4m-mobile" />
 	<Check qid="bp-power-at" label="Another check" />
@@ -574,7 +575,7 @@
 	<p>
 		You listen for a <b>beacon</b>: an automatic station that keeps sending its call sign from a known place, day and night. Hear it, and the
 		band is open on that path. Beacons only work if nobody else transmits on their frequencies, so each band plan sets aside small
-		<b>beacon-exclusive</b> segments. You may not transmit there, not even CW, not even when it sounds quiet (quiet usually just means the band
+		<b>beacon-exclusive</b> segments. You may not transmit there, not even <Abbr t="CW" />, not even when it sounds quiet (quiet usually just means the band
 		is closed, which is exactly what listeners want to find out). Only stations authorised by the regulator to run a beacon, as part of a
 		recognised beacon group, may use them.
 	</p>
@@ -592,14 +593,14 @@
 	</Callout>
 	<Callout kind="memory">
 		<p>
-			The HF beacons sit on round numbers ±1 kHz: 14.100, 18.110, 21.150 and 24.930 MHz. 10 m has a wider zone (28.190–28.225 MHz), and 2 m a
+			The <Abbr t="HF" /> beacons sit on round numbers ±1 kHz: 14.100, 18.110, 21.150 and 24.930 MHz. 10 m has a wider zone (28.190–28.225 MHz), and 2 m a
 			wide one too (144.400–144.490 MHz).
 		</p>
 	</Callout>
-	<Callout kind="warn"><p>“CW is allowed everywhere” has exceptions, and beacon segments are the first one.</p></Callout>
+	<Callout kind="warn"><p>“<Abbr t="CW" /> is allowed everywhere” has exceptions, and beacon segments are the first one.</p></Callout>
 	<Callout kind="ireland">
 		<p>
-			To run a beacon in Ireland you need special authorisation from ComReg and membership of a recognised beacon group, such as the International
+			To run a beacon in Ireland you need special authorisation from <Abbr t="ComReg" /> and membership of a recognised beacon group, such as the International
 			Beacon Project. Memorise the six segments above. (There are a few more beacon frequencies just above 144.490 MHz that you don’t need.)
 		</p>
 	</Callout>
@@ -615,7 +616,7 @@
 
 <Block id="emergency" title="Emergency centres of activity" gist="Emergency traffic gathers within ±20 kHz of set frequencies: 3.660, 7.115 and 14.300 MHz in Ireland. Not reserved, but listen first." ref="§25.3.5">
 	<p>
-		When disaster strikes, radio amateurs can help pass messages. So that helpers can find each other quickly, the band plans of each IARU
+		When disaster strikes, radio amateurs can help pass messages. So that helpers can find each other quickly, the band plans of each <Abbr t="IARU" />
 		region name <b>emergency centres of activity</b>: frequencies where emergency traffic gathers. Countries may pick their own, and Ireland
 		does: its 80 m and 40 m centres differ from the rest of Region 1.
 	</p>
@@ -647,17 +648,17 @@
 					<tr class={{ key: e.key }}>
 						<td class="mono nowrap">{mhz(e.f)}{e.key ? ' ★' : ''}</td>
 						<td class="nowrap">{e.band}</td>
-						<td>{#if e.use.startsWith('APRS')}<Abbr t="APRS" />{e.use.slice(4)}{:else}{e.use}{/if}</td>
+						<td><AbbrText text={e.use} /></td>
 					</tr>
 				{/each}
 			</tbody>
 		</table>
 		<p class="small">
-			★ memorise these three. The 80 m and 40 m centres are Irish choices: the IARU Region 1 plan uses different ones (on 80 m it lists
+			★ memorise these three. The 80 m and 40 m centres are Irish choices: the <Abbr t="IARU" /> Region 1 plan uses different ones (on 80 m it lists
 			3 760 kHz, as you saw in the plan earlier), but in Ireland use 3.660 and 7.115 MHz.
 		</p>
 		<p class="small">
-			So in Ireland the bands with an emergency centre are <b>80, 40, 20, 17 and 15 m</b> on HF, plus <b>4 m, 2 m and 70 cm</b>. There are none
+			So in Ireland the bands with an emergency centre are <b>80, 40, 20, 17 and 15 m</b> on <Abbr t="HF" />, plus <b>4 m, 2 m and 70 cm</b>. There are none
 			on 160, 60, 30, 12, 10 or 6 m.
 		</p>
 	</Callout>
@@ -669,7 +670,7 @@
 	</Callout>
 	<Callout kind="memory">
 		<p>
-			Ireland’s three: “3.660, 7.115, 14.300” for 80, 40 and 20 m. And the bands: emergency on HF from 80 to 15 m, skipping 60 and 30 m; up top
+			Ireland’s three: “3.660, 7.115, 14.300” for 80, 40 and 20 m. And the bands: emergency on <Abbr t="HF" /> from 80 to 15 m, skipping 60 and 30 m; up top
 			on 4 m, 2 m and 70 cm.
 		</p>
 	</Callout>

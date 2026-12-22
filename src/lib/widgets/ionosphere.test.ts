@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { trace, layers, muf, rayPoints, hopPoints } from './ionosphere';
+import { trace, layers, muf, rayPoints, hopPoints, skipDistanceKm, groundWaveKm } from './ionosphere';
 
 const day = (solar = 0.5) => ({ day: true, solar });
 const night = (solar = 0.5) => ({ day: false, solar });
@@ -39,6 +39,14 @@ describe('ionosphere teaching model', () => {
 		const high = trace(7, 40, night());
 		expect(low.hops[0].landKm).toBeGreaterThan(high.hops[0]?.landKm ?? 0);
 		expect(trace(14, 60, day()).outcome).toBe('escaped');
+	});
+
+	it('skip distance: none below the critical frequency, hundreds of km above it, null above every MUF', () => {
+		expect(skipDistanceKm(3.65, night())!).toBeLessThan(groundWaveKm(3.65));
+		const km = skipDistanceKm(14.2, day())!;
+		expect(km).toBeGreaterThan(500);
+		expect(km).toBeLessThan(trace(14.2, 10, day()).hops[0].landKm);
+		expect(skipDistanceKm(144.3, day())).toBeNull();
 	});
 
 	it('geometry helpers produce rays that climb to the requested height and land back on the ground', () => {

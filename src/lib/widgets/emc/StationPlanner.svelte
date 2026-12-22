@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import {
 		DEVICES,
 		SPOTS,
@@ -356,14 +357,14 @@
 		<text x={px(PLOT.w) - 6 - px(5)} y={px(PLOT.h) + 4} class="tick" text-anchor="middle">10 m</text>
 	</svg>
 
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<table class="small readings">
 		<thead><tr><th>Device</th><th>Distance</th><th>Field there</th><th>Copes with</th><th>Status</th></tr></thead>
 		<tbody>
 			{#each readings as r (r.id)}
 				<tr class={{ bad: !r.ok }}>
-					<td>{DEVICES[r.id].name}</td>
+					<td><AbbrText text={DEVICES[r.id].name} /></td>
 					<td class="mono">{r.dist.toFixed(1)} m</td>
 					<td class="mono">{r.near ? 'very strong' : `${r.field.toFixed(1)} V/m`}</td>
 					<td class="mono">{DEVICES[r.id].copes} V/m</td>
@@ -373,14 +374,15 @@
 		</tbody>
 	</table>
 	<p class="tiny muted">
-		20 m band. Outside the near field, field strength ≈ √(30 × P × G) ÷ d, where G is the antenna’s gain in that direction (dipole 1.64, treated as the
-		same all round; Yagi 6 in its beam, 0.4 behind it). The near field (shaded) is about a quarter of a wavelength, 5 m here. What each device copes
-		with is a made-up game value.
+		20 m band. Outside the near field this plan estimates field strength as √(30 × P × G) ÷ d, where G is the antenna’s gain in that direction
+		(dipole 1.64, treated as the same all round; small loop 1; Yagi 6 in its beam, 0.4 behind it). That rule is only really accurate from about one
+		wavelength (21 m) out, so closer in treat it as a rough guide. The near field (shaded) is about a quarter of a wavelength, 5 m here. What each
+		device copes with is a made-up game value.
 	</p>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

@@ -2,6 +2,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { frontEnd20m, ifOf, imageOf, loFor, type Side } from '#lib/radio/receivers-maths';
 	import { plotPath } from '#lib/waves/wave';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const WANTED = 14200; // kHz
@@ -114,18 +115,18 @@
 
 	<div class="opts">
 		<div class="seg" role="group" aria-label="Local oscillator side">
-			<button class={['btn', 'small', effSide === 'above' && 'primary']} onclick={() => setSide('above')} aria-pressed={effSide === 'above'}>LO above</button>
+			<button class={['btn', 'small', effSide === 'above' && 'primary']} onclick={() => setSide('above')} aria-pressed={effSide === 'above'}><span><AbbrText text="LO above" interactive={false} /></span></button>
 			<button class={['btn', 'small', effSide === 'below' && 'primary']} onclick={() => setSide('below')} aria-pressed={effSide === 'below'} disabled={wide}>
-				LO below
+				<span><AbbrText text="LO below" interactive={false} /></span>
 			</button>
 		</div>
 		<div class="seg" role="group" aria-label="Intermediate frequency">
-			<button class={['btn', 'small', ifk === 455 && 'primary']} onclick={() => setIf(455)} aria-pressed={ifk === 455}>IF 455 kHz</button>
-			<button class={['btn', 'small', ifk === 10700 && 'primary']} onclick={() => setIf(10700)} aria-pressed={ifk === 10700}>IF 10.7 MHz</button>
+			<button class={['btn', 'small', ifk === 455 && 'primary']} onclick={() => setIf(455)} aria-pressed={ifk === 455}><span><AbbrText text="IF 455 kHz" interactive={false} /></span></button>
+			<button class={['btn', 'small', ifk === 10700 && 'primary']} onclick={() => setIf(10700)} aria-pressed={ifk === 10700}><span><AbbrText text="IF 10.7 MHz" interactive={false} /></span></button>
 		</div>
 		<label class="row tog" style="--gap: 0.4rem"><input type="checkbox" bind:checked={filter} /> <span class="small">Front-end filter (before the mixer)</span></label>
 	</div>
-	{#if wide}<p class="tiny muted note">With a 10.7 MHz IF this receiver keeps its LO above the signal (below would be under 4 MHz).</p>{/if}
+	{#if wide}<p class="tiny muted note"><AbbrText text="With a 10.7 MHz IF this receiver keeps its LO above the signal (below would be under 4 MHz)." /></p>{/if}
 
 	<div bind:clientWidth={cw}>
 	<svg viewBox="0 0 {VW} 250" role="img" aria-label={ariaLabel}>
@@ -198,13 +199,13 @@
 
 	<div class="read" aria-live="polite">
 		<p class="small mono">
-			Test: |{mhz(lo)} − {mhz(test)}| = {mhz(testDiff)} MHz {testHits ? '= the IF ✓' : '(not the IF)'}
+			Test: |{mhz(lo)} − {mhz(test)}| = {mhz(testDiff)} MHz <AbbrText text={testHits ? '= the IF ✓' : '(not the IF)'} />
 		</p>
 		{#if testHits && test === WANTED}
 			<p class="small">That’s your own station, of course. Is there another frequency that does the same?</p>
 		{:else if testHits}
 			<p class="small good">
-				Found it: {mhz(test)} MHz also lands on the {span(ifk)} IF. It sits {span(ifk)} on the other side of the LO, a mirror image of your
+				Found it: {mhz(test)} MHz also lands on the {span(ifk)} <AbbrText text="IF" />. It sits {span(ifk)} on the other side of the <AbbrText text="LO" />, a mirror image of your
 				station. {bcastOnImage ? 'And that is exactly where the broadcaster is: it is getting in on the image!' : ''}
 			</p>
 		{/if}
@@ -231,7 +232,9 @@
 			{:else if bcastOnImage}
 				{bcastLevel > 8 ? `on the image, ${filter ? 'weakened but ' : ''}still heard under your station.` : 'on the image, but cut so far that you no longer hear it.'}
 			{:else}
-				no longer on the image, so it’s gone. {rejection < 40 ? `But anything transmitting on ${mhz(image)} MHz would now break through instead.` : ''}
+				no longer on the image, so it’s gone. {rejection < 40
+					? `But anything transmitting on ${imageShown ? `${mhz(image)} MHz` : 'the new image (wherever that is)'} would now break through instead.`
+					: ''}
 			{/if}
 		</p>
 		<div class="hear" aria-hidden="true">
@@ -242,7 +245,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
-	import { parseNumber } from '#lib/quiz/format';
+	import { readNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { ratioOf, ratioText, recipe, wattsText } from '#lib/content/data/decibels';
 
 	const w = useWidget();
@@ -52,6 +54,7 @@
 	let answer = $state('');
 	let phase = $state<'ask' | 'right' | 'wrong' | 'shown'>('ask');
 	let feedback = $state('');
+	let unread = $state(false); // the message is about reading the box, not about the answer
 	let solved = $state<Partial<Record<Kind, boolean>>>({});
 
 	const unit = $derived(item.kind === 'gain' ? 'dB' : 'W');
@@ -101,7 +104,7 @@
 			if (near(v, -db, 0.03)) return 'It got stronger, so the gain is positive. Divide OUT by IN.';
 			if (near(v, ratio, 0.01)) return `That’s the ratio (${ratioText(ratio)}). Now turn it into decibels with 3s and 10s.`;
 			if (near(v, pout - pin, 0.01)) return 'That’s the difference in watts. Decibels compare by dividing: out ÷ in.';
-			if (near(v, 2 * db, 0.03)) return 'That’s twice too many: doubling is the rule for voltages. For power, use the table as it is.';
+			if (near(v, 2 * db, 0.03)) return 'That’s double: doubling the decibels is the rule for voltages. For power, use the table as it is.';
 			return `Divide out by in, then build that ratio from ×10s and ×2s.`;
 		}
 		if (kind === 'output') {
@@ -124,12 +127,14 @@
 
 	function check() {
 		if (phase === 'right' || phase === 'shown') return;
-		const v = parseNumber(answer);
-		if (v === null) {
+		const read = readNumber(answer, unit);
+		unread = read.value === null;
+		if (read.value === null) {
 			phase = 'wrong';
-			feedback = `Type a number, in ${unit}.`;
+			feedback = read.problem || `Type your answer in the box first, in ${unit}.`;
 			return;
 		}
+		const v = read.value;
 		const ok = item.kind === 'gain' ? Math.abs(v - truth) <= 0.3 : near(v, truth, 0.03);
 		if (ok) {
 			phase = 'right';
@@ -147,10 +152,20 @@
 		feedback = working;
 	}
 	function next() {
-		const todo = KINDS.filter((k) => !solved[k.kind] && k.kind !== item.kind);
-		const kind = todo.length ? todo[0].kind : random().pick(KINDS).kind;
+		// the next unsolved kind after the one on screen, so that every kind comes round; any kind once all are solved
+		const at = KINDS.findIndex((k) => k.kind === item.kind);
+		const ahead = [...KINDS.slice(at + 1), ...KINDS.slice(0, at + 1)];
+		const kind = ahead.find((k) => !solved[k.kind])?.kind ?? random().pick(KINDS).kind;
 		item = make(kind, random());
 		answer = '';
+		phase = 'ask';
+		feedback = '';
+		unread = false;
+	}
+	/** A message about what was in the box goes away once the box is edited; hints about a wrong answer stay. */
+	function edited() {
+		if (!unread || phase !== 'wrong') return;
+		unread = false;
 		phase = 'ask';
 		feedback = '';
 	}
@@ -201,7 +216,7 @@
 		<text x="300" y="150" class="dname" text-anchor="middle">{name}</text>
 	</svg>
 
-	<p class="q">{question}</p>
+	<p class="q"><AbbrText text={question} /></p>
 	<form
 		class="row ans"
 		style="--gap: 0.5rem"
@@ -211,15 +226,17 @@
 		}}
 	>
 		<label class="row" style="--gap: 0.35rem">
-			<input class="mono" bind:value={answer} inputmode="decimal" autocomplete="off" aria-label="Your answer in {unit}" disabled={phase === 'right' || phase === 'shown'} />
+			<input class="mono" bind:value={answer} oninput={edited} inputmode="text" autocomplete="off" aria-label="Your answer in {unit}" disabled={phase === 'right' || phase === 'shown'} />
 			<span class="mono">{unit}</span>
 		</label>
 		<button class="btn small primary" disabled={phase === 'right' || phase === 'shown'}>Check</button>
 		<button type="button" class="btn small ghost" onclick={show} disabled={phase === 'right' || phase === 'shown'}>Show me</button>
 		<button type="button" class="btn small" onclick={next}>New bench test</button>
+		<!-- the live note steps aside while the message below is already about reading the box -->
+		{#if phase !== 'right' && phase !== 'shown' && !unread}<NumberNote text={answer} {unit} />{/if}
 	</form>
 	<p class={['small', 'fb', phase]} aria-live="polite">
-		{#if feedback}{feedback}{#if phase === 'shown'}
+		{#if feedback}<AbbrText text={feedback} />{#if phase === 'shown'}
 				<span class="muted"> (Shown, so this one doesn’t count. Try a new one.)</span>{/if}{:else}<span class="muted"
 				>Tip: did the power go up or down? Then build the ratio from ×10 (10 dB) and ×2 (3 dB).</span
 			>{/if}

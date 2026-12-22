@@ -9,7 +9,8 @@
 	const horizon = (h: number) => 4.12 * Math.sqrt(h);
 	const d1 = $derived(horizon(h1));
 	const d2 = $derived(horizon(h2));
-	const total = $derived(d1 + d2);
+	// judge the figure that is shown (one decimal), so "60.0 km" never reads as "0.0 km short"
+	const total = $derived(Math.round((d1 + d2) * 10) / 10);
 	const ok = $derived(total >= TARGET);
 	$effect(() => {
 		if (ok && h1 <= MAX_MAST) w.complete();
@@ -17,15 +18,17 @@
 
 	// drawing (curvature hugely exaggerated so it is visible)
 	const W = 640,
-		H = 240,
+		H = 260,
 		VIEW_KM = 80,
-		A_KM = 10;
+		A_KM = 10,
+		CURVE = 0.0005;
 	const xOf = (km: number) => 30 + (km / VIEW_KM) * (W - 60);
-	const groundY = (km: number) => 170 + 0.0006 * Math.pow(xOf(km) - W / 2, 2);
+	const groundY = (km: number) => 190 + CURVE * Math.pow(xOf(km) - W / 2, 2);
 	const groundPath = Array.from({ length: 61 }, (_, i) => (i * VIEW_KM) / 60)
 		.map((km, i) => `${i ? 'L' : 'M'}${xOf(km).toFixed(1)} ${groundY(km).toFixed(1)}`)
 		.join(' ');
-	const mastPx = (h: number) => 10 + h * 0.32;
+	// tied to the curve, so the drawn sight line touches the ground exactly at the calculated horizon
+	const mastPx = (h: number) => CURVE * Math.pow(xOf(horizon(h)) - xOf(0), 2);
 
 	const B_KM = A_KM + TARGET;
 	const ax = xOf(A_KM);
@@ -37,7 +40,7 @@
 </script>
 
 <div class="rh">
-	<svg viewBox="0 0 {W} {H}" role="img" aria-label="Radio horizon: {Math.round(total)} kilometres of reach, repeater {TARGET} kilometres away">
+	<svg viewBox="0 0 {W} {H}" role="img" aria-label="Radio horizon: {total.toFixed(1)} kilometres of reach, repeater {TARGET} kilometres away">
 		<path d="{groundPath} L{W - 30} {H} L30 {H} Z" class="earth" />
 		{#if !ok}
 			<path d="M{xOf(hA)} {groundY(hA)} L{xOf(hB)} {groundY(hB)}" class="shadow" />
@@ -51,6 +54,8 @@
 			<line x1={ax} y1={ay} x2={xOf(hA)} y2={groundY(hA)} class="ray" />
 			<line x1={bx} y1={by} x2={xOf(hB)} y2={groundY(hB)} class="ray" />
 		{/if}
+		<circle cx={ax} cy={ay} r="4" class="tip" />
+		<circle cx={bx} cy={by} r="4" class="tip" />
 		<text x={ax} y={ay - 8} text-anchor="middle" class="lbl">You · {h1} m</text>
 		<text x={bx} y={by - 8} text-anchor="middle" class="lbl">Repeater · {h2} m</text>
 		<text x={W / 2} y={H - 10} text-anchor="middle" class="note">Earth's curvature hugely exaggerated · {TARGET} km apart</text>
@@ -76,8 +81,10 @@
 		background: linear-gradient(#dbe9f7, #f3f7fb);
 		border-radius: var(--radius-sm);
 	}
-	:global([data-theme='dark']) svg {
-		background: linear-gradient(#162236, #1f2b40);
+	@media (prefers-color-scheme: dark) {
+		svg {
+			background: linear-gradient(#162236, #1f2b40);
+		}
 	}
 	.earth {
 		fill: #7d9a5a;
@@ -85,6 +92,9 @@
 	.mast {
 		stroke: var(--ink);
 		stroke-width: 3;
+	}
+	.tip {
+		fill: var(--ink);
 	}
 	.ray {
 		stroke: var(--series);
@@ -141,5 +151,18 @@
 	.bad {
 		color: var(--bad);
 		font-weight: 700;
+	}
+	@media (max-width: 640px) {
+		.controls {
+			grid-template-columns: 1fr;
+		}
+		/* the drawing shrinks to phone width: enlarge its text to match */
+		.lbl {
+			font-size: 22px;
+		}
+		.gap,
+		.note {
+			font-size: 20px;
+		}
 	}
 </style>

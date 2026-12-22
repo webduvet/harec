@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { cmCurrent, type CmBand, type CmSetup, type FeedFix } from '#lib/waves/feedlines-line';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { useNarrow } from './narrow.svelte';
 
 	const w = useWidget();
@@ -48,9 +50,10 @@
 	/** after a wrong answer the buttons wait until the student has tried a device again */
 	let locked = $state(false);
 	function pickAnswer(id: string) {
-		if (locked) return;
+		// once answered correctly, every button keeps answering
+		if (locked && !achieved.which) return;
 		answer = id;
-		if (!ANSWERS.find((a) => a.id === id)?.ok) locked = true;
+		locked = !achieved.which && !ANSWERS.find((a) => a.id === id)?.ok;
 	}
 	const MISSIONS = [
 		{ id: 'bite', text: 'Make the shack safe on 20 m: get the common-mode current below the safe level of 20 mA.' },
@@ -104,11 +107,11 @@
 		<div class="row" style="--gap: 1rem">
 			<span class="row beads" style="--gap: 0.3rem">
 				<span class="small">Ferrite beads on the coax at the feed point:</span>
-				<button class="btn small ghost" onclick={() => (beads = Math.max(0, beads - 1))} aria-label="One bead fewer">−</button>
+				<button class="btn small ghost" onclick={() => (beads = Math.max(0, beads - 1))} disabled={beads === 0} aria-label="One bead fewer">−</button>
 				<b class="mono">{beads}</b>
-				<button class="btn small ghost" onclick={() => (beads = Math.min(12, beads + 1))} aria-label="One bead more">+</button>
+				<button class="btn small ghost" onclick={() => (beads = Math.min(12, beads + 1))} disabled={beads === 12} aria-label="One bead more">+</button>
 			</span>
-			<label class="row tog" style="--gap: 0.35rem"><input type="checkbox" bind:checked={earth} /> <span class="small">Braid joined to an RF earth at the shack</span></label>
+			<label class="row tog" style="--gap: 0.35rem"><input type="checkbox" bind:checked={earth} /> <span class="small"><AbbrText text="Braid joined to an RF earth at the shack" interactive={false} /></span></label>
 			<label class="row tog" style="--gap: 0.35rem"><input type="checkbox" bind:checked={alongside} /> <span class="small">Feeder runs alongside one leg</span></label>
 		</div>
 	</div>
@@ -185,11 +188,11 @@
 
 	<div class="status">
 		<div class="big" aria-live="polite">
-			<span class="k">Common-mode current reaching the shack on {band} m</span>
+			<span class="k">Common-mode current reaching the shack on {band} <span class="nocase">m</span></span>
 			<span class={['v', 'mono', ma < OK ? 'ok' : 'bad']}>{fmtMa(ma)} mA</span>
 		</div>
 		<ul class="symptoms small">
-			<li class={{ on: burn }}>{burn ? '✗ RF burns from the microphone’s metal case' : '✓ No RF burns from the microphone'}</li>
+			<li class={{ on: burn }}>{burn ? '✗' : '✓ No'} <Abbr t="RF" /> burns from the microphone{burn ? '’s metal case' : ''}</li>
 			<li class={{ on: glitch }}>{glitch ? '✗ Laptop glitches when you transmit' : '✓ Laptop works normally'}</li>
 			<li class={['target', { on: ma >= OK }]}>{ma < OK ? '✓ Below the safe level of 20 mA: cured, with a margin' : '✗ Not yet below the safe level of 20 mA'}</li>
 			<li>
@@ -213,7 +216,7 @@
 	{/if}
 	{#if fix === 'voltage4'}
 		<p class="small note">
-			Also: with a 4:1 balun the SWR jumps to about 3:1. A 4:1 balun suits an antenna whose feed point is about 200 Ω, not this dipole.
+			Also: with a 4:1 balun the <Abbr t="SWR" /> jumps to about 3:1. A 4:1 balun suits an antenna whose feed point is about 200 Ω, not this dipole.
 		</p>
 	{/if}
 	{#if alongside && fix === 'current'}
@@ -234,7 +237,7 @@
 				{#each ANSWERS as a (a.id)}
 					<button
 						class={['btn', 'small', answer === a.id ? (a.ok ? 'ok' : 'primary') : 'ghost']}
-						disabled={locked && answer !== a.id}
+						disabled={!achieved.which && locked && answer !== a.id}
 						onclick={() => pickAnswer(a.id)}>{a.text}</button
 					>
 				{/each}
@@ -438,6 +441,10 @@
 		color: var(--muted);
 		font-weight: 700;
 		max-width: 16rem;
+	}
+	/* the heading is set in capitals, which would turn m (metres) into M (mega) */
+	.nocase {
+		text-transform: none;
 	}
 	.v {
 		font-size: 1.5rem;

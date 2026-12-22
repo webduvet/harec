@@ -34,6 +34,8 @@
 		if (TARGETS.every((t) => hit.includes(t))) w.complete();
 	});
 	const fmt = (v: number, u: string) => si(v, u, 3);
+	/** a target total reached with the wrong part: say why it does not tick */
+	const wrongPart = $derived(R !== 100 && TARGETS.some((t) => Math.abs(Req - t) < 0.01));
 </script>
 
 <div class="sp">
@@ -71,6 +73,9 @@
 			In parallel every resistor gets the full {V} V and its own current. More paths means <b>{n} × less</b> total resistance, so the battery
 			has to deliver {n} × the current. Each one glows as brightly as it would alone.
 		{/if}
+	</p>
+	<p class="small nudge" aria-live="polite">
+		{wrongPart ? `That is ${fmt(Req, 'Ω')}, but the challenge wants it built from 100 Ω resistors. Move the slider back to 100 Ω.` : ''}
 	</p>
 	<p class="tiny muted">
 		Targets with 100 Ω resistors:
@@ -159,6 +164,14 @@
 	}
 	.note {
 		margin: 0.6rem 0 0.25rem;
+	}
+	.nudge {
+		margin: 0;
+		color: var(--bad);
+		font-weight: 600;
+	}
+	.nudge:not(:empty) {
+		margin-bottom: 0.35rem;
 	}
 	.chip {
 		margin-left: 0.3rem;

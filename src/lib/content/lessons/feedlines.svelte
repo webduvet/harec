@@ -69,7 +69,7 @@
 	<ul>
 		<li>power is wasted, sent off in directions that are no use to anyone;</li>
 		<li>less is left for the antenna to radiate where you want it;</li>
-		<li>RF ends up inside the shack and in nearby electronics, where it causes interference.</li>
+		<li><Abbr t="RF" /> ends up inside the shack and in nearby electronics, where it causes interference.</li>
 	</ul>
 	<p>
 		The trick is to send the current out along one conductor and bring it back along another, right beside it. At every instant the two
@@ -215,7 +215,7 @@
 	<div class="card flat example">
 		<p class="eyebrow">Example</p>
 		<p>
-			25 m of a cable that loses 8 dB per 100 m: 8 × 25 ÷ 100 = <b>2 dB</b>. A 2 dB loss lets about 63 % through, so 100 W in gives about 63 W
+			25 m of a cable that loses 8 <Abbr t="dB" /> per 100 m: 8 × 25 ÷ 100 = <b>2 dB</b>. A 2 dB loss lets about 63 % through, so 100 W in gives about 63 W
 			out.
 		</p>
 	</div>
@@ -226,7 +226,7 @@
 	</Callout>
 	<p>Some typical figures, in dB per 100 m:</p>
 	<table class="feel">
-		<thead><tr><th>Feeder</th><th>at 14 MHz</th><th>at 28 MHz</th></tr></thead>
+		<thead><tr><th>Feeder</th><th>at 14 <span class="nocase">MHz</span></th><th>at 28 <span class="nocase">MHz</span></th></tr></thead>
 		<tbody>
 			<tr><td>RG-58 coax (thin, about 5 mm)</td><td class="mono">4.5</td><td class="mono">7</td></tr>
 			<tr><td>RG-213 coax (thicker, about 10 mm)</td><td class="mono">2.4</td><td class="mono">3.5</td></tr>
@@ -236,15 +236,15 @@
 	<p>Here is what that means for 100 W sent through 40 m of each feeder on 28 MHz:</p>
 	<div class="fig">{@html lossBars}</div>
 	<p>
-		On <Abbr t="VHF" /> and UHF the same cables lose a lot more, which is why stations on the 2 m and 70 cm bands use good, thick, low-loss coax.
+		On <Abbr t="VHF" /> and <Abbr t="UHF" /> the same cables lose a lot more, which is why stations on the 2 m and 70 cm bands use good, thick, low-loss coax.
 	</p>
 	<p>
 		Every cable also has a <b>maximum power</b> (or maximum voltage) rating. Push past it and the dielectric can soften, melt or spark over,
 		short-circuiting the line and possibly damaging the transmitter or amplifier.
 	</p>
 	<p class="small muted">
-		Two more ways a feeder can waste power come later: standing waves (in “Mismatch, reflections and standing waves”) and a feeder that
-		radiates (you met that in “The feeder’s job”).
+		There are two more ways a feeder can waste power: radiating (you met that in “The feeder’s job”) and standing waves (coming up in
+		“Mismatch, reflections and standing waves”).
 	</p>
 	<Callout kind="exam">
 		<p>Loss rises with frequency: the same cable is much worse on 2 m than on 80 m. And it rises in proportion to the length.</p>
@@ -297,11 +297,11 @@
 	<Formula block tex={'\\ell_{\\text{cable}} = K \\times \\frac{300}{f} \\times \\text{fraction}'} symbols={CUT} label="f in MHz, length in metres" />
 	<div class="examples">
 		<div class="card flat">
-			<p class="eyebrow">Half-wave, 50 MHz, solid-polyethylene coax</p>
+			<p class="eyebrow">Half-wave, 50 <span class="nocase">MHz</span>, solid-polyethylene coax</p>
 			<p class="mono">λ = 300 ÷ 50 = 6 m<br />½ λ = 3 m<br />3 × 0.66 = <b>1.98 m</b></p>
 		</div>
 		<div class="card flat">
-			<p class="eyebrow">Quarter-wave, 7.1 MHz, ladder line (K = 0.9)</p>
+			<p class="eyebrow">Quarter-wave, 7.1 <span class="nocase">MHz</span>, ladder line (K = 0.9)</p>
 			<p class="mono">λ = 300 ÷ 7.1 = 42.3 m<br />¼ λ = 10.6 m<br />10.6 × 0.9 = <b>9.5 m</b></p>
 		</div>
 	</div>
@@ -310,14 +310,14 @@
 	</Callout>
 	<p>
 		Why would you want such pieces? Exact lengths of line can change one impedance into another, make simple filters (called <b>stubs</b>), and
-		feed several antennas in step. The Antennas module uses them.
+		feed several antennas in step.
 	</p>
 	<Widget id="cable-cutter" title="Cut it to length" challenge="Make three cuts on target, on your own.">
 		<CableCutter />
 	</Widget>
 	<Drill title="Electrons crawl, the wave races" level="rabbit">
 		<p>
-			With a steady <Abbr t="DC" />, the electrons in a copper wire drift along at roughly a millimetre a minute: slower than a snail. Yet switch on
+			With a steady <Abbr t="DC" />, the electrons in an ordinary copper wire carrying about an amp drift along at only around a millimetre a minute: slower than a snail. Yet switch on
 			at one end and the effect arrives at the other end almost instantly. How?
 		</p>
 		<p>
@@ -345,7 +345,7 @@
 	<ul>
 		<li>characteristic impedance usually 600, 450 or 300 Ω (and a 75 Ω version);</li>
 		<li>velocity factor about 0.85 to 0.95, because it is mostly air;</li>
-		<li>loss only about 0.3 to 0.5 dB per 100 m at 28 MHz when dry: far less than coax. The air around it keeps it cool, too.</li>
+		<li>loss only about 0.3 to 0.5 <Abbr t="dB" /> per 100 m at 28 MHz when dry: far less than coax. The air around it keeps it cool, too.</li>
 	</ul>
 	<p>
 		Its Z₀ and velocity factor are set by the wire thickness, the spacing and the insulation (here, the air and the plastic together). Its loss
@@ -422,7 +422,7 @@
 		Old books call coax “unbalanced” and twin line “balanced”. These are old labels, not a ranking. You will meet them again inside the
 		word <i>balun</i>, in the last topic.
 	</p>
-	<p>The two coax cables you meet most often on HF are both 50 Ω with a velocity factor of about 0.66:</p>
+	<p>The two coax cables you meet most often on <Abbr t="HF" /> are both 50 Ω with a velocity factor of about 0.66:</p>
 	<table class="feel">
 		<thead><tr><th></th><th>RG-58</th><th>RG-213</th></tr></thead>
 		<tbody>
@@ -434,8 +434,8 @@
 		</tbody>
 	</table>
 	<p>
-		<b>Connectors.</b> The usual HF connector belongs to a family still called “<Abbr t="UHF" />” connectors, an old name that stuck even though
-		they are used mostly on HF. The plug is the <b>PL-259</b> and the socket is the <b>SO-239</b>. Equipment has sockets; cables have plugs at
+		<b>Connectors.</b> The usual <Abbr t="HF" /> connector belongs to a family still called “<Abbr t="UHF" />” connectors, an old name that stuck even though
+		they are used mostly on <Abbr t="HF" />. The plug is the <b>PL-259</b> and the socket is the <b>SO-239</b>. Equipment has sockets; cables have plugs at
 		both ends. Plugs are fitted by crimping, soldering or compression, and each version is made for a particular cable diameter. A badly fitted
 		plug can spoil a perfectly good cable.
 	</p>
@@ -445,7 +445,7 @@
 	<p>
 		<b>Waveguide.</b> Above about 2 GHz coax runs out of road: big coax starts to resonate inside, and thin coax loses too much. Instead, the
 		signal is sent down a <b>waveguide</b>: a hollow metal pipe, rectangular or round, in which the wave travels by bouncing off the inside
-		walls. It comes in straight lengths and elbows that bolt together, and it is used from the top end of UHF upwards. The shorter the
+		walls. It comes in straight lengths and elbows that bolt together, and it is used from the top end of <Abbr t="UHF" /> upwards. The shorter the
 		wavelength, the smaller the pipe: the inside of a guide for the 3 cm band (10 GHz) measures only about 23 × 10 mm. It is a little like
 		the speaking tubes on old ships, but for microwaves.
 	</p>
@@ -491,7 +491,7 @@
 		towards the transmitter.
 	</p>
 	<p>
-		A mismatch changes what the transmitter sees, too. At its end of the line it no longer finds Z₀, and it doesn’t find the load’s impedance
+		A mismatch changes what the transmitter sees, too. At its end of the line it no longer finds Z₀, and usually it doesn’t find the load’s impedance
 		either, but something different from both. What it is depends on how long the line is, measured in wavelengths: change the length of the
 		coax and the impedance at the transmitter end changes with it. Keep that in mind for the antenna tuning unit, later in this module.
 	</p>
@@ -567,13 +567,13 @@
 <Block id="swr" title="Standing wave ratio" gist="SWR is the highest voltage on the line divided by the lowest. 1:1 is a perfect match; for a resistive load it is the bigger of R and Z₀ divided by the smaller." ref="§14.9.4">
 	<p>
 		The “max ÷ min” number from the lab has a name: the <b>voltage standing wave ratio</b>, <Abbr t="VSWR" />, almost always shortened to
-		<Abbr t="SWR" />. Think of the standing wave as a row of hills: SWR is the height of the tallest hill divided by the depth of the lowest
-		valley.
+		<Abbr t="SWR" />. Think of the standing wave as a row of hills: <Abbr t="SWR" /> is the height of the tallest hilltop divided by the height of the lowest
+		valley floor, both measured from zero volts.
 	</p>
 	<Formula block tex={'\\text{SWR} = \\frac{V_{\\text{max}}}{V_{\\text{min}}}'} symbols={VMAX} />
 	<p>
-		Both voltages are sizes, so they are never negative, and the highest is never smaller than the lowest. So SWR can never be below 1. It is
-		written as a ratio, like <b>1.5:1</b>, or just “an SWR of 1.5”. A perfect match, with no standing wave at all, is <b>1:1</b>.
+		Both voltages are sizes, so they are never negative, and the highest is never smaller than the lowest. So <Abbr t="SWR" /> can never be below 1. It is
+		written as a ratio, like <b>1.5:1</b>, or just “an <Abbr t="SWR" /> of 1.5”. A perfect match, with no standing wave at all, is <b>1:1</b>.
 	</p>
 	<p>
 		If the load is purely resistive, you don’t need to measure along the line. Divide the bigger of the load resistance and Z₀ by the smaller:
@@ -587,7 +587,7 @@
 		<div class="card flat">
 			<p class="eyebrow">Notice</p>
 			<p>
-				100 Ω and 25 Ω give the same SWR. The SWR tells you <i>how big</i> the mismatch is, not whether the load is too high or too low. And a
+				100 Ω and 25 Ω give the same <Abbr t="SWR" />. The <Abbr t="SWR" /> tells you <i>how big</i> the mismatch is, not whether the load is too high or too low. And a
 				450 Ω load on 50 Ω coax gives 9:1.
 			</p>
 		</div>
@@ -600,43 +600,43 @@
 		<li><b>Higher</b>: check what your equipment can take, and watch the feeder for heat and voltage.</li>
 	</ul>
 	<p>
-		SWR is <b>not</b> an efficiency figure. Even with a high SWR, the power is still radiated in the end (that’s the bouncing from the last
+		<Abbr t="SWR" /> is <b>not</b> an efficiency figure. Even with a high <Abbr t="SWR" />, the power is still radiated in the end (that’s the bouncing from the last
 		topic). The price is extra loss in the feeder, and how much depends on the feeder’s own loss. Some examples on 28 MHz:
 	</p>
 	<ul>
-		<li>30 m of RG-58: 2.1 dB with a perfect match, about 2.4 dB at an SWR of 2, about 2.9 dB at 3.</li>
-		<li>30 m of window line: 0.15 dB matched, and still under half a dB at an SWR of 6.</li>
+		<li>30 m of RG-58: 2.1 <Abbr t="dB" /> with a perfect match, about 2.4 dB at an <Abbr t="SWR" /> of 2, about 2.9 dB at 3.</li>
+		<li>30 m of window line: 0.15 dB matched, and still under half a dB at an <Abbr t="SWR" /> of 6.</li>
 	</ul>
 	<p>
-		That is why a wire antenna used on many bands, with a high SWR on most of them, is often fed with ladder or window line and a tuner (the
+		That is why a wire antenna used on many bands, with a high <Abbr t="SWR" /> on most of them, is often fed with ladder or window line and a tuner (the
 		next topic). On such a low-loss feeder the mismatch costs almost nothing.
 	</p>
-	<p>How much of the forward power does a mismatched load send back? It depends only on the SWR:</p>
+	<p>How much of the forward power does a mismatched load send back? It depends only on the <Abbr t="SWR" />:</p>
 	<Formula block tex={'\\frac{P_{\\text{ref}}}{P_{\\text{fwd}}} = \\left(\\frac{\\text{SWR} - 1}{\\text{SWR} + 1}\\right)^2'} />
 	<table class="mini">
-		<thead><tr><th>SWR</th><th>1.5</th><th>2</th><th>3</th><th>6</th></tr></thead>
+		<thead><tr><th><Abbr t="SWR" /></th><th>1.5</th><th>2</th><th>3</th><th>6</th></tr></thead>
 		<tbody><tr><th>Reflected</th><td>4 %</td><td>11 %</td><td>25 %</td><td>51 %</td></tr></tbody>
 	</table>
 	<p class="small">
-		For an SWR of 2: (2 − 1) ÷ (2 + 1) = ⅓, and ⅓ squared is 1/9, about 11 % reflected. The antenna takes the other 89 % on the first
+		For an <Abbr t="SWR" /> of 2: (2 − 1) ÷ (2 + 1) = ⅓, and ⅓ squared is 1/9, about 11 % reflected. The antenna takes the other 89 % on the first
 		arrival, and most of the 11 % on later trips.
 	</p>
 	<p>
 		One more trap. The reflected wave loses power on its way back down a lossy feeder, so a meter at the transmitter end sees less of it than
-		there really is, and shows a <b>better</b> SWR than the antenna really has. A long, thin coax can make a poor antenna look fine.
+		there really is, and shows a <b>better</b> <Abbr t="SWR" /> than the antenna really has. A long, thin coax can make a poor antenna look fine.
 	</p>
 	<Widget id="feeder-lab" title="Where does the power go?" challenge="Complete all four missions.">
 		<FeederLab />
 	</Widget>
 	<p class="small muted">
-		An <b>SWR meter</b> sits between the transmitter and the feeder and shows the forward power, the reflected power and the SWR. The
+		An <b><Abbr t="SWR" /> meter</b> sits between the transmitter and the feeder and shows the forward power, the reflected power and the <Abbr t="SWR" />. The
 		Measurements module shows how to read one.
 	</p>
 	<Callout kind="exam">
-		<p>SWR of a purely resistive load = the bigger of R and Z₀ ÷ the smaller. 100 Ω or 25 Ω on 50 Ω coax: both 2:1.</p>
+		<p><Abbr t="SWR" /> of a purely resistive load = the bigger of R and Z₀ ÷ the smaller. 100 Ω or 25 Ω on 50 Ω coax: both 2:1.</p>
 	</Callout>
 	<Callout kind="warn">
-		<p>A lovely SWR at the transmitter end of a long run of thin coax can hide a bad antenna. The feeder’s loss is flattering it.</p>
+		<p>A lovely <Abbr t="SWR" /> at the transmitter end of a long run of thin coax can hide a bad antenna. The feeder’s loss is flattering it.</p>
 	</Callout>
 	<Check qid="fl-swr-resistive" />
 	<Check qid="fl-swr-loss-cable" label="One more" />
@@ -646,21 +646,21 @@
 	<p>
 		A single wire antenna used on several bands has a different feed-point impedance on every band: maybe 200 Ω on one, 30 Ω with a lot of
 		reactance on another. The transmitter wants about 50 Ω on all of them. Enter the <b>antenna tuning unit</b>, <Abbr t="ATU" /> (also called an
-		antenna matching unit, or just a tuner): the ATU from <a href="/learn/transmitters#station">The HF station</a>, which brings the SWR the
+		antenna matching unit, or just a tuner): the <Abbr t="ATU" /> from <a href="/learn/transmitters#station">The HF station</a>, which brings the <Abbr t="SWR" /> the
 		transmitter sees towards 1:1. It takes whatever the antenna, or the antenna plus its feeder, presents and transforms it into
 		50 Ω. To do that it must cancel any reactance and also adjust the resistance (see how reactances cancel in
 		<a href="/learn/resonance#resonance">Resonance</a>). And remember from the last topics: on a mismatched feeder, what arrives in the shack
-		also depends on the length of the coax, so the ATU is really matching the antenna <i>plus</i> its feeder.
+		also depends on the length of the coax, so the <Abbr t="ATU" /> is really matching the antenna <i>plus</i> its feeder.
 	</p>
 	<Callout kind="analogy">
 		<p>
-			Gears on a bicycle. Your legs (the transmitter) are happiest pedalling at one comfortable speed. The gears (the ATU) let your legs keep
-			that speed whatever the hill. But the hill is still there! The ATU makes the transmitter comfortable; it does not change the antenna, or
-			the mismatch on the feeder between the ATU and the antenna.
+			Gears on a bicycle. Your legs (the transmitter) are happiest pedalling at one comfortable speed. The gears (the <Abbr t="ATU" />) let your legs keep
+			that speed whatever the hill. But the hill is still there! The <Abbr t="ATU" /> makes the transmitter comfortable; it does not change the antenna, or
+			the mismatch on the feeder between the <Abbr t="ATU" /> and the antenna.
 		</p>
 	</Callout>
 	<p>
-		Inside an ATU are <b>adjustable capacitors</b> and an <b>adjustable coil</b> (or a set of coils and capacitors switched in and out by
+		Inside an <Abbr t="ATU" /> are <b>adjustable capacitors</b> and an <b>adjustable coil</b> (or a set of coils and capacitors switched in and out by
 		relays: that is the clicking you hear from an automatic tuner). On circuit diagrams, a part with an arrow drawn through it is adjustable.
 		Three circuits are common:
 	</p>
@@ -679,19 +679,19 @@
 		</li>
 		<li>
 			<b>At the antenna’s feed point</b>: best. The feeder now sees 50 Ω, so it is matched all the way: no standing waves, least loss. Up
-			there you can’t reach the knobs, so it is a remote-controlled or automatic ATU.
+			there you can’t reach the knobs, so it is a remote-controlled or automatic <Abbr t="ATU" />.
 		</li>
 		<li>With a short feeder, a low-loss twin line or only a modest mismatch, the position matters much less.</li>
 	</ul>
 	<p>
-		ATUs earn their keep with multiband antennas. A single-band antenna that is already matched rarely needs one. A tuned ATU also helps on
+		<Abbr t="ATU" text="ATUs" /> earn their keep with multiband antennas. A single-band antenna that is already matched rarely needs one. A tuned <Abbr t="ATU" /> also helps on
 		receive, because the antenna system is matched in that direction too.
 	</p>
 	<Widget id="tuner-game" title="Tune the ATU" challenge="Complete all four missions.">
 		<TunerGame />
 	</Widget>
 	<Callout kind="exam">
-		<p>An ATU in the shack does not lower the <Abbr t="SWR" /> on the feeder to the antenna. It only changes what the transmitter sees.</p>
+		<p>An <Abbr t="ATU" /> in the shack does not lower the <Abbr t="SWR" /> on the feeder to the antenna. It only changes what the transmitter sees.</p>
 	</Callout>
 	<Check qid="fl-atu-fixes" />
 	<Check qid="fl-atu-location" label="One more" />
@@ -720,7 +720,7 @@
 	<p><b>The symptoms:</b></p>
 	<ul>
 		<li>the feeder radiates, spoiling the antenna’s pattern and wasting power;</li>
-		<li><Abbr t="RF" /> in the shack: computers and their cables misbehave, and the metal of a microphone or a Morse key can give you a stinging <b>RF burn</b>;</li>
+		<li><Abbr t="RF" /> in the shack: computers and their cables misbehave, and the metal of a microphone or a Morse key can give you a stinging <b><Abbr t="RF" /> burn</b>;</li>
 		<li>more noise on receive: a feeder that radiates when you transmit also picks up household noise when you listen.</li>
 	</ul>
 	<p><b>The cures</b>, best first:</p>
@@ -732,8 +732,8 @@
 		</li>
 		<li>Keep things balanced: lead the feeder away at right angles, clear of metal.</li>
 		<li>
-			Connect the braid to a good <b>RF earth</b>. It helps, but a good RF earth is much harder to make than the safety earth of the mains
-			wiring (it needs a low impedance at radio frequencies), and it is no replacement for a balun. In an upstairs shack, or anywhere a good RF
+			Connect the braid to a good <b><Abbr t="RF" /> earth</b>. It helps, but a good <Abbr t="RF" /> earth is much harder to make than the safety earth of the mains
+			wiring (it needs a low impedance at radio frequencies), and it is no replacement for a balun. In an upstairs shack, or anywhere a good <Abbr t="RF" />
 			earth just isn’t possible, a ferrite choke is the cure to reach for.
 		</li>
 	</ol>
@@ -747,9 +747,9 @@
 	<ul>
 		<li>
 			The <b>ugly balun</b>: several turns of the feeder coax itself, coiled on a plastic pipe at the feed point. The outside of the braid now
-			forms a coil, and a coil opposes RF (more so as the frequency rises, see <a href="/learn/resonance#reactance">Reactance</a>). The signal
+			forms a coil, and a coil opposes <Abbr t="RF" /> (more so as the frequency rises, see <a href="/learn/resonance#reactance">Reactance</a>). The signal
 			inside is untouched. It is cheap, but with no core it only works well over a narrow range of frequencies. Below the band it was wound
-			for, the coil’s opposition is too small. Above it, the turns lying side by side act like a small capacitor, and the RF jumps across
+			for, the coil’s opposition is too small. Above it, the turns lying side by side act like a small capacitor, and the <Abbr t="RF" /> jumps across
 			them instead of going round the coil, so it stops choking.
 		</li>
 		<li>Coax or twin wire wound on a <b>ferrite ring</b> (a toroid): it works over several bands.</li>
@@ -773,11 +773,11 @@
 	<Formula block tex={'\\text{impedance ratio} = (\\text{turns ratio})^2'} symbols={TURNS} />
 	<p>
 		So a winding with twice the turns gives a 4:1 impedance ratio: a <b>4:1 transformer balun</b> turns a 200 Ω feed point into 50 Ω. A balun
-		with a fixed ratio like this can sometimes do the <Abbr t="ATU" />’s job. Another option for a two-terminal antenna is an ATU built for balanced lines.
+		with a fixed ratio like this can sometimes do the <Abbr t="ATU" />’s job. Another option for a two-terminal antenna is an <Abbr t="ATU" /> built for balanced lines.
 	</p>
 	<p>
 		An <b>unun</b> is a transformer with an <b>un</b>balanced connection on <b>both</b> sides. The best known is the <b>49:1 unun</b> for an
-		end-fed half-wave wire, which is fed at one end where its impedance is very high: 49 × 50 Ω is about 2450 Ω. It usually still needs an ATU.
+		end-fed half-wave wire, which is fed at one end where its impedance is very high: 49 × 50 Ω is about 2450 Ω. It usually still needs an <Abbr t="ATU" />.
 	</p>
 	<Widget id="shack-doctor" title="Shack doctor" challenge="Complete all three missions.">
 		<ShackDoctor />
@@ -786,10 +786,10 @@
 		<p>BAL-UN: balanced to unbalanced. UN-UN: unbalanced to unbalanced.</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>RF burns from the microphone, a dipole fed with coax? Fit a 1:1 current (choke) balun at the antenna’s feed point.</p>
+		<p><Abbr t="RF" /> burns from the microphone, a dipole fed with coax? Fit a 1:1 current (choke) balun at the antenna’s feed point.</p>
 	</Callout>
 	<Callout kind="warn">
-		<p>RF burns are real burns, and they can be deep. Cure the cause rather than living with it. The Safety module has more.</p>
+		<p><Abbr t="RF" /> burns are real burns, and they can be deep. Cure the cause rather than living with it. The Safety module has more.</p>
 	</Callout>
 	<Check qid="fl-cm-cure" />
 	<Check qid="fl-current-vs-voltage" label="One more" />
@@ -828,6 +828,10 @@
 	.feel tbody th {
 		text-align: left;
 		white-space: nowrap;
+	}
+	/* table headings and eyebrows are set in capitals, which would turn MHz into MHZ */
+	.nocase {
+		text-transform: none;
 	}
 	.mini {
 		font-size: 0.88rem;

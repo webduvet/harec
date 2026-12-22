@@ -169,8 +169,6 @@ th {
 	font-weight: 600;
 	color: var(--ink-2);
 	font-size: 0.85rem;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
 }
 ::selection {
 	background: var(--accent-soft);
@@ -416,9 +414,16 @@ input[type='range'] {
 .prose table {
 	margin: 0.5rem 0 1.2rem;
 }
-.prose .key {
+.prose span.key:not(.widget span) {
 	font-weight: 700;
 	color: var(--accent-ink);
+}
+
+/* Abbreviations explained by the browser's own tooltip (block titles, quiz feedback) */
+abbr[title] {
+	cursor: help;
+	text-decoration: underline dotted color-mix(in srgb, var(--accent) 70%, transparent);
+	text-underline-offset: 3px;
 }
 
 /* KaTeX sizing */
@@ -436,6 +441,12 @@ input[type='range'] {
 }
 
 /* Tooltips (abbreviations, formula symbols): fixed-position, placed by placeTip() */
+/* the pale hover highlight would hide light text on a dark panel */
+.panel-night .abbr:hover,
+.panel-night .abbr:focus-visible {
+	background: #ffffff1f !important;
+}
+
 .qtip {
 	position: fixed;
 	top: 0;

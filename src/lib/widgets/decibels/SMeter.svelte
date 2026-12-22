@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { dbOf, dbText, sReading } from '#lib/content/data/decibels';
 
 	const w = useWidget();
@@ -106,8 +107,22 @@
 				{/each}
 			</div>
 		</div>
-		<label class="row tog" style="--gap: 0.45rem"><input type="checkbox" bind:checked={lowLoss} /> <span class="small">Low-loss cable: loses 1 dB instead of 4 dB</span></label>
-		<label class="row tog" style="--gap: 0.45rem"><input type="checkbox" bind:checked={beam} /> <span class="small">Beam antenna instead of the dipole: +6 dB towards your friend</span></label>
+		<label class="row tog" style="--gap: 0.45rem"><input
+				type="checkbox"
+				checked={lowLoss}
+				onchange={(e) => {
+					lowLoss = e.currentTarget.checked;
+					note = '';
+				}}
+			/> <span class="small">Low-loss cable: loses 1 dB instead of 4 dB</span></label>
+		<label class="row tog" style="--gap: 0.45rem"><input
+				type="checkbox"
+				checked={beam}
+				onchange={(e) => {
+					beam = e.currentTarget.checked;
+					note = '';
+				}}
+			/> <span class="small">Beam antenna instead of the dipole: +6 dB towards your friend</span></label>
 		<table class="brk small">
 			<tbody>
 				<tr><td>Power ({tx}&nbsp;W vs 100&nbsp;W)</td><td class="mono">{dbText(pDb)}</td></tr>
@@ -147,7 +162,7 @@
 			{/each}
 		</div>
 	</div>
-	{#if note}<p class="small status" aria-live="polite">{note}</p>{/if}
+	{#if note}<p class="small status" aria-live="polite"><AbbrText text={note} /></p>{/if}
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}

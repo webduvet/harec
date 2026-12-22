@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 	import { ON_AIR_FIRST, ON_AIR_POOL, ON_AIR_RULES, type OnAirCard, type RuleId } from '#lib/content/data/regulations';
 
@@ -71,7 +72,7 @@
 		<div class="card">
 			<p class="eyebrow">Card {Math.min(idx + 1, cards.length)} of {cards.length}</p>
 			<p class="title">{card.title}</p>
-			<p class="text">{card.text}</p>
+			<p class="text"><AbbrText text={card.text} /></p>
 		</div>
 
 		<p class="step small"><b>1.</b> Is it allowed?</p>
@@ -93,7 +94,7 @@
 				onclick={() => pickRule(r.id)}
 			>
 				<span class="tt">{r.short}{#if deciding}<span class="tag">deciding rule</span>{/if}{#if wrongPick}<span class="tag bad-tag">your pick</span>{/if}</span>
-				<span class="td">{r.text}</span>
+				<span class="td"><AbbrText text={r.text} interactive={false} /></span>
 			</button>
 		{/each}
 	</div>
@@ -102,8 +103,16 @@
 		{#if answered}
 			{const r = $derived(results[idx])}
 			<p class={['small', r === 'full' ? 'good' : 'bad']}>
-				<b>{r === 'full' ? '✓ Fully right.' : r === 'half' ? '½ Half right.' : '✗ Not this time.'}</b>
-				{card.ok ? 'Allowed' : 'Not allowed'}, rule “{ruleName(card.rule)}”{card.also ? ` (“${ruleName(card.also[0])}” applies too)` : ''}. {card.why}
+				<b
+					>{r === 'full'
+						? '✓ Fully right.'
+						: r === 'half'
+							? verdict === card.ok
+								? '½ Half right: right verdict, wrong rule.'
+								: '½ Half right: right rule, wrong verdict.'
+							: '✗ Not this time.'}</b
+				>
+				{card.ok ? 'Allowed' : 'Not allowed'}, rule “{ruleName(card.rule)}”{card.also ? ` (“${ruleName(card.also[0])}” applies too)` : ''}. <AbbrText text={card.why} />
 			</p>
 			{#if !over}
 				<button class="btn small primary" onclick={next}>Next card →</button>

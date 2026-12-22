@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 
 	const w = useWidget();
@@ -266,7 +267,7 @@
 			<div class="head">
 				<p class="eyebrow">Trip to</p>
 				<p class="where">{trip.where}</p>
-				<p class="plan">{nb(trip.plan)}</p>
+				<p class="plan"><AbbrText text={nb(trip.plan)} /></p>
 				{#if picked !== null}
 					<div class={['stamp', right ? 'ok' : 'no']} aria-hidden="true">{trip.stamp}</div>
 				{/if}
@@ -274,23 +275,23 @@
 			<div class="file">
 				<p class="eyebrow">Country file</p>
 				<dl>
-					{#each trip.file as [k, v] (k)}<dt>{k}</dt><dd class={[v === YES && 'y', v === NO && 'n']}>{v}</dd>{/each}
+					{#each trip.file as [k, v] (k)}<dt><AbbrText text={k} /></dt><dd class={[v === YES && 'y', v === NO && 'n']}>{v}</dd>{/each}
 				</dl>
 			</div>
 		</div>
-		<p class="ask"><b>{nb(trip.ask)}</b></p>
+		<p class="ask"><b><AbbrText text={nb(trip.ask)} /></b></p>
 		<div class="opts" role="group" aria-label={trip.ask}>
 			{#each trip.shown as o, i (i)}
 				<button
 					class={['btn', 'small', 'opt', picked !== null && i === trip.answer && 'good-o', picked === i && i !== trip.answer && 'bad-o']}
 					disabled={picked !== null}
-					onclick={() => choose(i)}>{o}</button
+					onclick={() => choose(i)}><span><AbbrText text={o} interactive={false} /></span></button
 				>
 			{/each}
 		</div>
 		<div class="fb" aria-live="polite">
 			{#if picked !== null}
-				<p class={['small', right ? 'good' : 'bad']}><b>{right ? '✓ Right.' : '✗ Not quite.'}</b> <span class="mono rule">{trip.stamp}</span> {nb(trip.why)}{right ? '' : ' This trip will come back at the end.'}</p>
+				<p class={['small', right ? 'good' : 'bad']}><b>{right ? '✓ Right.' : '✗ Not quite.'}</b> <span class="mono rule"><AbbrText text={trip.stamp} /></span> <AbbrText text={nb(trip.why)} />{right ? '' : ' This trip will come back at the end.'}</p>
 				<button class="btn small primary" onclick={next}>{queue.length > 1 || !right ? 'Next trip →' : 'Finish'}</button>
 			{/if}
 		</div>

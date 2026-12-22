@@ -419,7 +419,7 @@ export default defineBank('decibels', 'A3', [
 			const half = d / 2;
 			return {
 				type: 'numeric',
-				prompt: `A stage with 50 Ω at its input and its output has ${vin} V across the input and ${vout} V across the output. What is its power gain? Answer in dB.`,
+				prompt: `A stage has 50 Ω at both its input and its output, with ${vin} V across the input and ${vout} V across the output. What is its power gain? Answer in dB.`,
 				answer: d,
 				unit: 'dB',
 				distractors: wrong(d, [half, 2 * d, -d, vr]),
@@ -444,7 +444,7 @@ export default defineBank('decibels', 'A3', [
 			const ir = i2 / i1;
 			return {
 				type: 'numeric',
-				prompt: `The current through a 50 Ω dummy load changes from ${i1} A to ${i2} A. By how much has the power in the load changed? Answer in dB.`,
+				prompt: `The current through a 50 Ω dummy load changes from ${i1} A to ${i2} A. What is the change in the load’s power, written as a gain (a fall is negative)? Answer in dB.`,
 				answer: d,
 				unit: 'dB',
 				distractors: wrong(d, [d / 2, 2 * d, -d]),
@@ -475,7 +475,7 @@ export default defineBank('decibels', 'A3', [
 			const vRule = 2 * dbOf(vr)!;
 			return {
 				type: 'numeric',
-				prompt: `A preamplifier has ${vin} V across its ${rin} Ω input and puts ${vout} V across a ${rout} Ω load. What is its power gain? Answer in dB.`,
+				prompt: `An amplifier has ${vin} V across its ${rin} Ω input and puts ${vout} V across a ${rout} Ω load. What is its power gain? Answer in dB.`,
 				answer: d,
 				unit: 'dB',
 				distractors: wrong(d, [vRule, vRule / 2, 2 * d]),
@@ -493,7 +493,7 @@ export default defineBank('decibels', 'A3', [
 		choices: ['It fell to about 0.707 of what it was', 'It fell to half', 'It fell to a quarter', 'It fell to about 0.637 of what it was'],
 		correct: 0,
 		explain:
-			'Half the power needs V × V to halve, and 0.707 × 0.707 = 0.5. So the voltage falls to 0.707 of its value: −1.5 dB as a voltage ratio, doubled: −3 dB. Half the voltage would be a quarter of the power (−6 dB). 0.637 is the half-cycle average of a sine wave, something else entirely.'
+			'Half the power needs V × V to halve, and 0.707 × 0.707 = 0.5, so the voltage falls to 0.707 of what it was. That is still a change of −3 dB: across the same resistance, the voltage and the power always agree on the number of decibels. Half the voltage would be a quarter of the power (−6 dB). 0.637 is the half-cycle average of a sine wave, something else entirely.'
 	},
 
 	// ── dBW and dBm ──────────────────────────────────────────────────────
@@ -600,6 +600,7 @@ export default defineBank('decibels', 'A3', [
 				prompt: `A transmitter delivers ${d} dBW (${W(w)}). What is that in dBm? Answer in dBm.`,
 				answer: d + 30,
 				unit: 'dBm',
+				tolerance: 0.5 / (d + 30), // ±0.5 dB: the default 2 % would pass 57 for 56
 				distractors: wrong(d + 30, [d - 30, d, d + 10]),
 				explain: `1 W is 1000 mW, which is 30 dB above 1 mW. So dBm = dBW + 30: ${d} + 30 = ${d + 30} dBm. Same power, bigger number, because the starting point is a thousand times smaller.`
 			};
@@ -958,6 +959,7 @@ export default defineBank('decibels', 'A3', [
 				prompt: `An antenna’s gain is given as ${g} dBd. What is its gain in dBi? Answer in dBi.`,
 				answer: ans,
 				unit: 'dBi',
+				tolerance: 0.06 / ans, // ±0.06 dB: with the default 2 %, 14 would pass for 14.15, dropping the very thing asked
 				distractors: wrong(ans, [g - 2.15, g, g * 2.15]),
 				explain: `A dipole already has 2.15 dB of gain over the isotropic antenna. So a gain counted from the dipole is 2.15 dB bigger when you count it from the isotropic antenna instead: ${g} + 2.15 = ${ans} dBi. Taking 2.15 away goes the wrong way, and 2.15 is decibels to add, not a number to multiply by.`
 			};

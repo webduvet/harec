@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import Tagged from './Tagged.svelte';
 
 	const w = useWidget();
 
@@ -124,14 +126,14 @@
 
 <div class="desk">
 	<div class="spread small top">
-		<span>Case <b>{Math.min(right.length + 1, CASES.length)}</b>/{CASES.length} · <span class="good">✓ {right.length}</span></span>
+		<span>Case <b>{Math.min(right.length + (verdict?.ok ? 0 : 1), CASES.length)}</b>/{CASES.length} · <span class="good">✓ {right.length}</span></span>
 		<span class="muted">Wrong cases come back at the end.</span>
 	</div>
 
 	{#if current}
 		<div class="case">
 			{@render glyph(current.glyph)}
-			<p>{current.text}</p>
+			<p><Tagged text={current.text} /></p>
 		</div>
 
 		<div class="desks" role="group" aria-label="Who should handle it?">
@@ -139,16 +141,16 @@
 				{const chosen = $derived(verdict && d.label === verdict.desk)}
 				{const wrongPick = $derived(verdict && !verdict.ok && verdict.picked === d.id)}
 				<button class={['dk', chosen && 'right', wrongPick && 'wrongpick']} disabled={!!verdict} onclick={() => route(d.id)}>
-					<b>{d.label}</b>
-					<span class="tiny">{d.hint}</span>
+					<b><Tagged text={d.label} interactive={false} /></b>
+					<span class="tiny"><Tagged text={d.hint} interactive={false} /></span>
 				</button>
 			{/each}
 		</div>
 
 		{#if verdict}
 			<div class={['verdict', 'small', verdict.ok ? 'ok' : 'bad']} aria-live="polite">
-				<b>{verdict.ok ? '✓ Right desk.' : `✗ This one belongs at “${verdict.desk}”.`}</b>
-				{verdict.text}
+				<b><Tagged text={verdict.ok ? '✓ Right desk.' : `✗ This one belongs at “${verdict.desk}”.`} /></b>
+				<Tagged text={verdict.text} />
 				<div><button class="btn small primary" onclick={next}>{queue.length === 1 && verdict.ok ? 'Finish' : 'Next case →'}</button></div>
 			</div>
 		{/if}
@@ -156,7 +158,7 @@
 		<div class="verdict ok small">
 			<p class="sum">
 				<b>✓ All {CASES.length} cases routed</b>, {firstTry} of them right first time. Remember the pattern: mix-ups are sorted on air, your own
-				problems you fix, intruders go to your national society for IARUMS, and a known offender goes to the regulator.
+				problems you fix, intruders go to your national society for <Abbr t="IARUMS" />, and a known offender goes to the regulator.
 			</p>
 		</div>
 	{/if}

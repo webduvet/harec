@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { khz, ssbSpan, SSB_FAR } from '#lib/content/data/bandplans';
 
 	const w = useWidget();
@@ -23,13 +24,15 @@
 		extra?: { f: number; text: string };
 		want: Sb;
 		why: string;
+		/** the band edges in the licence: voice past these is illegal, past any other line it only breaks the band plan */
+		legal: [number, number];
 		start: number;
 		startSb: Sb;
 	}
 	const MISSIONS: Mission[] = [
 		{
 			band: '80 m',
-			task: `On 80 m, voice is allowed from ${khz(3600)} kHz up. Park your voice as LOW as it can legally go.`,
+			task: `On 80 m, the band plan allows voice from ${khz(3600)} kHz up. Park your voice as LOW as the plan allows.`,
 			lo: 3592,
 			hi: 3617,
 			allowLo: 3600,
@@ -39,6 +42,7 @@
 			forbidden: ['no voice', `below ${khz(3600)}`],
 			want: 'LSB',
 			why: 'Below 10 MHz, voice uses LSB.',
+			legal: [3500, 3800],
 			start: 3598,
 			startSb: 'USB'
 		},
@@ -54,6 +58,7 @@
 			forbidden: ['outside', 'the band'],
 			want: 'USB',
 			why: 'Above 10 MHz, voice uses USB.',
+			legal: [14000, 14350],
 			start: 14352,
 			startSb: 'LSB'
 		},
@@ -70,6 +75,7 @@
 			extra: { f: 5366.5, text: 'band edge' },
 			want: 'USB',
 			why: '60 m is the exception below 10 MHz: it uses USB.',
+			legal: [5351.5, 5366.5],
 			start: 5360,
 			startSb: 'LSB'
 		}
@@ -84,6 +90,8 @@
 	let feedback = $state<{ ok: boolean; text: string } | null>(null);
 	let solved = $state(0);
 	const finished = $derived(solved >= MISSIONS.length);
+	/** this mission is parked: it must not count twice */
+	const parked = $derived(solved > mi);
 
 	const dial = $derived(d10 / 10);
 	/** speech from about 0.3 to 3 kHz lands 0.3 to 3 kHz from the dial: 2.7 kHz wide, far edge 3 kHz away */
@@ -96,7 +104,7 @@
 
 	const status = $derived(
 		over > 1e-9
-			? `${r1(over)} kHz of your voice is over the line.`
+			? `Your voice reaches ${r1(over)} kHz past the line.`
 			: `Your voice fills ${khz(voice[0], 1)}–${khz(voice[1], 1)} kHz: inside, with ${r1(spare)} kHz to spare.`
 	);
 
@@ -106,13 +114,16 @@
 	};
 
 	function transmit() {
-		if (finished) return;
+		if (finished || parked) return;
 		if (over > 1e-9) {
-			feedback = { ok: false, text: `Not legal: ${status} Move the dial ${m.edge === m.allowLo ? 'up' : 'down'}.` };
+			// say which way to go from the side the voice sticks out on: on 60 m it can also fall off the bottom
+			const low = voice[0] < m.allowLo - 1e-9;
+			const illegal = voice[0] < m.legal[0] - 1e-9 || voice[1] > m.legal[1] + 1e-9;
+			feedback = { ok: false, text: `${illegal ? 'Not legal' : 'Outside the band plan'}: ${status} Move the dial ${low ? 'up' : 'down'}.` };
 		} else if (sb !== m.want) {
-			feedback = { ok: false, text: `Legal, but on ${m.band} everyone listens on ${m.want}. ${m.why} Switch sideband.` };
+			feedback = { ok: false, text: `Inside the line, but on ${m.band} everyone listens on ${m.want}. ${m.why} Switch sideband.` };
 		} else if (spare > 1 + 1e-9) {
-			feedback = { ok: false, text: `Legal, but you could park closer: ${r1(spare)} kHz to spare. Aim for 1 kHz or less.` };
+			feedback = { ok: false, text: `Inside the line, but you could park closer: ${r1(spare)} kHz to spare. Aim for 1 kHz or less.` };
 		} else {
 			solved++;
 			feedback = {
@@ -123,6 +134,7 @@
 		}
 	}
 	function nextMission() {
+		if (!parked || finished) return;
 		mi++;
 		sb = MISSIONS[mi].startSb;
 		d10 = MISSIONS[mi].start * 10;
@@ -170,7 +182,7 @@
 
 <div class="ed" bind:clientWidth={wrapW}>
 	{#if !finished}
-		<p class="mission"><span class="eyebrow">Mission {mi + 1} of {MISSIONS.length} · <span class="unit">{m.band}</span></span>{m.task}</p>
+		<p class="mission"><span class="eyebrow">Mission {mi + 1} of {MISSIONS.length} · <span class="unit">{m.band}</span></span><AbbrText text={m.task} /></p>
 	{:else}
 		<p class="mission done">All three parked: you know where the edge of a voice signal is.</p>
 	{/if}
@@ -220,7 +232,7 @@
 	<div class="ctl">
 		<div class="row sbs" style="--gap: 0.3rem" role="group" aria-label="Sideband">
 			{#each SBS as s (s)}
-				<button class={['btn', 'small', sb === s && 'primary']} aria-pressed={sb === s} onclick={() => ((sb = s), (feedback = null))}>{s}</button>
+				<button class={['btn', 'small', sb === s && 'primary']} aria-pressed={sb === s} onclick={() => ((sb = s), (feedback = null))}><AbbrText text={s} interactive={false} /></button>
 			{/each}
 		</div>
 		<div class="row" style="--gap: 0.3rem">
@@ -239,21 +251,21 @@
 			<button class="btn small" onclick={() => nudge(10)} aria-label="Dial up 1 kHz">+1</button>
 		</div>
 	</div>
-	<p class="small mono readout">Dial <b>{khz(dial, 1)} kHz</b> · {sb} · voice {khz(voice[0], 1)}–{khz(voice[1], 1)} kHz</p>
+	<p class="small mono readout">Dial <b>{khz(dial, 1)} kHz</b> · <AbbrText text={sb} /> · voice {khz(voice[0], 1)}–{khz(voice[1], 1)} kHz</p>
 	<p class={['small', 'status', over > 1e-9 ? 'bad' : 'good']} aria-live="polite">{status}</p>
 
 	<div class="row" style="--gap: 0.6rem">
-		{#if feedback?.ok && !finished}
+		{#if parked && !finished}
 			<button class="btn small primary" onclick={nextMission}>Next mission →</button>
 		{:else}
 			<button class="btn small primary" onclick={transmit} disabled={finished}>Transmit here</button>
 		{/if}
-		{#if feedback}<span class={['small', feedback.ok ? 'okt' : 'badt']} aria-live="polite">{feedback.ok ? '✓' : '✗'} {feedback.text}</span>{/if}
+		{#if feedback}<span class={['small', feedback.ok ? 'okt' : 'badt']} aria-live="polite">{feedback.ok ? '✓' : '✗'} <AbbrText text={feedback.text} /></span>{/if}
 	</div>
 
 	<ul class="missions">
 		{#each MISSIONS as x, i (i)}
-			<li class={{ done: i < solved }}><span aria-hidden="true">{i < solved ? '✓' : '○'}</span> {x.band}: {x.want === 'LSB' ? 'lowest' : 'highest'} legal voice dial</li>
+			<li class={{ done: i < solved }}><span aria-hidden="true">{i < solved ? '✓' : '○'}</span> {x.band}: {x.want === 'LSB' ? 'lowest' : 'highest'} voice dial inside the line</li>
 		{/each}
 	</ul>
 </div>

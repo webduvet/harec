@@ -3,6 +3,8 @@
 	import { bandAt } from '#lib/content/data/bands';
 	import { plotPath } from '#lib/waves/wave';
 	import { parseNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 
 	const w = useWidget();
 	const FMIN = 1;
@@ -26,14 +28,20 @@
 	}
 	const onF = (t: string) => {
 		fText = t;
-		const v = parseNumber(t);
+		const v = parseNumber(t, 'MHz');
 		if (v) setF(v, 'f');
 	};
 	const onL = (t: string) => {
 		lText = t;
-		const v = parseNumber(t);
+		const v = parseNumber(t, 'm');
 		if (v) setF(300 / v, 'l');
 	};
+	/** a readable number the ruler cannot show: say so instead of ignoring it */
+	const outside = (t: string, unit: string, lo: number, hi: number) => {
+		const v = parseNumber(t, unit);
+		return v !== null && !(v >= lo * 0.999 && v <= hi * 1.001) ? `This ruler covers ${lo} to ${hi} ${unit}.` : '';
+	};
+	const range = $derived(outside(fText, 'MHz', FMIN, FMAX) || outside(lText, 'm', 300 / FMAX, 300 / FMIN));
 
 	// ── the scene: a ruler in metres with a familiar thing drawn to the same scale ──
 	const SPANS = [1, 2, 5, 10, 20, 50, 100, 200, 500];
@@ -59,8 +67,15 @@
 		{ id: 'bus', text: 'Find the frequency whose waves are as long as a bus (11 m).', test: () => Math.abs(lambda - 11) <= 0.25 }
 	];
 	let achieved = $state<Record<string, boolean>>({});
+	// a mission counts when the tuning rests on it for a moment: sweeping or typing past a value is not enough
 	$effect(() => {
-		for (const m of MISSIONS) if (!achieved[m.id] && m.test()) achieved[m.id] = true;
+		void f;
+		const timer = setTimeout(() => {
+			for (const m of MISSIONS) if (!achieved[m.id] && m.test()) achieved[m.id] = true;
+		}, 600);
+		return () => clearTimeout(timer);
+	});
+	$effect(() => {
 		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
 	});
 </script>
@@ -69,20 +84,25 @@
 	<div class="inputs">
 		<label>
 			<span class="small"><b>Frequency</b></span>
-			<span class="row" style="--gap: 0.35rem"><input class="mono" value={fText} oninput={(e) => onF(e.currentTarget.value)} inputmode="decimal" aria-label="Frequency in MHz" /><span class="mono">MHz</span></span>
+			<span class="row" style="--gap: 0.35rem"><input class="mono" value={fText} oninput={(e) => onF(e.currentTarget.value)} inputmode="text" aria-label="Frequency in MHz" /><span class="mono">MHz</span></span>
 		</label>
 		<span class="eq mono" aria-hidden="true">⇄</span>
 		<label>
 			<span class="small"><b>Wavelength</b></span>
-			<span class="row" style="--gap: 0.35rem"><input class="mono" value={lText} oninput={(e) => onL(e.currentTarget.value)} inputmode="decimal" aria-label="Wavelength in metres" /><span class="mono">m</span></span>
+			<span class="row" style="--gap: 0.35rem"><input class="mono" value={lText} oninput={(e) => onL(e.currentTarget.value)} inputmode="text" aria-label="Wavelength in metres" /><span class="mono">m</span></span>
 		</label>
-		<div class="band">
+		<div class="band" aria-live="polite">
 			{#if band}
 				<span class="chip ok">{band.name} amateur band</span>
 			{:else}
 				<span class="chip">not an amateur band</span>
 			{/if}
 		</div>
+	</div>
+	<div class="notes">
+		<NumberNote text={fText} unit="MHz" />
+		<NumberNote text={lText} unit="m" />
+		{#if range}<span class="tiny out" aria-live="polite">{range}</span>{/if}
 	</div>
 	<input
 		class="slider"
@@ -121,7 +141,7 @@
 	</ul>
 	{#if achieved.bus}
 		<p class="small aha">
-			About 27 MHz: that is the <b>CB radio</b> band, often called “11 metres”, right next door to the 10 m amateur band.
+			About 27 MHz: that is the <b><Abbr t="CB" /> radio</b> band, often called “11 metres”, right next door to the 10 m amateur band.
 		</p>
 	{/if}
 </div>
@@ -149,6 +169,10 @@
 	.band {
 		margin-left: auto;
 		padding-bottom: 0.3rem;
+	}
+	.out {
+		color: var(--bad);
+		font-weight: 600;
 	}
 	.slider {
 		width: 100%;

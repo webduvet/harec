@@ -3,7 +3,8 @@
 	import { drawNetwork } from '#lib/circuits/network';
 	import { mixedCircuit, type MixedCircuit } from '#lib/circuits/generate';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
-	import { parseNumber, sig } from '#lib/quiz/format';
+	import { readNumber, sig } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
 
 	const w = useWidget();
 	// The first circuit is fixed so the server-rendered page and the browser draw the same thing
@@ -41,7 +42,7 @@
 		},
 		{
 			title: 'Current in each branch',
-			how: (c) => `I2 = V ÷ R2 = ${n(c.Vp)} ÷ ${c.R2}, and I3 = ${n(c.Vp)} ÷ ${c.R3}`,
+			how: (c) => `I2 = V(pair) ÷ R2 = ${n(c.Vp)} ÷ ${c.R2}, and I3 = V(pair) ÷ R3 = ${n(c.Vp)} ÷ ${c.R3}`,
 			fields: [
 				{ key: 'I2', label: 'I2 (through R2)', unit: 'A' },
 				{ key: 'I3', label: 'I3 (through R3)', unit: 'A' }
@@ -74,11 +75,14 @@
 	function check(s: Step) {
 		for (const f of s.fields) {
 			if (fieldDone(f.key)) continue;
-			const v = parseNumber(inputs[f.key] ?? '');
+			const typed = inputs[f.key] ?? '';
+			const read = readNumber(typed, f.unit);
+			const v = read.value;
 			const truth = c[f.key] as number;
 			if (v === null) {
 				status[f.key] = 'bad';
-				hints[f.key] = 'Type a number.';
+				// an unreadable entry is already explained by the note under the box
+				hints[f.key] = !typed.trim() ? 'Type a number.' : read.problem && !/^\s*[+\-−]\s*$/.test(typed) ? '' : 'Type a number.';
 			} else if (Math.abs(v - truth) <= Math.abs(truth) * 0.01 + 1e-9) {
 				status[f.key] = 'ok';
 			} else {
@@ -88,7 +92,9 @@
 						? 'Looks like milliamps: give the answer in amps.'
 						: f.key === 'Rp' && v > Math.min(c.R2, c.R3)
 							? 'In parallel, the total must be smaller than the smaller resistor.'
-							: 'Not quite: check the step above.';
+							: Math.abs(v - truth) <= Math.abs(truth) * 0.05
+								? 'Very close, but not close enough: keep at least three digits (0.167, not 0.17) and check your arithmetic.'
+								: 'Not quite: check the working shown for this step.';
 			}
 		}
 		if (STEPS.every(stepDone) && !usedShow) {
@@ -137,10 +143,17 @@
 									<span class="mono val">{n(c[f.key] as number)} {f.unit} {status[f.key] === 'ok' ? '✓' : '(shown)'}</span>
 								{:else}
 									<span class="row" style="--gap: 0.3rem">
-										<input class="mono" bind:value={inputs[f.key]} inputmode="decimal" autocomplete="off" aria-label={f.label} />
+										<input
+											class="mono"
+											bind:value={inputs[f.key]}
+											oninput={() => status[f.key] === 'bad' && delete status[f.key]}
+											autocomplete="off"
+											aria-label="{f.label}, in {f.unit}"
+										/>
 										<span class="mono">{f.unit}</span>
 									</span>
-									{#if status[f.key] === 'bad'}<span class="tiny hint">{hints[f.key]}</span>{/if}
+									<span class="note"><NumberNote text={inputs[f.key] ?? ''} unit={f.unit} /></span>
+									<span class="tiny hint" aria-live="polite">{status[f.key] === 'bad' ? hints[f.key] : ''}</span>
 								{/if}
 							</label>
 						{/each}
@@ -246,9 +259,12 @@
 	.field.ok .val {
 		color: var(--ok);
 	}
+	.hint,
+	.note {
+		max-width: 14rem;
+	}
 	.hint {
 		color: var(--bad);
-		max-width: 14rem;
 	}
 	.checks {
 		margin-top: 0.9rem;

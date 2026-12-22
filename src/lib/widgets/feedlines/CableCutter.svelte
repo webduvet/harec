@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
-	import { parseNumber } from '#lib/quiz/format';
+	import { parseNumber, readNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
 	import { plotPath } from '#lib/waves/wave';
 	import { useNarrow } from './narrow.svelte';
 
@@ -62,7 +63,7 @@
 	}
 	function fromTyped(text: string) {
 		typed = text;
-		const v = parseNumber(text);
+		const v = parseNumber(text, unit);
 		if (v !== null && v > 0) cut = unit === 'm' ? v : v / 100;
 		result = null;
 		warn = null;
@@ -86,10 +87,12 @@
 	}
 	function doCut() {
 		// judge what is in the box now, not an older value
-		const v = parseNumber(typed);
+		const read = readNumber(typed, unit);
+		const v = read.value;
 		if (v === null || !(v > 0)) {
+			const unitName = unit === 'm' ? 'metres' : 'centimetres';
 			result = null;
-			warn = `Type the length as a number, in ${unit === 'm' ? 'metres' : 'centimetres'}.`;
+			warn = v !== null ? 'The length has to be more than zero.' : read.problem || `Type the length first, as a number in ${unitName}.`;
 			return;
 		}
 		cut = unit === 'm' ? v : v / 100;
@@ -100,6 +103,7 @@
 			counted = true;
 			solved++;
 			if (solved >= NEED) w.complete();
+			else result.msg += ' Press “New task” for the next one.';
 		}
 	}
 	function newTask() {
@@ -212,6 +216,8 @@
 			<button class="btn small ghost" onclick={() => nudge(1)} aria-label="One centimetre longer">+1 cm</button>
 			<button class="btn small primary" onclick={doCut}>✂ Cut</button>
 		</div>
+		<!-- on its own line across both columns, so a long message doesn't squeeze the slider -->
+		<div class="note-line"><NumberNote text={typed} {unit} /></div>
 	</div>
 </div>
 
@@ -321,6 +327,11 @@
 		grid-template-columns: 1fr auto;
 		gap: 0.75rem;
 		align-items: end;
+	}
+	.note-line {
+		grid-column: 1 / -1;
+		text-align: right;
+		margin-top: -0.5rem;
 	}
 	.len {
 		display: flex;

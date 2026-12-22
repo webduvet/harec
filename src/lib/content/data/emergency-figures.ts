@@ -122,14 +122,21 @@ const station = (x: number, y: number) =>
 	`<line x1="${x + 2}" y1="${y + 1}" x2="${x + 11}" y2="${y + 1}" stroke="${S1}" stroke-width="1.4"/><line x1="${x + 2}" y1="${y + 7}" x2="${x + 11}" y2="${y + 7}" stroke="${S1}" stroke-width="1.4"/>` +
 	`<line x1="${x + 10}" y1="${y - 6}" x2="${x + 10}" y2="${y - 26}" stroke="${S1}" stroke-width="1.8"/>`;
 
-/** Normal day (phone network) vs a communication emergency (network down, amateur radio link instead). */
-export function linksSvg(): string {
-	const W = 460;
+/**
+ * Normal day (phone network) vs a communication emergency (network down, amateur radio link instead).
+ * `narrow`: a tighter drawing, so the labels stay readable on phones.
+ */
+export function linksSvg(narrow = false): string {
+	const W = narrow ? 340 : 460;
 	const xa = 50;
 	const xb = W - 50;
 	const y1 = 70;
 	const y2 = 250;
-	return `<svg viewBox="0 0 ${W} 312" width="100%" style="max-width:${W + 40}px;display:block" role="img" aria-label="Two rows. Normal day: a shelter and a headquarters talk through the phone network mast. Communication emergency: the mast is down and crossed out, so two amateur radio stations carry the messages instead, one at the shelter and one at the headquarters.">
+	// the radio wave fills the gap between the two stations in whole 16-unit ripples
+	const from = xa + 84;
+	const to = xb - 84;
+	const ripples = Math.floor((to - from) / 16);
+	return `<svg class="${figClass(narrow)}" viewBox="0 0 ${W} 312" width="100%" style="max-width:${W + 40}px" role="img" aria-label="Two rows. Normal day: a shelter and a headquarters talk through the phone network mast. Communication emergency: the mast is down and crossed out, so two amateur radio stations carry the messages instead, one at the shelter and one at the headquarters.">
 ${text(10, 20, 'Normal day', { weight: 800, fill: INK, size: 14 })}
 ${house(xa, y1, 'Shelter')}
 ${hq(xb, y1, 'HQ')}
@@ -147,7 +154,7 @@ ${station(xa + 62, y2 + 6)}
 ${station(xb - 62, y2 + 6)}
 <line x1="${xa + 24}" y1="${y2 + 12}" x2="${xa + 44}" y2="${y2 + 12}" stroke="${S1}" stroke-width="2"/>
 <line x1="${xb - 44}" y1="${y2 + 12}" x2="${xb - 24}" y2="${y2 + 12}" stroke="${S1}" stroke-width="2"/>
-<path d="M${xa + 84} ${y2 - 4} q8 -10 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="${S1}" stroke-width="2" stroke-dasharray="6 3" transform="translate(${(xb - 84 - (xa + 84) - 160) / 2} 0)"/>
+<path d="M${from + (to - from - ripples * 16) / 2} ${y2 - 4} q8 -10 16 0${' t16 0'.repeat(ripples - 1)}" fill="none" stroke="${S1}" stroke-width="2" stroke-dasharray="6 3"/>
 ${text(W / 2, y2 + 46, '✓ amateur radio link', { anchor: 'middle', fill: S1, weight: 700 })}
 </svg>`;
 }

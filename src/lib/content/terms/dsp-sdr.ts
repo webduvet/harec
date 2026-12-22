@@ -12,7 +12,7 @@ export const GLOSSARY: TermsFile['GLOSSARY'] = {
 	IF: { full: 'Intermediate frequency', note: 'A fixed in-between frequency where a receiver (or transmitter) does its filtering and amplifying, before converting to or from the final frequency.' },
 	FIR: { full: 'Finite impulse response', note: 'A type of digital filter.' },
 	IIR: { full: 'Infinite impulse response', note: 'Another type of digital filter, using feedback.' },
-	CD: { full: 'Compact disc', note: 'Stores music as 44 100 samples per second, 16 bits each.' },
+	CD: { full: 'Compact disc', note: 'Stores music as 44 100 samples per second for each channel, 16 bits each.' },
 	FPGA: { full: 'Field-programmable gate array', note: 'A chip whose logic can be rewired by loading a new design: fast for DSP jobs.' }
 };
 

@@ -19,8 +19,9 @@
 	const vout = $derived(R1 + R2 > 0 ? (vin * R2) / (R1 + R2) : 0);
 	const I = $derived(vin / (R1 + R2));
 
+	const onTarget = $derived(Math.abs(vout - TARGET) <= 0.1);
 	$effect(() => {
-		if (mode === 'fixed' && vin === 12 && Math.abs(vout - TARGET) <= 0.1) w.complete();
+		if (mode === 'fixed' && vin === 12 && onTarget) w.complete();
 	});
 
 	// drawing: battery on the left, divider on the right, output to a meter
@@ -103,6 +104,17 @@
 	</div>
 	<p class="calc mono small">
 		V<sub>out</sub> = {vin} V × {fmt(R2, 'Ω')} ÷ ({fmt(R1, 'Ω')} + {fmt(R2, 'Ω')}) = <b>{vout.toFixed(2)} V</b> · current through the divider: {fmt(I, 'A')}
+	</p>
+	<p class={['small', 'aim', { hit: mode === 'fixed' && vin === 12 && onTarget }]} aria-live="polite">
+		{#if mode === 'pot'}
+			The challenge is for “Two resistors”: the knob here is for playing with.
+		{:else if vin !== 12}
+			The challenge uses a 12 V input: set the first slider to 12 V.
+		{:else if onTarget}
+			✓ On target: {vout.toFixed(2)} V out of 12 V.
+		{:else}
+			Aim for 5.0 V: {vout.toFixed(2)} V is too {vout > TARGET ? 'high' : 'low'}.
+		{/if}
 	</p>
 	{#if mode === 'fixed'}
 		<p class="tiny muted">Challenge tip: you need R2 to get 5/12 of the voltage, so R1 must be about 1.4 × R2.</p>
@@ -206,5 +218,13 @@
 	}
 	.calc {
 		margin: 0.6rem 0 0.25rem;
+	}
+	.aim {
+		margin: 0.25rem 0;
+		font-weight: 600;
+	}
+	.aim.hit {
+		color: var(--ok);
+		font-weight: 800;
 	}
 </style>

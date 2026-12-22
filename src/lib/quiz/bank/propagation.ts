@@ -1,5 +1,5 @@
 import { defineBank } from './define';
-import { sig, num } from '../format';
+import { sig, num, plain } from '../format';
 
 export default defineBank('propagation', 'A7', [
 	// ── generators ───────────────────────────────────────────────────────
@@ -11,18 +11,27 @@ export default defineBank('propagation', 'A7', [
 		generate: (r) => {
 			const h1 = r.pick([4, 9, 16, 25, 36]);
 			const h2 = r.pick([25, 49, 100, 225, 400, 900]);
-			const d = sig(4.12 * (Math.sqrt(h1) + Math.sqrt(h2)), 3);
+			const sum = Math.sqrt(h1) + Math.sqrt(h2);
+			const d = sig(4.12 * sum, 3);
+			// common slips, most tempting first; skip any within 2.5 % of the answer or of one already taken
+			const wrong: number[] = [];
+			for (const v of [
+				4.12 * Math.sqrt(h2), // forgot your own antenna
+				3.57 * sum, // optical horizon
+				4.12 * Math.sqrt(h1 + h2), // added the heights before the root
+				4.12 * Math.sqrt(h1), // forgot the repeater
+				4.12 * Math.sqrt(h1 * h2), // multiplied instead of adding
+				4.74 * sum // added the 15 % a second time
+			]) {
+				if ([d, ...wrong].every((o) => Math.abs(v - o) > 0.025 * o)) wrong.push(sig(v, 3));
+			}
 			return {
 				type: 'numeric',
 				prompt: `Using the radio-horizon rule <i>d ≈ 4.12 × (√h₁ + √h₂)</i> (d in km, h in metres), what is the maximum VHF line-of-sight range between an antenna ${h1} m high and a repeater antenna ${h2} m above the ground? Answer in km.`,
 				answer: d,
 				unit: 'km',
 				tolerance: 0.03,
-				distractors: [
-					sig(3.57 * (Math.sqrt(h1) + Math.sqrt(h2)), 3),
-					sig(4.12 * Math.sqrt(h2), 3),
-					sig(4.12 * Math.sqrt(h1 + h2), 3)
-				],
+				distractors: wrong.slice(0, 3),
 				explain: `√${h1} = ${Math.sqrt(h1)}, √${h2} = ${Math.sqrt(h2)}. d ≈ 4.12 × (${Math.sqrt(h1)} + ${Math.sqrt(h2)}) ≈ ${num(d)} km. Each antenna sees its own horizon, and the two distances add.`
 			};
 		}
@@ -56,9 +65,10 @@ export default defineBank('propagation', 'A7', [
 			const paths = [
 				['Ireland', 'Brazil (≈ 8 900 km)', 8900],
 				['Ireland', 'Japan (≈ 9 600 km)', 9600],
-				['Ireland', 'New York (≈ 5 100 km)', 5100],
 				['Ireland', 'South Africa (≈ 9 800 km)', 9800],
-				['Ireland', 'Australia (≈ 17 200 km)', 17200]
+				['Ireland', 'western Australia (≈ 14 900 km)', 14900],
+				['Ireland', 'eastern Australia (≈ 17 200 km)', 17200],
+				['Ireland', 'New Zealand (≈ 18 200 km)', 18200]
 			] as const;
 			const [from, to, km] = r.pick(paths);
 			const hops = Math.ceil(km / 4000);
@@ -68,8 +78,8 @@ export default defineBank('propagation', 'A7', [
 				answer: hops,
 				unit: 'hops',
 				tolerance: 0,
-				distractors: [hops + 1, Math.max(1, hops - 1), hops + 2],
-				explain: `${km} km / 4 000 km = ${sig(km / 4000, 3)}, so at least ${hops} hops (round up). Each hop loses energy on the ground reflection, and on the day side the D layer absorbs some too.`
+				distractors: [hops + 1, hops - 1, hops + 2],
+				explain: `${plain(km)} km ÷ 4 000 km = ${sig(km / 4000, 3)}, so at least ${hops} hops (round up: the last part of the way still needs a whole hop). Every extra hop means another lossy bounce off the ground, and on the day side the D layer absorbs some too.`
 			};
 		}
 	},
@@ -77,18 +87,18 @@ export default defineBank('propagation', 'A7', [
 		id: 'pr-inverse-square',
 		type: 'gen',
 		difficulty: 3,
-		block: 'line-of-sight',
+		block: 'waves-travel',
 		generate: (r) => {
 			const k = r.pick([2, 3, 4, 10]);
 			const frac = sig(1 / (k * k), 3);
 			return {
 				type: 'numeric',
-				prompt: `In free space, if you move ${k} times further from a transmitter, the power density falls to what fraction of its original value? (e.g. 0.5)`,
+				prompt: `In free space, if you move ${k} times further from a transmitter, the power density falls to what fraction of its original value? Answer in decimal form.`,
 				answer: frac,
 				unit: '',
 				tolerance: 0.02,
-				distractors: [sig(1 / k, 3), sig(1 / (2 * k), 3), sig(1 / (k * k * k), 3)],
-				explain: `Free-space power density follows the inverse-square law: (1/${k})² = ${num(frac)}. The energy spreads over a sphere whose area grows with distance².`
+				distractors: [sig(1 / k, 3), sig(1 / (k * k * k), 3), k === 2 ? 0.0625 : sig(1 / (2 * k), 3)],
+				explain: `Free-space power density follows the inverse-square law: (1/${k})² = 1/${k * k} ${k === 3 ? '≈' : '='} ${num(frac)}. The energy spreads over a sphere whose area grows with distance².`
 			};
 		}
 	},
@@ -103,6 +113,16 @@ export default defineBank('propagation', 'A7', [
 		choices: ['About 300 000 km/s', 'About 300 km/s', 'About 343 m/s', 'About 3 000 000 km/s'],
 		correct: 0,
 		explain: 'Radio waves are electromagnetic waves, like light, so they travel at about 3 × 10⁸ m/s. 343 m/s is the speed of sound.'
+	},
+	{
+		id: 'pr-diffraction',
+		type: 'mc',
+		difficulty: 1,
+		block: 'waves-travel',
+		prompt: 'A station behind a hill can just be heard because part of the wave bends round the sharp edge of the hilltop. What is this called?',
+		choices: ['Diffraction', 'Refraction', 'Reflection', 'Absorption'],
+		correct: 0,
+		explain: 'Diffraction is bending round an edge. Refraction is bending while passing through layers of different density, reflection is bouncing off a surface, and absorption turns the wave into heat.'
 	},
 	{
 		id: 'pr-solar-cycle',
@@ -318,10 +338,10 @@ export default defineBank('propagation', 'A7', [
 		type: 'mc',
 		difficulty: 2,
 		block: 'vhf-modes',
-		prompt: 'On a June afternoon, the 6 m band suddenly opens from Ireland to Spain and Italy with strong signals for an hour. The most likely mode is:',
+		prompt: 'Late on a June morning, the 6 m band suddenly opens from Ireland to Spain and Italy with strong signals for an hour. The most likely mode is:',
 		choices: ['Sporadic E', 'Meteor scatter', 'Earth-Moon-Earth', 'Ground wave'],
 		correct: 0,
-		explain: 'Sporadic E: dense patches of E-layer ionisation, most common from May to August, give sudden VHF openings up to about 2 000–2 500 km.'
+		explain: 'Sporadic E: dense patches of E-layer ionisation, most common from May to August, give sudden VHF openings up to about 2 500 km.'
 	},
 	{
 		id: 'pr-ducting',
@@ -396,7 +416,7 @@ export default defineBank('propagation', 'A7', [
 		prompt: 'Match each VHF/UHF propagation mode with its tell-tale sign.',
 		pairs: [
 			['Meteor scatter', 'Bursts lasting seconds'],
-			['Sporadic E', 'Summer openings up to ~2 000 km'],
+			['Sporadic E', 'Summer openings up to ~2 500 km'],
 			['Tropospheric ducting', 'High pressure, temperature inversion'],
 			['Aurora', 'Buzzing CW, beams pointed north'],
 			['EME', 'Both stations see the Moon']

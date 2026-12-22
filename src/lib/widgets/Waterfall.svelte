@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 
 	const w = useWidget();
@@ -176,7 +177,7 @@
 
 <div class="wf">
 	<div class="row bar" style="--gap: 0.5rem">
-		<span class="small">Showing <b class="mono">{span} kHz</b> of the 40 m band</span>
+		<span class="small">Showing <b class="mono">{span} kHz</b> of spectrum around the 40 m band</span>
 		<button class="btn small" onclick={() => zoom(1)} disabled={span === SPANS.at(-1)}>＋ Zoom in{picked !== null ? ' on the cursor' : ''}</button>
 		<button class="btn small ghost" onclick={() => zoom(-1)} disabled={span === SPANS[0]}>－ Zoom out</button>
 	</div>
@@ -191,7 +192,7 @@
 			}}
 			onpointerleave={() => (hoverX = null)}
 		>
-			<canvas bind:this={canvas} width={W} height={H} aria-label="Waterfall display of the 40 m band, {f0.toFixed(3)} to {(f0 + span / 1000).toFixed(3)} MHz"></canvas>
+			<canvas bind:this={canvas} width={W} height={H} aria-label="Waterfall display around the 40 m band, {f0.toFixed(3)} to {(f0 + span / 1000).toFixed(3)} MHz"></canvas>
 			{#if hoverX !== null}<span class="cursor" style:left="{hoverX}%"></span>{/if}
 			{#if pickX !== null && pickX >= 0 && pickX <= W}<span class="pick" style:left="{(pickX / W) * 100}%"></span>{/if}
 			{#if edgeX > 0 && edgeX < W}
@@ -206,10 +207,10 @@
 		Frequency (MHz) runs across. Each new line appears at the top and slides down, so the picture shows the last 20 seconds or so. Brighter =
 		stronger.
 	</p>
-	<p class="small said" aria-live="polite">{message}</p>
+	<p class="small said" aria-live="polite"><AbbrText text={message} /></p>
 	<ul class="missions">
-		<li class={{ done: found.cw }}>{found.cw ? '✓' : '○'} Find a Morse code (CW) signal.</li>
-		<li class={{ done: found.ssb }}>{found.ssb ? '✓' : '○'} Find someone talking (SSB voice).</li>
+		<li class={{ done: found.cw }}>{found.cw ? '✓' : '○'} <AbbrText text="Find a Morse code (CW) signal." /></li>
+		<li class={{ done: found.ssb }}>{found.ssb ? '✓' : '○'} <AbbrText text="Find someone talking (SSB voice)." /></li>
 		<li class={{ done: found.data }}>{found.data ? '✓' : '○'} Find the digital data signals.</li>
 		<li class={{ done: found.am }}>{found.am ? '✓' : '○'} Find the broadcast station.</li>
 	</ul>

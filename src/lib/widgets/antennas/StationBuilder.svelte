@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { DBW_TABLE, DIPOLE_DBI, effectivePower, wattsOf } from '#lib/antennas/antennas-model';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -20,7 +22,7 @@
 
 	let tx = $state(20);
 	let amp = $state(0);
-	let loss = $state(2);
+	let loss = $state(3);
 	let antId = $state('dipole');
 
 	const ant = $derived(ANT.find((a) => a.id === antId)!);
@@ -53,9 +55,9 @@
 	const NAMES = $derived(narrow ? ['Radio', 'Amp', 'Feeder', 'EIRP', 'ERP'] : ['Transmitter', 'Amplifier', 'Feeder', 'EIRP', 'ERP']);
 
 	const MISSIONS = [
-		{ id: 'erp', text: 'With the Yagi, make the ERP exactly 26 dBW (400 W).', target: 26, kind: 'ERP' },
-		{ id: 'eirp', text: 'With the dish, make the EIRP exactly 30 dBW (1 kW).', target: 30, kind: 'EIRP' },
-		{ id: 'sixty', text: 'Ireland, 60 m: with the dipole, get as close as you can to the 15 W EIRP limit (12 dBW) without going over.', target: 12, kind: 'EIRP' }
+		{ id: 'erp', text: 'With the Yagi, make the ERP exactly 26 dBW (400 W).', target: 26, kind: 'ERP', antenna: 'yagi' },
+		{ id: 'eirp', text: 'With the dish, make the EIRP exactly 30 dBW (1 kW).', target: 30, kind: 'EIRP', antenna: 'dish' },
+		{ id: 'sixty', text: 'Ireland, 60 m: with the dipole, get as close as you can to the 15 W EIRP limit (12 dBW) without going over.', target: 12, kind: 'EIRP', antenna: 'dipole' }
 	];
 	let achieved = $state<Record<string, boolean>>({});
 	const active = $derived(MISSIONS.find((m) => !achieved[m.id]));
@@ -68,9 +70,23 @@
 		for (const k of Object.keys(t)) if (t[k] && !achieved[k]) achieved[k] = true;
 		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
 	});
-	const sixtyHint = $derived(
-		active?.id === 'sixty' && antId === 'dipole' && p.eirp > 12 ? `EIRP ${dbTxt(p.eirp)} dBW is over the 12 dBW limit.` : ''
-	);
+	/** how the present station measures up: against the Yagi or dish mission if you picked that antenna, else the next one */
+	const hint = $derived.by((): { text: string; over: boolean } | null => {
+		const own = antId === 'dipole' ? undefined : MISSIONS.find((m) => !achieved[m.id] && m.antenna === antId);
+		const aim = own ?? active;
+		if (!aim) return null;
+		const value = aim.kind === 'ERP' ? p.erp : p.eirp;
+		const gap = round2(value - aim.target);
+		if (antId !== aim.antenna) {
+			const needs = aim.antenna === 'yagi' ? 'Yagi' : aim.antenna;
+			return Math.abs(gap) < 0.01 ? { text: `${aim.kind} is ${aim.target} dBW, but this mission needs the ${needs}.`, over: false } : null;
+		}
+		if (aim.id === 'sixty')
+			return gap > 0
+				? { text: `EIRP ${dbTxt(p.eirp)} dBW is over the 12 dBW limit.`, over: true }
+				: { text: `EIRP ${dbTxt(p.eirp)} dBW is within the limit, but you can get closer to 12 dBW.`, over: false };
+		return { text: `${aim.kind} is ${dbTxt(value)} dBW: ${Math.abs(gap)} dB ${gap > 0 ? 'over' : 'short of'} the target.`, over: false };
+	});
 </script>
 
 <div class="sb" bind:clientWidth={cw}>
@@ -79,7 +95,7 @@
 			<span class="rk">Transmitter</span>
 			<div class="seg" role="group" aria-label="Transmitter power">
 				{#each TX as t (t.dbw)}
-					<button class={{ on: tx === t.dbw }} aria-pressed={tx === t.dbw} onclick={() => (tx = t.dbw)}>{t.w} W <span class="sub">{t.dbw} dBW</span></button>
+					<button class={{ on: tx === t.dbw }} aria-pressed={tx === t.dbw} onclick={() => (tx = t.dbw)}>{t.w} W <span class="sub">{t.dbw} <AbbrText text="dBW" interactive={false} /></span></button>
 				{/each}
 			</div>
 		</div>
@@ -103,12 +119,12 @@
 			<span class="rk">Antenna</span>
 			<div class="seg" role="group" aria-label="Antenna">
 				{#each ANT as a (a.id)}
-					<button class={{ on: antId === a.id }} aria-pressed={antId === a.id} onclick={() => (antId = a.id)}>{a.name} <span class="sub">{a.label}</span></button>
+					<button class={{ on: antId === a.id }} aria-pressed={antId === a.id} onclick={() => (antId = a.id)}>{a.name} <span class="sub"><AbbrText text={a.label} interactive={false} /></span></button>
 				{/each}
 			</div>
 		</div>
 	</div>
-	{#if antId === 'yagi'}<p class="tiny muted conv">The maker says 7 dBd. For EIRP convert to dBi: 7 + 2.15 = 9.15 dBi.</p>{/if}
+	{#if antId === 'yagi'}<p class="tiny muted conv"><AbbrText text="The maker says 7 dBd. For EIRP convert to dBi: 7 + 2.15 = 9.15 dBi." /></p>{/if}
 
 	<svg viewBox="0 0 {VW} 300" role="img" aria-label="Level diagram. Transmitter {tx} dBW, after the amplifier {tx + amp} dBW, after the feeder {tx + amp - loss} dBW. EIRP {dbTxt(p.eirp)} dBW, ERP {dbTxt(p.erp)} dBW.">
 		{#each DBW_TABLE as [d, watts] (d)}
@@ -117,7 +133,7 @@
 		{/each}
 		{#if active}
 			<line x1={X0} y1={Y(active.target)} x2={X1} y2={Y(active.target)} class="target" />
-			<text x={X1} y={Y(active.target) - 5} text-anchor="end" class="tgt">target {active.kind} {active.target === 12 ? '≤ ' : ''}{active.target} dBW</text>
+			<text x={X1} y="12" text-anchor="end" class="tgt">dashed line: target {active.kind} {active.target === 12 ? '≤ ' : ''}{active.target} dBW</text>
 		{/if}
 		{#each steps as s (s.to)}
 			<line x1={COLS[s.from] + HALF} y1={Y(levels[s.from])} x2={COLS[s.to] - HALF} y2={Y(levels[s.to])} class={['step', s.loss && 'lossy']} />
@@ -134,21 +150,23 @@
 	</svg>
 
 	<div class="out" aria-live="polite">
-		<div><span class="k">EIRP</span><span class="v mono">{dbTxt(p.eirp)} dBW</span><span class="small">{wTxt(p.eirp)}</span></div>
-		<div><span class="k">ERP</span><span class="v mono">{dbTxt(p.erp)} dBW</span><span class="small">{wTxt(p.erp)}</span></div>
-		<div><span class="k">Into the antenna</span><span class="v mono">{dbTxt(p.atAntenna)} dBW</span><span class="small">{wTxt(p.atAntenna)}: the most it can radiate</span></div>
+		<div><span class="k"><Abbr t="EIRP" /></span><span class="v mono">{dbTxt(p.eirp)} <Abbr t="dBW" /></span><span class="small">{wTxt(p.eirp)}</span></div>
+		<div><span class="k"><Abbr t="ERP" /></span><span class="v mono">{dbTxt(p.erp)} <Abbr t="dBW" /></span><span class="small">{wTxt(p.erp)}</span></div>
+		<div><span class="k">Into the antenna</span><span class="v mono">{dbTxt(p.atAntenna)} <Abbr t="dBW" /></span><span class="small">{wTxt(p.atAntenna)}: the most it can radiate</span></div>
 	</div>
-	{#if sixtyHint}<p class="small warnline">{sixtyHint}</p>{/if}
+	<div aria-live="polite">
+		{#if hint}<p class={['small', hint.over ? 'warnline' : 'hintline']}><AbbrText text={hint.text} /></p>{/if}
+	</div>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 	{#if achieved.sixty}
 		<p class="small aha">
-			10 W, no amplifier and only 1 dB of feeder loss: 10 − 1 + 2.15 = 11.15 dBW, about 13 W EIRP. Any more power, or a gain antenna, and you
-			would be over the limit, because on 60 m the antenna gain counts.
+			10 W, no amplifier and only 1 dB of feeder loss: 10 − 1 + 2.15 = 11.15 <Abbr t="dBW" />, about 13 W <Abbr t="EIRP" />. Any more power, or a
+			gain antenna, and you would be over the limit, because on 60 m the antenna gain counts.
 		</p>
 	{/if}
 </div>
@@ -287,11 +305,17 @@
 		font-size: 1.2rem;
 		font-weight: 800;
 	}
-	.warnline {
-		background: var(--bad-soft);
+	.warnline,
+	.hintline {
 		padding: 0.4rem 0.65rem;
 		border-radius: var(--radius-sm);
 		margin: 0.5rem 0 0;
+	}
+	.warnline {
+		background: var(--bad-soft);
+	}
+	.hintline {
+		background: var(--info-soft);
 	}
 	.missions {
 		list-style: none;

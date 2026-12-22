@@ -2,6 +2,8 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { boardVerdict, ladderGain, sweep, SLOTS, SWEEP_HI, SWEEP_LO, VERDICT_NAME, isShunt, type Board, type Part, type Slot, type Verdict } from '#lib/circuits/resonance-math';
 	import { LADDER, PART_NAME, ladderSvg, slotBox } from '#lib/circuits/resonance-draw';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	let { set }: { set: 'tuned' | 'shapes' } = $props();
 	const w = useWidget();
@@ -119,8 +121,8 @@
 			<div class="grp">
 				<span class="small">Tuned circuit</span>
 				<div class="seg" role="group" aria-label="Which tuned circuit">
-					<button class={{ on: lc === 'seriesLC' }} aria-pressed={lc === 'seriesLC'} onclick={() => (lc = 'seriesLC')}>Series LC</button>
-					<button class={{ on: lc === 'parallelLC' }} aria-pressed={lc === 'parallelLC'} onclick={() => (lc = 'parallelLC')}>Parallel LC</button>
+					<button class={{ on: lc === 'seriesLC' }} aria-pressed={lc === 'seriesLC'} onclick={() => (lc = 'seriesLC')}><AbbrText text="Series LC" interactive={false} /></button>
+					<button class={{ on: lc === 'parallelLC' }} aria-pressed={lc === 'parallelLC'} onclick={() => (lc = 'parallelLC')}><AbbrText text="Parallel LC" interactive={false} /></button>
 				</div>
 			</div>
 			<div class="grp">
@@ -156,7 +158,7 @@
 						<button
 							class={['btn', 'small', (board[selected] ?? 'empty') === p && 'primary']}
 							onclick={() => (board[selected] = p)}
-							aria-pressed={(board[selected] ?? 'empty') === p}>{p === 'empty' ? (isShunt(selected) ? 'nothing' : 'plain wire') : PART_NAME[p]}</button
+							aria-pressed={(board[selected] ?? 'empty') === p}><span><AbbrText text={p === 'empty' ? (isShunt(selected) ? 'nothing' : 'plain wire') : PART_NAME[p]} interactive={false} /></span></button
 						>
 					{/each}
 					<button class="btn small ghost" onclick={() => (board = {})}>Clear board</button>
@@ -168,7 +170,7 @@
 	{#if set === 'tuned' && !cell}
 		<div class="predict">
 			<p class="small">
-				<b>Predict first:</b> the {lc === 'seriesLC' ? 'series' : 'parallel'} LC is tuned to 7 MHz and connected {pos === 'S1' ? 'in series with the load' : 'across the load'}.
+				<b>Predict first:</b> the {lc === 'seriesLC' ? 'series' : 'parallel'} <Abbr t="LC" /> is tuned to 7 MHz and connected {pos === 'S1' ? 'in series with the load' : 'across the load'}.
 				What will the load get?
 			</p>
 			<div class="row" style="--gap: 0.5rem">
@@ -220,7 +222,7 @@
 		{#if cell}
 			<p class={['small', 'fbk', cell.right ? 'good' : 'bad']} aria-live="polite">
 				{cell.right ? '✓ Right.' : `✗ You said ${cell.said}.`}
-				{WHY[key]}
+				<AbbrText text={WHY[key]} />
 			</p>
 		{/if}
 		<table class="tbl">
@@ -228,7 +230,7 @@
 			<tbody>
 				{#each ['seriesLC', 'parallelLC'] as r (r)}
 					<tr>
-						<th>{r === 'seriesLC' ? 'Series LC' : 'Parallel LC'}</th>
+						<th><AbbrText text={r === 'seriesLC' ? 'Series LC' : 'Parallel LC'} /></th>
 						{#each [`${r}-S1`, `${r}-P1`] as k, ci (k)}
 							<td class={[cells[k] && (cells[k].right ? 'filled' : 'revealed'), lc === r && pos === (ci ? 'P1' : 'S1') && 'here']}>
 								{#if cells[k]}{ANSWER[k] === 'band-pass' ? 'Band-pass' : 'Band-stop'} <span class="tiny">{cells[k].right ? '✓' : '(revealed)'}</span>{:else}?{/if}
@@ -239,7 +241,7 @@
 			</tbody>
 		</table>
 		{#if allRight}
-			<p class="small fbk good" aria-live="polite">✓ All four predicted right{rounds > 1 ? ` (round ${rounds})` : ''}. In the path: series LC accepts, parallel LC rejects. Across the path: swapped.</p>
+			<p class="small fbk good" aria-live="polite">✓ All four predicted right{rounds > 1 ? ` (round ${rounds})` : ''}. In the path: series <Abbr t="LC" /> accepts, parallel <Abbr t="LC" /> rejects. Across the path: swapped.</p>
 		{:else if allFilled}
 			<div class="again" aria-live="polite">
 				<p class="small">
@@ -248,7 +250,7 @@
 				<button class="btn small primary" onclick={tryAgain}>Clear the table and try again</button>
 			</div>
 		{/if}
-		<p class="tiny muted">Cells filled: {Object.keys(cells).length}/4 · predicted right: {rightCount}. Both LC circuits are tuned to 7 MHz; source and load are 50 Ω.</p>
+		<p class="tiny muted">Cells filled: {Object.keys(cells).length}/4 · predicted right: {rightCount}. Both <Abbr t="LC" /> circuits are tuned to 7 MHz; source and load are 50 Ω.</p>
 	{:else}
 		<ul class="missions">
 			{#each MISSIONS as m (m.id)}
@@ -256,7 +258,7 @@
 			{/each}
 		</ul>
 		<p class="tiny muted">
-			Parts: coil 1.2 µH and capacitor 470 pF (each about 50 Ω at 7 MHz), resistor 50 Ω; the series and parallel LC circuits are tuned to 7 MHz. Source and
+			Parts: coil 1.2 µH and capacitor 470 pF (each about 50 Ω at 7 MHz), resistor 50 Ω; the series and parallel <Abbr t="LC" /> circuits are tuned to 7 MHz. Source and
 			load are 50 Ω. Tap a slot on the drawing, then pick a part.
 		</p>
 	{/if}
@@ -332,6 +334,10 @@
 	}
 	.predict p {
 		margin: 0 0 0.45rem;
+	}
+	/* the two long answers must wrap on a phone, not stick out of the box */
+	.predict .btn {
+		white-space: normal;
 	}
 	.cap {
 		display: flex;

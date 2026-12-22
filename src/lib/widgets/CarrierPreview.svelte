@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { plotPath } from '#lib/waves/wave';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	type Mode = 'carrier' | 'cw' | 'am' | 'fm';
 	const MODES: { id: Mode; name: string; msg: string; text: string }[] = [
@@ -60,7 +61,7 @@
 <div class="cp">
 	<div class="seg" role="group" aria-label="What to do to the carrier">
 		{#each MODES as m (m.id)}
-			<button class={{ on: mode === m.id }} onclick={() => (mode = m.id)}>{m.name}</button>
+			<button class={{ on: mode === m.id }} onclick={() => (mode = m.id)}><AbbrText text={m.name} interactive={false} /></button>
 		{/each}
 	</div>
 	<svg viewBox="0 0 600 190" role="img" aria-label="Top: the information, {current.msg}. Bottom: the radio signal that carries it.">
@@ -71,7 +72,7 @@
 		<line x1={X0} y1="135" x2={X1} y2="135" class="zero" />
 		<path d={rfPath} class="rf" />
 	</svg>
-	<p class="small">{current.text}</p>
+	<p class="small"><AbbrText text={current.text} /></p>
 </div>
 
 <style>

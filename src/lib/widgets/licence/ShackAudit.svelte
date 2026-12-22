@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Terms from './Terms.svelte';
 
 	const w = useWidget();
 
@@ -176,7 +177,7 @@
 				{/if}
 			</svg>
 			<ul class="facts small">
-				{#each st.facts as f (f)}<li>{f}</li>{/each}
+				{#each st.facts as f (f)}<li><Terms text={f} /></li>{/each}
 			</ul>
 		</div>
 
@@ -189,8 +190,8 @@
 						{const res = $derived(checked[st.id] && v !== undefined ? v === st.truth[r.id] : null)}
 						<tr class={[res === true && 'good', res === false && 'bad']}>
 							<td>
-								{r.label}
-								{#if res !== null}<span class="why tiny">{res ? `✓ ${st.why[r.id]}` : '✗ Look at the facts again.'}</span>{/if}
+								<Terms text={r.label} />
+								{#if res !== null}<span class="why tiny"><Terms text={res ? `✓ ${st.why[r.id]}` : '✗ Look at the facts again.'} /></span>{/if}
 							</td>
 							<td class="btns">
 								<button type="button" class={['opt', v === true && 'on']} aria-pressed={v === true} aria-label="{r.label}: OK" onclick={() => mark(st, r.id, true)}>OK</button>

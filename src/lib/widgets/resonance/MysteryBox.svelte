@@ -3,6 +3,8 @@
 	import { decayFraction, riseFraction, xc, xl } from '#lib/circuits/resonance-math';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 	import { plotPath } from '#lib/waves/wave';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	type Kind = 'R' | 'L' | 'C';
 	interface Box {
@@ -197,7 +199,7 @@
 			<p class="small"><b>Box {idx + 1} of {boxes.length}.</b> Inside is one part: a resistor, a coil or a capacitor. Test it, then decide.</p>
 			<p class="clues tiny">
 				{#if !box.phaseOnly}
-					<span class={['chip', dcSeen && 'ok']}>{dcSeen ? '✓' : '○'} DC test</span>
+					<span class={['chip', dcSeen && 'ok']}>{dcSeen ? '✓' : '○'} <span><Abbr t="DC" /> test</span></span>
 					<span class={['chip', sweepDone && 'ok']}>{sweepDone ? '✓' : '○'} frequency sweep</span>
 				{/if}
 				<span class={['chip', phaseSeen && 'ok']}>{phaseSeen ? '✓' : '○'} phase</span>
@@ -207,13 +209,13 @@
 	</div>
 
 	{#if box.phaseOnly}
-		<p class="banner small">Only the oscilloscope works on this box: no DC test, and the generator is stuck at 1 kHz. Read the phase.</p>
+		<p class="banner small">Only the oscilloscope works on this box: no <Abbr t="DC" /> test, and the generator is stuck at 1 kHz. Read the phase.</p>
 	{/if}
 
 	<div class="controls">
 		<div class="seg" role="group" aria-label="Test">
-			<button class={{ on: mode === 'dc' }} aria-pressed={mode === 'dc'} disabled={box.phaseOnly} onclick={() => (mode = 'dc')}>DC: switch on</button>
-			<button class={{ on: mode === 'ac' }} aria-pressed={mode === 'ac'} onclick={() => (mode = 'ac')}>AC generator</button>
+			<button class={{ on: mode === 'dc' }} aria-pressed={mode === 'dc'} disabled={box.phaseOnly} onclick={() => (mode = 'dc')}><AbbrText text="DC: switch on" interactive={false} /></button>
+			<button class={{ on: mode === 'ac' }} aria-pressed={mode === 'ac'} onclick={() => (mode = 'ac')}><AbbrText text="AC generator" interactive={false} /></button>
 		</div>
 		{#if mode === 'ac'}
 			<label class="freq">
@@ -226,7 +228,7 @@
 
 	{#if mode === 'dc'}
 		<figure>
-			<figcaption class="cap">Current through the box after switching on 5 V DC</figcaption>
+			<figcaption class="cap">Current through the box after switching on 5 V <Abbr t="DC" /></figcaption>
 			<svg viewBox="0 0 600 214" role="img" aria-label="Current through the box against time after switching on: {FINGER[box.kind].dc}.">
 				{#each [0, 25, 50] as v (v)}
 					<line x1={DX0} y1={dy(v)} x2={DX1} y2={dy(v)} class="grid" />
@@ -294,7 +296,7 @@
 							<circle cx={wx(p.hz)} cy={wy(p.ma)} r={p.i === fIdx ? 5.5 : 4} class={['swdot', p.i === fIdx && 'now']} />
 						{/each}
 					</svg>
-					<p class="mono small meter">Now: {current.toFixed(1)} mA rms at {fmtHz(f)}</p>
+					<p class="mono small meter">Now: {current.toFixed(1)} mA <Abbr t="rms" /> at {fmtHz(f)}</p>
 				{/if}
 			</figure>
 		</div>
@@ -316,8 +318,8 @@
 		{/if}
 	</div>
 	<div aria-live="polite">
-		{#if result === 'right'}<p class="fb good small">✓ {praise}</p>{/if}
-		{#if result === 'wrong'}<p class="fb bad small">✗ {hint}</p>{/if}
+		{#if result === 'right'}<p class="fb good small">✓ <AbbrText text={praise} /></p>{/if}
+		{#if result === 'wrong'}<p class="fb bad small">✗ <AbbrText text={hint} /></p>{/if}
 	</div>
 	<p class="tiny muted">The generator gives 5 V through 100 Ω of its own. Parts: 470 Ω resistor, 50 mH coil, 1 µF capacitor (ideal, so the phase shifts are exactly 90°).</p>
 </div>

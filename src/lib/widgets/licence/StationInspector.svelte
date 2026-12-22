@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Terms from './Terms.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 
 	const w = useWidget();
@@ -66,8 +67,8 @@
 		{
 			tag: 'The club',
 			lines: [
-				{ icon: '🪪', text: 'The club secretary holds no amateur licence of their own.', breach: true, why: 'The club’s named licensee must hold their own licence, and answers for all the club’s radio equipment.' },
-				{ icon: '🏛️', text: 'The club licence is in the secretary’s name: they are the named licensee.', why: 'Fine: one named person holds it for the club.' },
+				{ icon: '🪪', text: 'The club’s named licensee is the secretary, who holds no amateur licence of their own.', breach: true, why: 'The club’s named licensee must hold their own licence, and answers for all the club’s radio equipment.' },
+				{ icon: '🏛️', text: 'The club has a station of its own, under a club licence.', why: 'Fine: a club may have a licence, held for it by a named licensee.' },
 				{ icon: '🤝', text: 'The members agree that the club call sign belongs to the club, not the secretary.', why: 'Fine: rights and call signs vest in the club.' },
 				{ icon: '🏷️', text: 'Every control, meter and socket in the club shack is labelled.', why: 'Fine: good practice, and a licence requirement.' }
 			]
@@ -77,7 +78,7 @@
 			lines: [
 				{ icon: '🎉', text: 'The club plans a special event station for a festival on 20 June.', why: 'Fine: special call signs are made for this.' },
 				{ icon: '⏳', text: 'They want the special call sign for three days.', why: 'Fine: from a couple of days up to a year.' },
-				{ icon: '📝', text: 'They apply for it on eLicensing on 10 June.', breach: true, why: 'Apply at least one month before the event. Ten days is far too late.' },
+				{ icon: '📝', text: 'They apply for the special call sign on eLicensing on 10 June.', breach: true, why: 'Apply at least one month before the event. Ten days is far too late.' },
 				{ icon: '📶', text: 'They will use the club’s normal bands and powers.', why: 'Fine.' }
 			]
 		}
@@ -142,9 +143,9 @@
 					<button type="button" class={['line', shown && (l.breach ? 'breach' : 'fine')]} disabled={found && !shown} onclick={() => pick(i)} aria-pressed={shown}>
 						<span class="ico" aria-hidden="true">{l.icon}</span>
 						<span class="txt">
-							{l.text}
+							<Terms text={l.text} interactive={false} />
 							{#if shown}
-								<span class="why">{l.breach ? '' : '✓ '}{l.why}</span>
+								<span class="why">{l.breach ? '' : '✓ '}<Terms text={l.why} interactive={false} /></span>
 							{/if}
 						</span>
 						{#if shown && l.breach}<span class="stamp">BREACH</span>{/if}

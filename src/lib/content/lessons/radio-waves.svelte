@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import FieldPlayground from '#lib/widgets/radio-waves/FieldPlayground.svelte';
 	import WaveLauncher from '#lib/widgets/radio-waves/WaveLauncher.svelte';
 	import WaveAnatomy from '#lib/widgets/radio-waves/WaveAnatomy.svelte';
@@ -18,10 +19,10 @@
 	const LIGHT_TIME = {
 		t: { sym: 't', name: 'Time the signal takes to get there', unit: 'seconds (s)' },
 		d: { sym: 'd', name: 'Distance to travel', unit: 'kilometres (km), with c in km per second' },
-		c: { sym: 'c', name: 'Speed of light and radio', unit: 'about 300 000 km per second' }
+		c: { sym: 'c', name: 'Speed of light and radio', unit: 'km per second (about 300 000)' }
 	};
 	const IN_MHZ = {
-		f: { sym: 'f', name: 'Frequency, in megahertz', unit: 'MHz' },
+		f: { sym: 'f', name: 'Frequency', unit: 'megahertz (MHz)' },
 		lambda: { sym: 'λ (lambda)', name: 'Wavelength', unit: 'metres (m)' }
 	};
 	const FIELD_E = { sym: 'E', name: 'Electric field strength: the push on charges at this spot', unit: 'volts per metre (V/m)' };
@@ -63,13 +64,13 @@
 	<ul>
 		<li><b>radio waves</b> carry voices, music, television, phone calls and Wi-Fi;</li>
 		<li><b>microwaves</b> warm up leftovers, and let a police radar gun catch a speeding car;</li>
-		<li><b>infrared</b> is the invisible flash from your TV remote, and the glow of a heat lamp;</li>
+		<li><b>infrared</b> is the invisible flash from your <Abbr t="TV" /> remote, and the glow of a heat lamp;</li>
 		<li><b>visible light</b> is the slice your eyes see;</li>
 		<li><b>ultraviolet</b> makes a white T-shirt glow under a party black light;</li>
 		<li><b>X-rays</b> let an airport scanner see inside a closed suitcase.</li>
 	</ul>
 	<p>
-		Every member carries <b>energy</b>, and that energy can do a job a long way from where it started. The remote's flash wakes your TV from across the room.
+		Every member carries <b>energy</b>, and that energy can do a job a long way from where it started. The remote's flash wakes your <Abbr t="TV" /> from across the room.
 		Sunshine heats a car seat through the windscreen. And a radio wave sets the electrons in a distant antenna moving: that is exactly what receiving a radio
 		signal means.
 	</p>
@@ -92,7 +93,7 @@
 	<h3>No air needed</h3>
 	<p>
 		Sound needs air (or water, or a wall) to travel through; in space nobody can hear you shout. Radio needs nothing at all. It crosses the empty space between
-		the planets, which is how radio amateurs bounce signals off the Moon and how engineers steer rovers on Mars.
+		the planets, which is how radio amateurs bounce signals off the Moon and how engineers send orders to rovers on Mars.
 	</p>
 	<p>
 		Radio also passes through many things that block light: walls, wood, people. That is why your phone works indoors. <b>Metal</b> is different: its free
@@ -140,7 +141,7 @@
 		stands up. Both are electric fields at work.
 	</p>
 	<p>
-		Electric field strength is measured in <b>volts per metre (V/m)</b>: how many volts the push changes by for every metre you move. Put 100 V across two metal
+		Electric field strength is measured in <b>volts per metre (V/m)</b>: how many volts the voltage changes by for every metre you move in the direction of the push. Put 100 V across two metal
 		plates 1 cm apart and the field between them is 100 V ÷ 0.01 m = 10 000 V/m. Out in the open on a calm day, the air near the ground carries about 100 V/m;
 		under a thundercloud it can reach thousands.
 	</p>
@@ -200,8 +201,8 @@
 
 <Block id="launch" title="How an antenna launches a wave" gist="Shake electrons back and forth in a wire and loops of field break free and race away at the speed of light. They keep going even after you stop." ref="§7.3">
 	<Callout kind="tip" title="Background for the exam">
-		Nobody will ask you to draw field lines. But the exam does ask what makes an antenna radiate, and what happens to a wave once it has left. This block shows you
-		both, so the rest of the chapter makes sense.
+		How loops of field break free is not in the exam syllabus, and nobody will ask you to draw field lines. This block shows you what makes an antenna radiate,
+		and what happens to a wave once it has left, so that the rest of the chapter makes sense.
 	</Callout>
 	<p>
 		A field that never changes stays tied to whatever makes it. Each electric field line starts on a charge and ends on one; a magnet's lines leave one end of the
@@ -209,7 +210,7 @@
 		a few centimetres away.
 	</p>
 	<p>
-		An <b>antenna</b> is a wire or a metal rod that the transmitter feeds with <Abbr t="AC" /> (see <a href="/learn/ac-signals#ac-dc">Back and forth: AC</a>).
+		An <b>antenna</b> is a wire or a metal rod that the transmitter feeds with <Abbr t="AC" /> (see <a href="/learn/ac-signals#ac-dc">Back and forth: <AbbrText text="AC" interactive={false} /></a>).
 		The <Abbr t="AC" /> drives the electrons in it up and down the wire: they speed up, slow down, stop and reverse, twice in every cycle. That constant changing is what lets the
 		fields break free:
 	</p>
@@ -278,8 +279,8 @@
 		</li>
 	</ol>
 	<p>
-		Stand in the corner of a room. One edge runs up the wall: that is E, for a vertical antenna. One edge runs along the floor: that is H. The third edge points out
-		into the room: that is the direction of travel. Three directions, each at right angles to the other two.
+		Look at a corner of a room, where three edges meet. The edge running up is E, for a vertical antenna. Of the two edges along the floor, one is H and the
+		other is the direction of travel. Three directions, each at right angles to the other two.
 	</p>
 	<p>
 		Which way does E point? Always <b>parallel to the antenna wire</b> that sent the wave: up and down for a vertical antenna, side to side for a horizontal one.
@@ -405,7 +406,7 @@
 		Radio amateurs have habits. Local chat on <Abbr t="VHF" /> and <Abbr t="UHF" /> uses <Abbr t="FM" />, one way of putting a voice on a carrier, and mostly
 		vertical antennas: handhelds, car whips and <b>repeaters</b> (relay stations, usually on a hill, that pick up local signals and re-send them much further).
 		Long-distance contacts on the same bands, using other ways of sending, such as <Abbr t="SSB" /> voice and <Abbr t="CW" /> (Morse), mostly use horizontal
-		antennas. You met these modes in <a href="/learn/regulations#emissions">Emission designators</a>; the Modulation module goes deeper. A vertical station and a horizontal station talking to each other directly both lose a lot of signal.
+		antennas. You met these modes in <a href="/learn/regulations#emissions">Emission designators</a>; the Modulation module goes deeper. If one station uses a vertical antenna and the other a horizontal one, a direct contact between them loses a lot of signal, in both directions.
 	</p>
 	<Widget id="polarisation-lab" title="Line up the antennas" challenge="Solve all four contacts.">
 		<PolarisationLab />
@@ -465,7 +466,7 @@
 		The spectrum covers such a range that we write it in powers of ten: 10³ is 1000, 10⁶ is a million, 10⁻⁶ is one millionth (see
 		<a href="/learn/electricity#units">Units</a>). Each step of three in the power is a thousand times more.
 	</p>
-	<Widget id="spectrum-ladder" title="Build the spectrum" challenge="Order the family, then mark where it turns ionising.">
+	<Widget id="spectrum-ladder" title="Build the spectrum" challenge="Order the family, mark where it turns ionising, then find the low end of the rainbow.">
 		<SpectrumLadder />
 	</Widget>
 	<Callout kind="exam">

@@ -216,6 +216,22 @@ describe("CallBuilder checker", () => {
     expect(why("answer-cw", `DL7XQ DE ${ME} over`)).toMatch(/phone/);
     expect(why("answer-cw", `DL7XQ DE ${ME} <AR>`)).toMatch(/end with KN/);
     expect(why("cq-phone", "")).toMatch(/Tap/);
+    expect(
+      why("cq-phone", `CQ CQ CQ ${ME} ${ME} ${ME} from standing by`),
+    ).toMatch(/just before your own call/);
+    expect(
+      why("cq-cw", `CQ CQ CQ DE ${ME} ${ME} ${ME} K KN`),
+    ).toMatch(/put it last/);
+    expect(why("answer-phone", `this is ${ME}`)).toMatch(/End with “over”/);
+    expect(why("answer-phone", `from ${ME} over`)).toMatch(/this is/);
+    expect(why("answer-cw", `DL7XQ ${ME} KN`)).toMatch(/Put DE/);
+    expect(why("answer-cw", `DE ${ME}`)).toMatch(/with KN/);
+    expect(why("sked-cw", `OM3TKX OM3TKX OM3TKX over`)).toMatch(/end with KN/);
+    expect(why("cq-phone", `CQ CQ CQ CQ DX CQ DX CQ DX`)).toMatch(/just one/);
+    expect(
+      why("sked-cw", `OM3TKX OM3TKX OM3TKX DE ${ME} ${ME} ${ME}`),
+    ).toMatch(/End with KN/);
+    expect(why("cq-cw", `CQ CQ CQ DE ${ME} ${ME} ${ME}`)).toMatch(/End with K so/);
   });
 });
 

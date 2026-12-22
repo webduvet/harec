@@ -357,6 +357,7 @@ const PHONE_ONLY: string[] = [
 const CW_ONLY: string[] = [TILE.DE, TILE.K, TILE.KN, TILE.AR, TILE.SKED];
 const CQS: string[] = [TILE.cq, TILE.cqDx, TILE.cqJa];
 const MINE: string[] = [TILE.me1, TILE.me3, TILE.suffix];
+const LINKS: string[] = [TILE.from, TILE.thisIs, TILE.DE];
 const ENDS: string[] = [
   TILE.K,
   TILE.KN,
@@ -393,6 +394,12 @@ function diagnose(m: CallMission, seq: string[]): string {
     return `Always give your full call sign, ${ME}. Just “${TILE.suffix}” doesn’t identify you, and in Ireland it’s illegal.`;
   if (new Set(seq).size < seq.length)
     return "Each tile once is enough: no repeats.";
+  if (seq.filter((t) => CQS.includes(t)).length > 1)
+    return "Use just one of the CQ tiles: the one that asks for the stations you want.";
+  if (seq.filter((t) => LINKS.includes(t)).length > 1)
+    return "One linking word is enough: pick one of them.";
+  if (has(TILE.me1) && has(TILE.me3))
+    return `Your call is in there twice: use one ${ME} tile only.`;
 
   // their call (or CQ) first, then yours
   const mine = seq.findIndex((t) => MINE.includes(t));
@@ -418,7 +425,7 @@ function diagnose(m: CallMission, seq: string[]): string {
     if (ph === TILE.outside)
       return "“Outside Europe” is phone wording, and this mission doesn’t need it.";
     if (ph)
-      return `“${ph}” is spoken phone language. In Morse, end with K or KN.`;
+      return `“${ph}” is spoken phone language. In Morse, end with ${m.kind === "cq" ? "K" : "KN"}.`;
   }
 
   // the right kind of call
@@ -450,8 +457,13 @@ function diagnose(m: CallMission, seq: string[]): string {
       return "This CQ is for any station at all, so plain CQ CQ CQ.";
   }
 
-  // endings
+  // endings: an ending tile goes last (<AR> has its own rules below)
   const end = seq.at(-1)!;
+  const early = seq
+    .slice(0, -1)
+    .find((t) => ENDS.includes(t) && t !== TILE.AR);
+  if (early)
+    return `“${early}” is how you finish: put it last, with nothing after it.`;
   if (m.mode === "cw") {
     if (end === TILE.AR)
       return `<AR> means “end of message”. On its own it doesn’t invite anyone to reply: ${m.kind === "cq" ? "add K after it" : "end with KN"}.`;
@@ -464,7 +476,7 @@ function diagnose(m: CallMission, seq: string[]): string {
     if (m.kind === "sked" && end === TILE.K)
       return `K lets anyone join in. To keep it to ${CAST.sked}, end with KN.`;
     if (!ENDS.includes(end) && m.kind !== "answer")
-      return "End with K so they know it is their turn.";
+      return `End with ${m.kind === "sked" ? "KN" : "K"} so they know it is their turn.`;
   } else {
     if (m.kind === "cq" && end === TILE.onSked)
       return "That ending is for a sked. A CQ ends with “standing by”.";
@@ -484,7 +496,14 @@ function diagnose(m: CallMission, seq: string[]): string {
   if (!seq.some((t) => t === TILE.me1 || t === TILE.me3))
     return `You haven’t identified: put your call, ${ME}, in.`;
 
-  // links
+  // links: the link word sits just before your own call sign
+  const link = seq.find((t) => LINKS.includes(t));
+  if (link && !MINE.includes(seq[at(link) + 1]))
+    return `“${link}” goes just before your own call sign: the station you are calling comes first.`;
+  if (m.kind === "answer" && has(TILE.from) && !has(TILE.de1))
+    return `“From” follows their call sign. If you leave their call out, say “this is” instead.`;
+  if (m.kind === "answer" && m.mode === "cw" && has(TILE.de1) && !has(TILE.DE))
+    return "Put DE (“from”) between their call and your own.";
   if (m.mode === "cw" && m.kind !== "answer" && !has(TILE.DE))
     return "Put DE (“from”) between the call and your own call sign.";
   if (
@@ -508,13 +527,13 @@ function diagnose(m: CallMission, seq: string[]): string {
     m.kind === "answer" &&
     m.mode === "cw" &&
     end !== TILE.KN &&
-    end !== TILE.me1
+    (end !== TILE.me1 || has(TILE.DE))
   )
-    return "End your answer with KN (or just your call).";
+    return "End your answer with KN (or send your call on its own).";
   if (
     m.kind === "answer" &&
     m.mode === "phone" &&
-    seq[0] === TILE.de1 &&
+    (has(TILE.de1) || has(TILE.thisIs)) &&
     end !== TILE.over
   )
     return "End with “over” to hand back.";

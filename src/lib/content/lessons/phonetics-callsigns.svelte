@@ -5,6 +5,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import StaticDecoder from '#lib/widgets/phonetics-callsigns/StaticDecoder.svelte';
 	import AlphabetBoard from '#lib/widgets/phonetics-callsigns/AlphabetBoard.svelte';
 	import CallSpeller from '#lib/widgets/phonetics-callsigns/CallSpeller.svelte';
@@ -97,10 +98,10 @@
 		<li><b>signals are weak or distorted</b>, from far away or buried in static;</li>
 		<li><b>the two operators share no first language</b>: a Brazilian and a Japanese operator both know “Kilo”;</li>
 		<li><b>it’s an emergency</b>, and a name, a place or a call sign has to arrive right first time;</li>
-		<li><b>it’s a contest</b>: an on-air competition to make as many contacts as possible in a weekend, where call signs fly past at speed.</li>
+		<li><b>it’s a contest</b>: an on-air competition to make as many contacts as possible in a set time (often a weekend), where call signs fly past at speed.</li>
 	</ul>
 	<p>
-		It’s also the rule. You met the <Abbr t="ITU" /> in <a href="/learn/regulations#who-rules">ITU &amp; CEPT Regulations</a>: its Radio
+		It’s also the rule. You met the <Abbr t="ITU" /> in <a href="/learn/regulations#who-rules"><AbbrText text="ITU & CEPT Regulations" interactive={false} /></a>: its Radio
 		Regulations say every transmission must be identified with a call sign, and that the spelling alphabet must be used whenever call signs, words
 		or abbreviations need spelling out. The table itself sits in Appendix 14 of the Radio Regulations.
 	</p>
@@ -262,7 +263,7 @@
 		<p>TREE and FIFE: one sound swapped. FOW-er and NIN-er: stretched to two syllables. AIT: plain eight, written the way it sounds.</p>
 	</Callout>
 	<p>
-		Watch out for one more set of look-alikes. The ITU also has a <b>figure code</b>, with long number words such as <b>Unaone</b> (1) and
+		Watch out for one more set of look-alikes. The <Abbr t="ITU" /> also has a <b>figure code</b>, with long number words such as <b>Unaone</b> (1) and
 		<b>Pantafive</b> (5). Radio amateurs never use them, so on the air they are impostors too.
 	</p>
 	<Drill title="The ITU’s other number words">
@@ -283,7 +284,7 @@
 <Block id="structure" title="Anatomy of a call sign" gist="Prefix, one digit, suffix. Three simple rules tell you whether a call sign is correctly formed." ref="§24.2">
 	<p>
 		Your call sign is your station’s name on the air, written into your licence (you met it in
-		<a href="/learn/regulations#identification">ITU &amp; CEPT</a> and <a href="/learn/licence#getting-licensed">Your Licence</a>). Every normal call
+		<a href="/learn/regulations#identification"><AbbrText text="ITU & CEPT" interactive={false} /></a> and <a href="/learn/licence#getting-licensed">Your Licence</a>). Every normal call
 		sign is built the same way, a bit like a phone number with a country code, then an area code, then your own number:
 	</p>
 	<div class="fig anat">
@@ -328,7 +329,7 @@
 	</Drill>
 	<Drill title="Who hands out the prefixes?" level="rabbit">
 		<p>
-			The ITU gives every country one or more blocks of prefixes: everything from EIA to EJZ belongs to Ireland, for example. Inside its blocks, each
+			The <Abbr t="ITU" /> gives every country one or more blocks of prefixes: everything from EIA to EJZ belongs to Ireland, for example. Inside its blocks, each
 			country’s regulator issues the individual call signs. That is how a call sign can be unique in the whole world.
 		</p>
 	</Drill>
@@ -377,7 +378,7 @@
 <Block id="issuing" title="Your call sign is yours" gist="Your regulator issues your call sign with your licence. It is unique to you, follows the ITU pattern, and in Ireland stays yours for life." ref="§24.1, §24.3">
 	<p>
 		You can’t pick a call sign off a shelf. When you get your licence, your country’s regulator (the “administration” you met in
-		<a href="/learn/regulations#who-rules">ITU &amp; CEPT</a>) gives you one from the prefixes the ITU handed to your country. It follows the pattern
+		<a href="/learn/regulations#who-rules"><AbbrText text="ITU & CEPT" interactive={false} /></a>) gives you one from the prefixes the <Abbr t="ITU" /> handed to your country. It follows the pattern
 		from <a href="/learn/phonetics-callsigns#structure">the anatomy of a call sign</a>, it is written into your licence, and no other station in the
 		world has the same one.
 	</p>
@@ -400,16 +401,16 @@
 				<a href="/learn/licence#getting-licensed">Your Licence</a>). A normal one is EI, one digit, then 1 to 4 letters: EI7Q, EI2KD, EI4XRM, EI8WQBT.
 			</li>
 			<li>
-				<b>Every 5 years.</b> You confirm to ComReg that your licence details are still correct (see
+				<b>Every 5 years.</b> You confirm to <Abbr t="ComReg" /> that your licence details are still correct (see
 				<a href="/learn/licence#licence-life">A licence for life</a>). Your call sign stays exactly the same.
 			</li>
 			<li>
-				<b>Stepping up.</b> Moving from a <Abbr t="CEPT" /> Class 2 to a Class 1 licence (Class 1 also needs Morse skills) brings a new, shorter call
-				sign. That is the only time an Irish call sign changes; both classes have the same rights in Ireland.
+				<b>Stepping up.</b> Moving from a <Abbr t="CEPT" /> Class 2 to a Class 1 licence (Class 1 also needs Morse skills) can bring a new, shorter call
+				sign. That is the only time an Irish call sign may change; both classes have the same rights in Ireland.
 			</li>
 			<li><b>For good.</b> Apart from that, it is yours for the rest of your life.</li>
 			<li>
-				<b>If the licence ends.</b> A licence that ends, whether you cancel it or ComReg revokes it, takes its call sign with it: the call sign is
+				<b>If the licence ends.</b> A licence that ends, whether you cancel it or <Abbr t="ComReg" /> revokes it, takes its call sign with it: the call sign is
 				retired and never issued again (see <a href="/learn/licence#licence-life">A licence for life</a>).
 			</li>
 		</ol>
@@ -426,11 +427,11 @@
 		<div class="kind" role="listitem"><p class="eyebrow">Class 1</p><p class="big">Shorter</p><p class="small">for licensees who also showed Morse skills</p></div>
 		<div class="kind" role="listitem"><p class="eyebrow">Offshore island</p><p class="mono big">EJ4XRM</p><p class="small">EJ instead of EI, no application</p></div>
 		<div class="kind" role="listitem"><p class="eyebrow">Special event</p><p class="mono big">EI25KITE</p><p class="small">may break the normal rules</p></div>
-		<div class="kind" role="listitem"><p class="eyebrow">Non-CEPT visitor</p><p class="mono big">EI4VKT</p><p class="small">a V right after the digit</p></div>
+		<div class="kind" role="listitem"><p class="eyebrow">Non-<Abbr t="CEPT" /> visitor</p><p class="mono big">EI4VKT</p><p class="small">a V right after the digit</p></div>
 	</div>
 	<p class="small muted">
-		The V marks a licensed visitor from a country outside CEPT, here for a short stay under an agreement between that country and Ireland. Clubs,
-		repeaters, beacons and other automatic stations get Irish call signs of their own too. ComReg’s rules for club and special event stations are in
+		The V marks a licensed visitor from a country outside <Abbr t="CEPT" />, here for a short stay under an agreement between that country and Ireland. Clubs,
+		repeaters, beacons and other automatic stations get Irish call signs of their own too. <Abbr t="ComReg" />’s rules for club and special event stations are in
 		<a href="/learn/licence#sharing">Your Licence</a>.
 	</p>
 	<Check qid="pc-who-issues" />
@@ -461,7 +462,7 @@
 			</li>
 		</ul>
 		<p>
-			No /P (portable), and no /<Abbr t="QRP" /> (QRP is radio shorthand for low power): you met this in
+			No /P (portable), and no /<Abbr t="QRP" /> (QRP is radio shorthand for low power). You met the /P rule in
 			<a href="/learn/licence#land-mobile">On the road: /M</a>. You may say in plain words that you are portable or on low power; you just can’t
 			add it to your call sign. Irish licence guidelines say “slash”; the <Abbr t="IARU" /> recommends “stroke”; both are understood.
 		</p>
@@ -471,7 +472,7 @@
 		to EJ: <span class="mono">EI7GT</span> becomes <span class="mono">EJ7GT</span>. No application, no slash.
 	</p>
 	<p>
-		<b>Abroad</b>, under the <Abbr t="CEPT" /> arrangement you met in <a href="/learn/regulations#cept">ITU &amp; CEPT</a>, you put the host
+		<b>Abroad</b>, under the <Abbr t="CEPT" /> arrangement you met in <a href="/learn/regulations#cept"><AbbrText text="ITU & CEPT" interactive={false} /></a>, you put the host
 		country’s prefix and a slash <b>in front</b> of your own call sign:
 	</p>
 	<ul>
@@ -497,7 +498,7 @@
 		<p>
 			Some big countries add a region. The USA wants its call area in front: <span class="mono">W6/EI7GT</span> in California. Canada is the odd
 			one out and puts its region after your call: <span class="mono">EI7GT/VE7</span> in British Columbia. Some islands abroad have prefixes of
-			their own too; <a href="/learn/regulations#prefixes">ITU &amp; CEPT</a> has examples.
+			their own too; <a href="/learn/regulations#prefixes"><AbbrText text="ITU & CEPT" interactive={false} /></a> has examples.
 		</p>
 	</Drill>
 	<p class="small muted">
@@ -519,7 +520,7 @@
 		regulator tracking down interference all need to know who is transmitting.
 	</p>
 	<p>
-		So, as you saw in <a href="/learn/regulations#identification">ITU &amp; CEPT</a>, every amateur station must send its call sign at <b>short
+		So, as you saw in <a href="/learn/regulations#identification"><AbbrText text="ITU & CEPT" interactive={false} /></a>, every amateur station must send its call sign at <b>short
 			intervals</b> during its transmissions. A good habit: at the start and end of every transmission, and often in between.
 	</p>
 	<p>

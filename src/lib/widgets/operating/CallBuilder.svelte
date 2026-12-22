@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { CALL_MISSIONS, TILE_GROUPS, checkCall, exampleCall, type CallVerdict } from '#lib/content/data/operating';
+	import Tagged from './Tagged.svelte';
 
 	const w = useWidget();
 	const N = CALL_MISSIONS.length;
@@ -64,7 +65,7 @@
 				{/if}
 			</span>
 		</div>
-		<p class="goal">{m.goal}</p>
+		<p class="goal"><Tagged text={m.goal} /></p>
 		<p class="tiny muted">You are <b class="mono">EI4QXZ</b>. Tap tiles to build the transmission in order; tap a tile in the strip to take it out.</p>
 	</div>
 
@@ -89,8 +90,8 @@
 	{#if verdict}
 		<div class={['verdict', 'small', verdict.ok ? 'good' : 'bad']} aria-live="polite">
 			<b>{verdict.ok ? '✓ On the air!' : '✗ Not quite.'}</b>
-			{verdict.text}
-			{#if verdict.note}<span class="note">{verdict.note}</span>{/if}
+			<Tagged text={verdict.text} />
+			{#if verdict.note}<span class="note"><Tagged text={verdict.note} /></span>{/if}
 		</div>
 	{/if}
 
@@ -113,7 +114,7 @@
 				<button class={['ml', i === idx && 'cur', solved[x.id] && 'done']} onclick={() => go(i)}>
 					<span aria-hidden="true">{solved[x.id] ? '✓' : '○'}</span>
 					<span class="mk">{x.mode === 'phone' ? 'Phone' : 'Morse'}</span>
-					{x.goal}
+					<Tagged text={x.goal} interactive={false} />
 				</button>
 			</li>
 		{/each}

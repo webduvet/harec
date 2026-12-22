@@ -73,6 +73,10 @@ describe('distress sorter cards', () => {
 		for (const c of DISTRESS_CARDS)
 			for (const b of SIGNAL_BUTTONS) if (b.pick !== c.answer) expect(signalHint(c, b.pick).length, `${c.id}/${b.pick}`).toBeGreaterThan(20);
 	});
+	it('never points a student with no microphone towards MAYDAY', () => {
+		for (const c of DISTRESS_CARDS.filter((x) => x.answer === 'sos'))
+			for (const b of SIGNAL_BUTTONS) if (b.pick !== 'sos') expect(signalHint(c, b.pick), `${c.id}/${b.pick}`).not.toContain('MAYDAY');
+	});
 });
 
 function checkStory(s: Story) {

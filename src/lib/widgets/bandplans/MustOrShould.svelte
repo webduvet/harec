@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	type Pile = 'law' | 'plan';
@@ -19,13 +20,6 @@
 			why: 'Which frequencies you may use is set by your licence. Outside them is illegal, however quiet it sounds.'
 		},
 		{
-			id: 2,
-			text: 'Keep voice signals out of the part of a band set aside for Morse (CW).',
-			short: 'No voice in the Morse segment',
-			pile: 'plan',
-			why: 'Which kind of signal goes where inside a band is exactly what a band plan is for.'
-		},
-		{
 			id: 3,
 			text: 'Never use more power than the limit for that band.',
 			short: 'Respect the power limit',
@@ -33,11 +27,11 @@
 			why: 'Power limits are written into your licence conditions.'
 		},
 		{
-			id: 4,
-			text: 'Practise slow Morse near the frequency where slow-Morse learners gather.',
-			short: 'Slow Morse at its meeting point',
+			id: 2,
+			text: 'Keep voice signals out of the part of a band set aside for Morse (CW).',
+			short: 'No voice in the Morse segment',
 			pile: 'plan',
-			why: 'Meeting points for an activity are agreed in the band plan. Nobody owns them.'
+			why: 'Which kind of signal goes where inside a band is exactly what a band plan is for.'
 		},
 		{
 			id: 5,
@@ -45,6 +39,13 @@
 			short: 'Boats: permitted bands only',
 			pile: 'law',
 			why: 'Where you may operate from (home, car, boat) and on which bands is a licence condition.'
+		},
+		{
+			id: 4,
+			text: 'Practise slow Morse near the frequency where slow-Morse learners gather.',
+			short: 'Slow Morse at its meeting point',
+			pile: 'plan',
+			why: 'Meeting points for an activity are agreed in the band plan. Nobody owns them.'
 		},
 		{
 			id: 6,
@@ -115,7 +116,7 @@
 			{#key shake}
 				<div class={['card', feedback && !feedback.ok && 'shake']} aria-live="polite">
 					<span class="eyebrow">Rule {placed + 1} of {CARDS.length}</span>
-					<p class="rule">{card.text}</p>
+					<p class="rule"><AbbrText text={card.text} /></p>
 				</div>
 			{/key}
 			<div class="choices">

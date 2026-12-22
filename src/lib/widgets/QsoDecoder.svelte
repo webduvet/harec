@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 
 	const w = useWidget();
@@ -28,8 +29,11 @@
 		QRT: 'I am closing down'
 	};
 	const ALL = Object.values(MEANINGS);
-	/** Near-synonyms: never offer one as a wrong option for the other (R = received/confirmed, like QSL). */
-	const CLASH: Record<string, string[]> = { R: ['QSL'], QSL: ['R'] };
+	/** Near-synonyms: never offer one as a wrong option for the other (R = received/confirmed, like QSL; KN also means “go ahead”). */
+	const CLASH: Record<string, string[]> = { R: ['QSL'], QSL: ['R'], KN: ['K'] };
+	/** shorthand that is not quizzed here: explained on hover */
+	const EXPLAINED = new Set(['GM', 'HR', 'TNX']);
+	const ALLOWED = 3;
 
 	const LINES: { from: string; text: string; plain: string }[] = [
 		{ from: 'EI9QRV', text: 'QRL?', plain: 'Is anybody using this frequency?' },
@@ -46,7 +50,11 @@
 			text: 'EI9QRV DE F5XYZ R UR RST 559 QSB QTH LYON PSE QRS K',
 			plain: 'Received all. Your report is 559, with fading. I am in Lyon. Please send slower. Over.'
 		},
-		{ from: 'EI9QRV', text: 'R QRS. QRM HR PSE QSY 7025 K', plain: 'OK, slowing down. I have interference here, please move to 7.025 MHz. Over.' },
+		{
+			from: 'EI9QRV',
+			text: 'R OK QRM HR PSE QSY 7025 K',
+			plain: 'Received, OK, I will send more slowly. I have interference here, please move to 7.025 MHz. Over.'
+		},
 		{ from: 'F5XYZ', text: 'QSL? TNX QSO 73 K', plain: 'Did you get that? Thanks for the contact, best regards. Over.' },
 		{ from: 'EI9QRV', text: 'QSL TNX 73 QRT', plain: 'Confirmed, thanks, best regards. I am closing down.' }
 	];
@@ -54,42 +62,61 @@
 	type Tok = { word: string; key: string | null; id: string };
 	const lines = LINES.map((l, li) => ({
 		...l,
-		tokens: l.text.split(' ').map((raw, ti): Tok => {
-			const word = raw.replace(/\.$/, '');
-			return { word: raw, key: word in MEANINGS ? word : null, id: `${li}-${ti}` };
-		})
+		tokens: l.text.split(' ').map((word, ti): Tok => ({ word, key: word in MEANINGS ? word : null, id: `${li}-${ti}` }))
 	}));
 	// once a code is decoded, every occurrence of it counts as decoded
 	const decodable = [...new Set(lines.flatMap((l) => l.tokens.map((t) => t.key).filter((k): k is string => !!k)))];
 
 	let solved = $state<Record<string, boolean>>({});
 	let mistakes = $state(0);
-	let open = $state<{ tok: Tok; options: string[] } | null>(null);
-	let wrongPick = $state<string | null>(null);
+	let open = $state<{ tok: Tok; line: number; options: string[] } | null>(null);
+	let wrong = $state<string[]>([]);
+	/** what happened to the last click, shown under the line that was clicked */
+	let note = $state<{ line: number; ok: boolean; text: string } | null>(null);
 
-	function ask(tok: Tok) {
-		if (!tok.key || solved[tok.key]) return;
+	const solvedCount = $derived(decodable.filter((k) => solved[k]).length);
+	const done = $derived(solvedCount === decodable.length);
+	const lineDone = (l: (typeof lines)[number]) => l.tokens.every((t) => !t.key || solved[t.key]);
+	const verdict = $derived(
+		mistakes <= ALLOWED
+			? `All codes decoded with ${mistakes} mistake${mistakes === 1 ? '' : 's'}. Well done!`
+			: `All codes decoded, but with ${mistakes} mistakes (the challenge allows ${ALLOWED}). Press Reset to try again.`
+	);
+
+	function ask(tok: Tok, line: number) {
+		if (!tok.key) return;
+		wrong = [];
+		if (solved[tok.key]) {
+			open = null;
+			note = { line, ok: true, text: `${tok.key} = ${MEANINGS[tok.key]}` };
+			return;
+		}
 		const correct = MEANINGS[tok.key];
 		const clash = (CLASH[tok.key] ?? []).map((k) => MEANINGS[k]);
 		const opts = rng.shuffle([correct, ...rng.sample(ALL.filter((m) => m !== correct && !clash.includes(m)), 2)]);
-		open = { tok, options: opts };
-		wrongPick = null;
+		open = { tok, line, options: opts };
+		note = null;
 	}
 
 	function choose(opt: string) {
 		if (!open || !open.tok.key) return;
-		if (opt === MEANINGS[open.tok.key]) {
-			solved[open.tok.key] = true;
+		const { line, tok } = open;
+		const key = tok.key!;
+		if (opt === MEANINGS[key]) {
+			solved[key] = true;
 			open = null;
-			const done = decodable.every((k) => solved[k]);
-			if (done && mistakes <= 3) w.complete();
+			note = { line, ok: true, text: `${key} = ${MEANINGS[key]}` };
+			if (decodable.every((k) => solved[k]) && mistakes <= ALLOWED) w.complete();
 		} else {
 			mistakes++;
-			wrongPick = opt;
+			wrong = [...wrong, opt];
+			note = {
+				line,
+				ok: false,
+				text: `Not “${opt}”. Try again.${mistakes > ALLOWED ? ` That is more than ${ALLOWED} mistakes: press Reset if you want the challenge.` : ''}`
+			};
 		}
 	}
-	const solvedCount = $derived(decodable.filter((k) => solved[k]).length);
-	const lineDone = (l: (typeof lines)[number]) => l.tokens.every((t) => !t.key || solved[t.key]);
 </script>
 
 <div class="qso">
@@ -104,9 +131,11 @@
 				<span class="text mono">
 					{#each l.tokens as t (t.id)}
 						{#if t.key}
-							<button class={['tok', { solved: solved[t.key], active: open?.tok.id === t.id }]} onclick={() => ask(t)} title={solved[t.key] ? MEANINGS[t.key] : 'Decode'}>
+							<button class={['tok', { solved: solved[t.key], active: open?.tok.id === t.id }]} onclick={() => ask(t, li)} title={solved[t.key] ? MEANINGS[t.key] : 'Decode'}>
 								{t.word}
 							</button>
+						{:else if EXPLAINED.has(t.word)}
+							<span class="plain"><Abbr t={t.word} /></span>
 						{:else}
 							<span class="plain">{t.word}</span>
 						{/if}
@@ -114,21 +143,28 @@
 					{/each}
 				</span>
 				{#if lineDone(l)}<span class="translation small">{l.plain}</span>{/if}
+				{#if open?.line === li}
+					<div class="pop">
+						<div class="small">What does <b class="mono">{open.tok.key}</b> mean here?</div>
+						<div class="row" style="--gap: 0.4rem">
+							{#each open.options as o (o)}
+								<button class={['btn small', { wrong: wrong.includes(o) }]} disabled={wrong.includes(o)} onclick={() => choose(o)}>{o}</button>
+							{/each}
+							<button class="btn small ghost" onclick={() => ((open = null), (note = null))}>Close</button>
+						</div>
+					</div>
+				{/if}
+				{#if note?.line === li}
+					<span class={['fb small', note.ok ? 'good' : 'bad']}>{note.ok ? '✓' : '✗'} {note.text}</span>
+				{/if}
 			</li>
 		{/each}
 	</ol>
 
-	{#if open}
-		<div class="pop">
-			<div class="small">What does <b class="mono">{open.tok.word}</b> mean here?</div>
-			<div class="row" style="--gap: 0.4rem">
-				{#each open.options as o (o)}
-					<button class={['btn small', { wrong: wrongPick === o }]} onclick={() => choose(o)}>{o}</button>
-				{/each}
-				<button class="btn small ghost" onclick={() => (open = null)}>Close</button>
-			</div>
-		</div>
+	{#if done}
+		<p class={['verdict', mistakes <= ALLOWED ? 'good' : 'bad']}>{verdict}</p>
 	{/if}
+	<p class="sr-only" aria-live="polite">{note?.text ?? ''} {done ? verdict : ''}</p>
 </div>
 
 <style>
@@ -185,12 +221,35 @@
 		font-style: italic;
 	}
 	.pop {
+		grid-column: 1 / -1;
 		background: var(--accent-soft);
+		color: var(--ink);
 		border-radius: var(--radius-sm);
 		padding: 0.75rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
+	}
+	.fb {
+		grid-column: 2;
+		font-weight: 600;
+	}
+	.log .fb.good {
+		color: #7fe0b2;
+	}
+	.log .fb.bad {
+		color: #ff9d8f;
+	}
+	.verdict {
+		border-radius: var(--radius-sm);
+		padding: 0.6rem 0.8rem;
+		font-weight: 700;
+	}
+	.verdict.good {
+		background: var(--ok-soft);
+	}
+	.verdict.bad {
+		background: var(--bad-soft);
 	}
 	.wrong {
 		background: var(--bad-soft);

@@ -4,7 +4,8 @@
 	import { bjtBody } from '#lib/circuits/components-symbols';
 	import { resistorShape } from '#lib/circuits/network';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
-	import { parseNumber } from '#lib/quiz/format';
+	import { readNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
 
 	const w = useWidget();
 	const uid = $props.id();
@@ -14,6 +15,8 @@
 	let vbb = $state(0);
 	let guess = $state('');
 	let verdict = $state<null | { ok: boolean; text: string }>(null);
+	/** β of the transistor in the socket has been measured, so its label may show it */
+	let solved = $state(false);
 	let rng: Rng | null = null;
 
 	const r = $derived(bjtSolve(vbb, beta));
@@ -31,24 +34,39 @@
 		serial++;
 		guess = '';
 		verdict = null;
+		solved = false;
 	}
 
 	function check() {
-		const g = parseNumber(guess);
-		if (g === null) {
-			verdict = { ok: false, text: 'Type a number: the collector current divided by the base current.' };
+		const read = readNumber(guess);
+		if (read.value === null) {
+			verdict = {
+				ok: false,
+				text: read.problem
+					? 'Not checked: see the note under the box.'
+					: 'Type a number in the box first: the collector current divided by the base current.'
+			};
 			return;
 		}
-		if (Math.abs(g - beta) <= 0.03 * beta) {
+		const g = read.value;
+		const near = (target: number) => Math.abs(g - target) <= 0.03 * target;
+		if (near(beta)) {
 			verdict = { ok: true, text: `Yes: β = ${beta}. This transistor’s collector current is ${beta} times its base current.` };
+			solved = true;
 			achieved.beta = true;
 			return;
 		}
-		const hint = r.saturated
-			? 'It is saturated right now (lamp fully on), so I<sub>C</sub> can’t grow any more and the ratio comes out too small. Turn the base supply down until the lamp is no longer fully on, then divide again.'
-			: r.ic < 1e-3
-				? 'The currents are still tiny. Turn the base supply up a little first, then divide I<sub>C</sub> by I<sub>B</sub>.'
-				: 'Not quite. Divide the collector current by the base current, with both in the same unit (1 mA = 1000 µA).';
+		const hint = near(beta / 1000)
+			? '1000 times too small: that divides milliamps by microamps. Put both currents in the same unit first (1 mA = 1000 µA).'
+			: near(beta * 1000)
+				? '1000 times too big: check the unit change. 1 mA = 1000 µA.'
+				: near(1 / beta) || near(1000 / beta)
+					? 'That is upside down (I<sub>B</sub> ÷ I<sub>C</sub>). β is the big current divided by the small one: I<sub>C</sub> ÷ I<sub>B</sub>.'
+					: r.saturated
+						? 'It is saturated right now (lamp fully on), so I<sub>C</sub> can’t grow any more and the ratio comes out too small. Turn the base supply down until the lamp is no longer fully on, then divide again.'
+						: r.ic < 1e-3
+							? 'The currents are still tiny. Turn the base supply up a little first, then divide I<sub>C</sub> by I<sub>B</sub>.'
+							: 'Not quite. Divide the collector current by the base current, with both in the same unit (1 mA = 1000 µA).';
 		verdict = { ok: false, text: hint };
 	}
 
@@ -113,7 +131,7 @@
 			<input type="range" min="0" max="5" step="0.01" bind:value={vbb} aria-label="Base supply in volts" />
 		</label>
 		<div class="row tr" style="--gap: 0.5rem">
-			<span class="chip">Transistor #{serial}: β = {achieved.beta && verdict?.ok ? beta : '?'}</span>
+			<span class="chip">Transistor #{serial}: β = {solved ? beta : '?'}</span>
 			<button class="btn small" onclick={newTransistor}>New transistor</button>
 		</div>
 	</div>
@@ -187,10 +205,21 @@
 				}}
 			>
 				<label class="small" for="{uid}-beta">β = I<sub>C</sub> ÷ I<sub>B</sub> =</label>
-				<input id="{uid}-beta" class="mono num" bind:value={guess} inputmode="decimal" autocomplete="off" aria-label="Your measured beta" />
+				<input
+					id="{uid}-beta"
+					class="mono num"
+					bind:value={guess}
+					oninput={() => (verdict = null)}
+					inputmode="decimal"
+					autocomplete="off"
+					aria-label="Your measured beta"
+				/>
 				<button class="btn small primary" type="submit">Check</button>
+				<NumberNote text={guess} />
 			</form>
-			{#if verdict}<p class={['small', 'verdict', verdict.ok ? 'ok' : 'bad']}>{@html verdict.text}</p>{/if}
+			<div aria-live="polite">
+				{#if verdict}<p class={['small', 'verdict', verdict.ok ? 'ok' : 'bad']}>{@html verdict.text}</p>{/if}
+			</div>
 		</div>
 	</div>
 

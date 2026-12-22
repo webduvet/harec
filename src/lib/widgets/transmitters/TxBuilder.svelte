@@ -3,6 +3,7 @@
 	import { makeRng } from '#lib/quiz/rng';
 	import { TX_DIAGRAMS, slotsOf, slotAccepts, type TxKind } from '#lib/content/data/transmitters-diagrams';
 	import Chain from './Chain.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	let { set = 'tx' }: { set?: 'tx' | 'station' } = $props();
 	const w = useWidget();
@@ -46,6 +47,16 @@
 		)
 	);
 
+	/** a rightly placed side block can't be judged while the box it is joined to is still empty: no red, no green yet */
+	const waiting = $derived(
+		Object.fromEntries(
+			slots.map((s) => {
+				const a = attachOf(s.id);
+				return [s.id, own[s.id] && !!a && a in own && !here[a]];
+			})
+		)
+	);
+
 	function choose(tile: string) {
 		selected = selected === tile ? null : tile;
 	}
@@ -84,7 +95,7 @@
 	const wrongReasons = $derived(
 		checked[tab]
 			? slots
-					.filter((s) => here[s.id] && !verdict[s.id])
+					.filter((s) => here[s.id] && !verdict[s.id] && !waiting[s.id])
 					.map((s) =>
 						own[s.id]
 							? `“${here[s.id]}” is in the right place, but the box it is joined to holds the wrong block. ${spec.reasons[s.id]}`
@@ -98,9 +109,9 @@
 			return `Correct: that is the ${spec.name}.${KINDS.every((k) => solved[k]) ? ' All five diagrams built!' : ' Pick the next diagram above.'}`;
 		}
 		if (!checked[tab]) return selected ? `Now tap the box where “${selected}” belongs.` : 'Tap a block from the tray, then tap the box where it belongs.';
-		if (!filled) return 'Fill every box first. Two blocks in each tray are decoys and stay behind.';
 		const n = wrongReasons.length;
-		return `${n} box${n === 1 ? ' is' : 'es are'} wrong (red): see why below. Tap a red box to send its block back to the tray.`;
+		if (!filled && !n) return 'Fill every box first. Two blocks in each tray are decoys and stay behind.';
+		return `${n} box${n === 1 ? ' is' : 'es are'} wrong (red): see why below. Tap a red box to send its block back to the tray.${filled ? '' : ' Fill the empty boxes too.'}`;
 	});
 	const doneCount = $derived(KINDS.filter((k) => solved[k]).length);
 </script>
@@ -113,8 +124,8 @@
 		{const v = $derived(here[id])}
 		<button
 			data-slot={id}
-			class={['slot', !v && 'empty', checked[tab] && v && (verdict[id] ? 'ok' : 'bad'), selected && !v && 'ready']}
-			aria-label={v ? `Box holding ${v}${checked[tab] ? (verdict[id] ? ', correct' : ', wrong') : ''}` : 'Empty box'}
+			class={['slot', !v && 'empty', checked[tab] && v && !waiting[id] && (verdict[id] ? 'ok' : 'bad'), selected && !v && 'ready']}
+			aria-label={v ? `Box holding ${v}${checked[tab] && !waiting[id] ? (verdict[id] ? ', correct' : ', wrong') : ''}` : 'Empty box'}
 			ondragover={(e) => e.preventDefault()}
 			ondrop={(e) => {
 				e.preventDefault();
@@ -122,7 +133,7 @@
 			}}
 			onclick={() => drop(id)}
 		>
-			{v ?? '?'}
+			<span><AbbrText text={v ?? '?'} interactive={false} /></span>
 		</button>
 	{/if}
 {/snippet}
@@ -138,14 +149,14 @@
 					onclick={() => {
 						tab = k;
 						selected = null;
-					}}>{TX_DIAGRAMS[k].tab}{solved[k] ? ' ✓' : ''}</button
+					}}><span><AbbrText text={TX_DIAGRAMS[k].tab} interactive={false} />{solved[k] ? ' ✓' : ''}</span></button
 				>
 			{/each}
 			<span class="tiny muted">{doneCount} of {KINDS.length} built</span>
 		</div>
 	{/if}
 
-	<p class="small title">Build the <b>{spec.name}</b>{tab === 'station'
+	<p class="small title">Build the <b><AbbrText text={spec.name} /></b>{tab === 'station'
 			? ': transceiver to antenna, with a dummy load on the switch.'
 			: tab === 'cw'
 				? ', from the oscillator to the antenna.'
@@ -162,7 +173,7 @@
 						e.dataTransfer?.setData('text/plain', t);
 						selected = t;
 					}}
-					onclick={() => choose(t)}>{t}</button
+					onclick={() => choose(t)}><span><AbbrText text={t} interactive={false} /></span></button
 				>
 			{/each}
 			{#if !tray.length}<span class="tiny muted">Tray empty.</span>{/if}
@@ -175,15 +186,15 @@
 
 	<div class="row actions" style="--gap: 0.5rem">
 		{#if !solved[tab]}<button class="btn primary" onclick={check}>Check</button>{/if}
-		<p class={['small', 'status', solved[tab] && 'good', checked[tab] && !solved[tab] && 'bad']} aria-live="polite">{status}</p>
+		<p class={['small', 'status', solved[tab] && 'good', checked[tab] && !solved[tab] && 'bad']} aria-live="polite"><AbbrText text={status} /></p>
 	</div>
 	{#if wrongReasons.length}
 		<ul class="reasons small">
-			{#each wrongReasons as r (r)}<li>✗ {r}</li>{/each}
+			{#each wrongReasons as r (r)}<li>✗ <AbbrText text={r} /></li>{/each}
 		</ul>
 	{/if}
 	{#if solved[tab] && tab === 'station'}
-		<p class="tiny muted">Most drawings put the SWR bridge before the low-pass filter. Both sit on the 50 Ω side, so either order works.</p>
+		<p class="tiny muted"><AbbrText text="Most drawings put the SWR bridge before the low-pass filter. Both sit on the 50 Ω side, so either order works." /></p>
 		<div class="tune">
 			<div class="row" style="--gap: 0.3rem" role="group" aria-label="Switch position">
 				<span class="small">Switch to</span>
@@ -192,7 +203,7 @@
 			</div>
 			<button class="btn" onclick={tune}>Tune up (steady carrier)</button>
 		</div>
-		{#if tuneMsg}<p class={['small', 'status', tuneMsg.ok ? 'good' : 'bad']} aria-live="polite">{tuneMsg.text}</p>{/if}
+		{#if tuneMsg}<p class={['small', 'status', tuneMsg.ok ? 'good' : 'bad']} aria-live="polite"><AbbrText text={tuneMsg.text} /></p>{/if}
 	{/if}
 </div>
 

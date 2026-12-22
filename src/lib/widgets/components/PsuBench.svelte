@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { PSU, regulatorHeat, rippleRate, secondaryPeak, simulatePsu, stats, type Rectifier } from '#lib/circuits/components-psu';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	type Probe = 'TP1' | 'TP2' | 'TP3';
@@ -151,7 +152,7 @@
 	</div>
 
 	<div class="row probes" style="--gap: 0.4rem" role="group" aria-label="Probe here">
-		<span class="small">Probe:</span>
+		<span class="small">Probe a test point (TP):</span>
 		{#each PROBES as p (p.id)}
 			<button class={['btn', 'small', probe === p.id ? 'primary' : 'ghost']} aria-pressed={probe === p.id} onclick={() => (probe = p.id)}>{p.id}: {p.name}</button>
 		{/each}
@@ -179,8 +180,8 @@
 		<path d={tracePath} class="trace" />
 	</svg>
 
-	<p class="small mono readout">{readout}</p>
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class="small mono readout"><AbbrText text={readout} /></p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}

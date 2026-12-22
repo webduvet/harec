@@ -41,7 +41,9 @@
 		if (other) return `“${other.word}” is ${other.ch}. ${l.ch} is <b>${l.word}</b>.`;
 		const imp = findImpostor(said);
 		if (imp) return `${l.ch} is <b>${l.word}</b>. ${impostorNote(imp.word)}`;
-		return `${l.ch} is <b>${l.word}</b>. “${said}” is not one of the 26 code words.`;
+		// typed text goes into {@html}: escape it
+		const safe = said.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+		return `${l.ch} is <b>${l.word}</b>. “${safe}” is not one of the 26 code words.`;
 	}
 	function wrong(said: string) {
 		const l = letter!;
@@ -59,8 +61,12 @@
 		else wrong(word);
 	}
 	function submitTyped() {
+		if (!letter) return;
 		const t = normWord(typed);
-		if (!t || !letter) return;
+		if (!t) {
+			feedback = { ok: false, html: 'Nothing to check yet: type the code word in letters.' };
+			return;
+		}
 		const ok = isCodeWord(letter.ch, t);
 		if (ok === 'exact') right('typed', ' ★ Typed from memory!');
 		else if (ok === 'variant') right('typed', ` ★ Typed from memory. (The official spelling is ${letter.word}.)`);

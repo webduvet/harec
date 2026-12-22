@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import AbbrText from './AbbrText.svelte';
 
 	type Kind = 'ireland' | 'exam' | 'tip' | 'warn' | 'analogy' | 'memory';
 	let { kind = 'tip', title, children }: { kind?: Kind; title?: string; children: Snippet } = $props();
@@ -15,7 +16,7 @@
 </script>
 
 <aside class="callout {kind}">
-	<div class="label">{title ?? DEFAULTS[kind]}</div>
+	<div class="label"><AbbrText text={title ?? DEFAULTS[kind]} /></div>
 	<div class="content">{@render children()}</div>
 </aside>
 

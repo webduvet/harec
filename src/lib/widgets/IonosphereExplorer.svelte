@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
-	import { layers, trace, hopOutline, rayPoints, type Trace } from './ionosphere';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import { layers, trace, hopOutline, rayPoints, skipDistanceKm, type Trace } from './ionosphere';
 
 	const w = useWidget();
 
@@ -65,7 +66,11 @@
 		return [{ d: path(rayPoints(0, elev, until)), s: t.outcome === 'absorbed' ? 0 : 9, land: -1 }];
 	});
 	const firstLand = $derived(t.outcome === 'reflected' ? t.hops[0].landKm : null);
-	const skip = $derived(firstLand && firstLand > t.groundWaveKm ? [t.groundWaveKm, Math.min(firstLand, MAX_KM)] : null);
+	// the silent ring depends on the frequency and the sky, not on the one angle drawn here
+	const skipKm = $derived(t.outcome === 'reflected' ? skipDistanceKm(f, cond) : null);
+	const skip = $derived(skipKm !== null && skipKm > t.groundWaveKm ? [t.groundWaveKm, Math.min(skipKm, MAX_KM)] : null);
+	/** room for the label inside the shaded strip? */
+	const skipWide = $derived(!!skip && sx(skip[1]) - sx(skip[0]) > 80);
 	const absorbedAt = $derived(t.outcome === 'absorbed' ? rayPoints(0, elev, 75).at(-1)! : null);
 
 	// ── missions ─────────────────────────────────────────────
@@ -77,12 +82,12 @@
 		},
 		{
 			id: 'ragchew',
-			text: 'Evening ragchew: land 80 m between 300 and 800 km away.',
-			test: () => f > 3 && f < 4 && t.hops.some((h) => h.landKm >= 300 && h.landKm <= 800 && h.s >= 3)
+			text: 'Evening chat: switch to night and land 80 m between 300 and 800 km away.',
+			test: () => !day && f > 3 && f < 4 && t.hops.some((h) => h.landKm >= 300 && h.landKm <= 800 && h.s >= 3)
 		},
 		{
 			id: 'dx',
-			text: 'Work DX on 10 m: reach beyond 6000 km at S3 or better.',
+			text: 'on 10 m: reach beyond 6000 km with an S-meter reading of 3 (S3) or better.',
 			test: () => f > 28 && f < 30 && t.hops.some((h) => h.landKm > 6000 && h.s >= 3)
 		}
 	];
@@ -108,15 +113,15 @@
 		{#each ls as l (l.name)}
 			<rect x={X0} width={X1 - X0} y={sy(l.to)} height={sy(l.from) - sy(l.to)} fill={LAYER_FILL[l.name]} />
 			<text x={X1 - 6} y={sy(l.to) + 14} class="layer-lbl" text-anchor="end">
-				{l.name}{l.reflects ? ` · fo ${l.fo.toFixed(1)} MHz` : l.name === 'D' ? ' · absorbs' : ''}
+				{l.name}{l.reflects ? ` · critical ${l.fo.toFixed(1)} MHz` : l.name === 'D' ? ' · absorbs' : !day ? ' · weak at night' : ''}
 			</text>
 		{/each}
 
 		{#if skip}
 			<rect x={sx(skip[0])} width={sx(skip[1]) - sx(skip[0])} y={Y0 - 16} height="16" class="skipzone" />
-			{#if sx(skip[1]) - sx(skip[0]) > 64}
-				<text x={(sx(skip[0]) + sx(skip[1])) / 2} y={Y0 - 4} class="skip-lbl" text-anchor="middle">skip zone</text>
-			{/if}
+			<text x={skipWide ? (sx(skip[0]) + sx(skip[1])) / 2 : sx(skip[0]) + 2} y={skipWide ? Y0 - 4 : Y0 - 20} class="skip-lbl" text-anchor={skipWide ? 'middle' : 'start'}
+				>skip zone</text
+			>
 		{/if}
 
 		<!-- ground wave -->
@@ -140,7 +145,7 @@
 		<text x={X0 - 4} y={Y0 + 4} class="tick" text-anchor="end">0</text>
 		{#each ticks.slice(1) as k (k)}
 			<line x1={sx(k)} x2={sx(k)} y1={Y0} y2={Y0 + 4} class="ground" />
-			<text x={sx(k)} y={Y0 + 30} class="tick" text-anchor="middle">{k / 1000}k km</text>
+			<text x={sx(k)} y={Y0 + 30} class="tick" text-anchor={k === MAX_KM ? 'end' : 'middle'}>{k / 1000}k km</text>
 		{/each}
 		{#each [100, 200, 300, 400] as a (a)}
 			<text x={X0 - 4} y={sy(a) + 4} class="tick" text-anchor="end">{a}</text>
@@ -151,7 +156,7 @@
 
 	<div class="controls">
 		<label>
-			Elevation angle <span class="mono">{elev}°</span>
+			Elevation (take-off) angle <span class="mono">{elev}°</span>
 			<input type="range" min="1" max="80" step="1" bind:value={elev} />
 		</label>
 		<label>
@@ -164,23 +169,38 @@
 		</div>
 	</div>
 
-	<div class="explain">
+	<p class="tiny muted legend">“Critical” on a layer label is its critical frequency: the highest frequency it sends back when a ray is aimed straight up.</p>
+
+	<div class="explain" aria-live="polite">
 		{#if t.outcome === 'absorbed'}
 			<p><b>Absorbed.</b> The daytime D layer soaks up {t.perPassDb.toFixed(0)} dB on each pass at {f} MHz. Absorption grows roughly as 1/f², so low bands suffer most. Steep angles cross the layer more quickly. After sunset the D layer vanishes.</p>
 		{:else if t.outcome === 'escaped'}
-			<p><b>Escaped into space.</b> {f} MHz is above the maximum usable frequency at {elev}° ({mufText}). Try a lower band, a lower angle (higher MUF), or more solar activity.</p>
+			<p>
+				<b>Escaped into space.</b> {f} MHz is above the maximum usable frequency (<Abbr t="MUF" />) at {elev}° ({mufText}). Try a lower band, a lower
+				angle (higher <Abbr t="MUF" />), or more solar activity.
+			</p>
 		{:else}
 			<p>
-				<b>Refracted back by the {t.layer?.name} layer.</b> The first hop lands about <b>{Math.round(firstLand ?? 0)} km</b> away.
-				The ground wave fades after about {Math.round(t.groundWaveKm)} km, so stations in between are in the <b>skip zone</b> and hear nothing.
-				MUF at this angle: {mufText}.
+				<b>Refracted back by the {t.layer?.name} layer.</b> At {elev}° the first hop lands about <b>{Math.round(firstLand ?? 0)} km</b> away.
+				{#if skip}
+					No ray on {f} MHz, at any angle, comes down closer than about <b>{Math.round(skipKm ?? 0)} km</b> (the skip distance). The ground wave fades
+					after about {Math.round(t.groundWaveKm)} km, so stations between the two are in the <b>skip zone</b> and hear nothing.
+				{:else}
+					Steeper angles land closer, right down to ground-wave range (about {Math.round(t.groundWaveKm)} km), so there is no skip zone on this
+					frequency now.
+				{/if}
+				<Abbr t="MUF" /> at this angle: {mufText}.
 			</p>
 		{/if}
 	</div>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}>
+				<span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span>
+				{#if m.id === 'dx'}Work <Abbr t="DX" />{/if}
+				{m.text}
+			</li>
 		{/each}
 	</ul>
 	<p class="tiny muted">A simplified teaching model: real ionospheric prediction uses measured data and is much more complex. The trends shown here are real.</p>
@@ -226,12 +246,14 @@
 	.night .sky {
 		fill: #121a2c;
 	}
-	:global([data-theme='dark']) .sky {
-		fill: #172235;
-	}
 	.layer-lbl {
 		font: 600 11px var(--font-sans);
 		fill: var(--ink-2);
+	}
+	@media (prefers-color-scheme: dark) {
+		.sky {
+			fill: #172235;
+		}
 	}
 	.night .layer-lbl,
 	.night .tick,
@@ -284,6 +306,9 @@
 	.burst {
 		font: 700 11px var(--font-sans);
 		fill: var(--bad);
+	}
+	.legend {
+		margin: 0.35rem 0 0;
 	}
 	.controls {
 		display: grid;
@@ -345,6 +370,17 @@
 	@media (max-width: 640px) {
 		.controls {
 			grid-template-columns: 1fr;
+		}
+		/* the drawing shrinks to phone width: enlarge its text to match */
+		.layer-lbl,
+		.sun {
+			font-size: 20px;
+		}
+		.tick,
+		.s-lbl,
+		.skip-lbl,
+		.burst {
+			font-size: 18px;
 		}
 	}
 </style>

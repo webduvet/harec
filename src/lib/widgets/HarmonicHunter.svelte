@@ -3,6 +3,7 @@
 	import { BANDS, bandAt, bandByName } from '#lib/content/data/bands';
 	import { plotPath } from '#lib/waves/wave';
 	import { parseNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
 
 	const w = useWidget();
 	const N = 5;
@@ -16,10 +17,15 @@
 	const harmonics = $derived(Array.from({ length: N }, (_, i) => ({ n: i + 1, f: +(f * (i + 1)).toPrecision(6), band: bandAt(f * (i + 1)) })));
 	const ordinal = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`);
 
+	const fits = (v: number) => v >= 0.1 && v <= 1000;
 	function setF(v: number) {
-		if (!(v > 0.1 && v < 1000)) return;
-		f = v;
+		if (fits(v)) f = v;
 	}
+	/** a readable number the chart cannot show: say so instead of ignoring it */
+	const range = $derived.by(() => {
+		const v = parseNumber(fText, 'MHz');
+		return v !== null && !fits(v) ? `Pick something from 0.1 to 1000 MHz. Still showing ${f} MHz.` : '';
+	});
 	function quick(name: string) {
 		const b = bandByName(name);
 		f = +((b.lo + b.hi) / 2).toPrecision(4);
@@ -73,10 +79,10 @@
 					value={fText}
 					oninput={(e) => {
 						fText = e.currentTarget.value;
-						const v = parseNumber(fText);
+						const v = parseNumber(fText, 'MHz');
 						if (v) setF(v);
 					}}
-					inputmode="decimal"
+					inputmode="text"
 					aria-label="Transmit frequency in MHz"
 				/>
 				<span class="mono">MHz</span>
@@ -87,6 +93,8 @@
 		</div>
 		<label class="row tog" style="--gap: 0.4rem"><input type="checkbox" bind:checked={filter} /> <span class="small">Low-pass filter</span></label>
 	</div>
+	<NumberNote text={fText} unit="MHz" />
+	{#if range}<p class="tiny out" aria-live="polite">{range}</p>{/if}
 
 	<svg viewBox="0 0 600 120" class="time" role="img" aria-label="Two cycles of the fundamental with the {ordinal(sel)} harmonic, which fits {sel} times as many cycles in the same time">
 		<line x1={TX0} y1="60" x2={TX1} y2="60" class="zero" />
@@ -147,7 +155,7 @@
 			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
 		{/each}
 	</ul>
-	<p class="tiny muted">Harmonic strengths are illustrative. Band edges are typical for Region 1; your licence conditions give the exact ones.</p>
+	<p class="tiny muted">In the lower chart the green strips are amateur bands. Harmonic strengths are illustrative. Band edges are typical for Region 1; your licence conditions give the exact ones.</p>
 </div>
 
 <style>
@@ -247,7 +255,8 @@
 	.list tr.sel {
 		background: var(--accent-soft);
 	}
-	.warn {
+	.warn,
+	.out {
 		color: var(--bad);
 		font-weight: 600;
 	}

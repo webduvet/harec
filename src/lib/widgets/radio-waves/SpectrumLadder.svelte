@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { EM_REGIONS } from '#lib/content/data/radio-waves-spectrum';
+	import { sci } from '#lib/quiz/format';
 
 	const w = useWidget();
 
@@ -32,17 +34,20 @@
 	const X = (lg: number) => 30 + ((lg - LO) / (HI - LO)) * 580;
 	const lg = Math.log10;
 	let line = $state(9);
-	let lineResult = $state<null | 'low' | 'high' | 'ok'>(null);
+	let lineResult = $state<null | 'low' | 'sunlight' | 'high' | 'ok'>(null);
 	const UV_LO = lg(790e12);
 	const UV_HI = lg(30e15);
+	// the ultraviolet in sunshine reaches about 1 × 10¹⁵ Hz and is not ionising: the line must be above that
+	const ION_LO = 15.05;
 	function checkLine() {
-		lineResult = line < UV_LO ? 'low' : line > UV_HI ? 'high' : 'ok';
+		lineResult = line < UV_LO ? 'low' : line < ION_LO ? 'sunlight' : line > UV_HI ? 'high' : 'ok';
 	}
 	// the gap between microwaves and infrared is the top of the radio spectrum (THF)
 	const THF_LO = lg(300e9);
 	const THF_HI = lg(3e12);
 	const where = (v: number) => {
 		if (v >= THF_LO && v < THF_HI) return 'THF band, at the top of the radio spectrum';
+		if (v < lg(EM_REGIONS[0].lo)) return 'range below the radio spectrum';
 		return inText((EM_REGIONS.find((r) => v >= lg(r.lo) && v < lg(r.hi)) ?? EM_REGIONS[EM_REGIONS.length - 1]).name);
 	};
 	const sup = (n: number) => String(n).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]);
@@ -89,7 +94,7 @@
 		if (f < 1e9) return `${Math.round(f / 1e6)} MHz`;
 		if (f < 1e12) return `${Math.round(f / 1e9)} GHz`;
 		if (f < 1e15) return `${Math.round(f / 1e12)} THz`;
-		return `about 10${sup(Math.round(v))} Hz`;
+		return `about ${sci(f, 2)} Hz`;
 	};
 </script>
 
@@ -113,7 +118,7 @@
 				{#each SCRAMBLED as id (id)}
 					{const r = $derived(byId.get(id)!)}
 					<button class={['tile', placed.includes(id) && 'used', wrong === id && 'nope']} onclick={() => pick(id)} disabled={placed.includes(id)}>
-						<b>{r.name}</b><span class="tiny">{r.hint}</span>
+						<b>{r.name}</b><span class="tiny"><AbbrText text={r.hint} interactive={false} /></span>
 					</button>
 				{/each}
 			</div>
@@ -184,7 +189,7 @@
 			</div>
 			<p class="tiny muted only-narrow">Swipe the strip sideways to see all of it.</p>
 			<label class="ctl">
-				<span class="small">Ionising line at <b>{freqText(line)}</b> (in the {where(line)})</span>
+				<span class="small">Ionising line at <b>{freqText(line)}</b> (in the <AbbrText text={where(line)} interactive={false} />)</span>
 				<input type="range" min={LO} max={HI} step="0.1" bind:value={line} oninput={() => (lineResult = lineResult === 'ok' ? 'ok' : null)} disabled={lineResult === 'ok'} aria-label="Move the ionising line" />
 			</label>
 			{#if lineResult !== 'ok'}
@@ -192,6 +197,8 @@
 			{/if}
 			{#if lineResult === 'low'}
 				<p class="small bad" aria-live="polite">Too low. Visible light and everything below it, including every radio wave at any power, is non-ionising.</p>
+			{:else if lineResult === 'sunlight'}
+				<p class="small bad" aria-live="polite">A bit higher. This is ultraviolet, but its lower end is what arrives in sunshine, and that is not ionising. Only the highest-frequency part of ultraviolet is.</p>
 			{:else if lineResult === 'high'}
 				<p class="small bad" aria-live="polite">Too high. All X-rays are ionising, and so is the highest-frequency part of ultraviolet.</p>
 			{:else if lineResult === 'ok'}

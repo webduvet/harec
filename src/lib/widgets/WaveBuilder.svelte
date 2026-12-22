@@ -21,7 +21,9 @@
 
 	const fn = $derived(additive(amps));
 	const match = $derived(shapeMatch(sampleFn(fn), sampleFn(SHAPES[target])));
-	const pct = $derived(Math.round(match * 1000) / 10);
+	const pct = $derived(Math.round(Math.max(0, match) * 1000) / 10);
+	// judged on the figure the student can see, so "96.0 %" always counts for a 96 % goal
+	const reached = (shape: ShapeName) => !!GOALS[shape] && pct >= Math.round(GOALS[shape]! * 100);
 
 	// time view: two periods; the target is scaled to the best fit so only the shape matters
 	const X0 = 20;
@@ -33,15 +35,17 @@
 		const a = sampleFn(fn);
 		const b = sampleFn(SHAPES[target]);
 		const ab = a.reduce((s, x, i) => s + x * b[i], 0);
+		const aa = a.reduce((s, x) => s + x * x, 0);
 		const bb = b.reduce((s, x) => s + x * x, 0);
-		return bb ? ab / bb : 1;
+		if (!bb) return 1;
+		// upside down: a best fit would flip the target too and hide the mistake, so only match its size
+		return ab > 0 ? ab / bb : Math.sqrt(aa / bb) || 1;
 	});
 	const targetPath = $derived(plotPath((u) => fit * SHAPES[target](u), 0, 2, X, Y, 800));
 	const builtPath = $derived(plotPath(fn, 0, 2, X, Y, 600));
 
 	$effect(() => {
-		const goal = GOALS[target];
-		if (goal && match >= goal && !shown[target] && !built[target]) built[target] = true;
+		if (reached(target) && !shown[target] && !built[target]) built[target] = true;
 		if (Object.keys(GOALS).every((k) => built[k as ShapeName])) w.complete();
 	});
 
@@ -63,7 +67,8 @@
 		</div>
 		<div class="score" aria-live="polite">
 			<span class="k">Shape match</span>
-			<span class={['v', 'mono', GOALS[target] && match >= GOALS[target]! && 'ok']}>{pct.toFixed(1)} %</span>
+			<span class={['v', 'mono', reached(target) && 'ok']}>{pct.toFixed(1)} %</span>
+			{#if match < -0.5}<span class="small flip">your wave is upside down</span>{/if}
 			{#if GOALS[target]}<span class="tiny muted">goal {Math.round(GOALS[target]! * 100)} %</span>{/if}
 		</div>
 	</div>
@@ -110,7 +115,7 @@
 	</details>
 	<p class="tiny muted">
 		Built on your own: {#each Object.keys(GOALS) as k (k)}<span class={['chip', built[k as ShapeName] && 'ok']}>{built[k as ShapeName] ? '✓' : '○'} {k}</span>{/each}
-		{#if shown[target]}· you used the recipe for this shape, so it doesn't count{/if}
+		{#if GOALS[target] && shown[target] && !built[target]}· you used the recipe for this shape, so it doesn’t count (press ↺ Reset to try it yourself){/if}
 	</p>
 </div>
 
@@ -159,6 +164,10 @@
 	}
 	.v.ok {
 		color: var(--ok);
+	}
+	.flip {
+		color: var(--bad);
+		font-weight: 700;
 	}
 	.views {
 		display: grid;

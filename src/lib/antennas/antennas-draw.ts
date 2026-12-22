@@ -360,7 +360,7 @@ export function trapSvg(): string {
 	parts.push(insulator(26, y), insulator(574, y));
 	parts.push(line(33, y, 170, y, S2, 3), line(210, y, 294, y, S1, 3), line(306, y, 390, y, S1, 3), line(430, y, 567, y, S2, 3));
 	parts.push(trap(190, y), trap(410, y));
-	parts.push(coax(300, y + 2, y + 58));
+	parts.push(coax(300, y + 2, y + 50));
 	parts.push(dimension(210, 390, y - 30, 'inner part: a half-wave on 14 MHz', 'tpa'));
 	parts.push(dimension(33, 567, y + 74, 'whole wire: a half-wave on 7 MHz (outer pieces a bit shorter than you’d expect)', 'tpa'));
 	parts.push(label(190, y + 40, 'trap', { anchor: 'middle', size: 12, weight: 700 }));

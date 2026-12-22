@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 	import { EXAM_BANDS, DECK_1, DECK_2, CARD_POOL, ituBandOf, freqText, lengthText, lambdaOf, type BandCard } from '#lib/content/data/radio-waves-spectrum';
 
@@ -80,8 +81,9 @@
 		</p>
 		{#if card}
 			<div class="card" aria-live="polite">
-				<span class="eyebrow">Which ITU band?</span>
-				<b>{card.label}</b>
+				<span class="eyebrow"><AbbrText text="Which ITU band?" /></span>
+				<!-- the tooltip for FM names VHF, so on a question card it would give the answer away -->
+				<b>{#if /\bFM\b/.test(card.label)}{card.label}{:else}<AbbrText text={card.label} />{/if}</b>
 			</div>
 		{:else}
 			<div class="card done">
@@ -111,7 +113,7 @@
 				{#if sorted[b.abbr]?.length}
 					<ul class="got" aria-label="Sorted into {b.abbr}">
 						{#each sorted[b.abbr] as c (c.label)}
-							<li class="tiny"><span>{c.label.replace(/ · .*/, '').replace(/^A radio wave /, 'wave ')}</span><span class="mono conv">{convert(c)}</span></li>
+							<li class="tiny"><span><AbbrText text={c.label.replace(/ · .*/, '').replace(/^A radio wave /, 'wave ')} /></span><span class="mono conv">{convert(c)}</span></li>
 						{/each}
 					</ul>
 				{/if}

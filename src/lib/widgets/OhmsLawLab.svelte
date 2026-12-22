@@ -45,6 +45,32 @@
 		if (power && !burnt && P > rating * 1.02) burnt = true;
 	});
 
+	// ── feedback ─────────────────────────────────────────────
+	/** set after "Fit a new resistor" had to turn the battery down, so the button never seems to do nothing */
+	let refitNote = $state('');
+	function fitNew() {
+		// with the old settings a new resistor would burn at once
+		const tooHot = (volts * volts) / R > rating * 1.02;
+		refitNote = tooHot
+			? `New resistor fitted. The battery was turned down to 0 V: at ${volts.toFixed(1)} V this one would have burnt out at once. Raise it gently.`
+			: '';
+		if (tooHot) volts = 0;
+		burnt = false;
+	}
+	const onTarget = $derived(!burnt && Math.abs(I * 1000 - TARGET_MA) <= 1 + 1e-6);
+	const status = $derived.by(() => {
+		if (burnt) return '';
+		if (power) {
+			if (Math.abs(I * 1000 - 50) > 2 + 1e-6) return '';
+			if (rating !== 0.25) return `That is about 50 mA, but the challenge is for the 0.25 W resistor. Choose that power rating.`;
+			return `✓ ${fmt(I, 'A')} and no smoke: ${fmt(P, 'W')} in a ${rating} W resistor.${heat > 0.8 ? ' It is close to its limit, though: in a real build pick a bigger rating.' : ''}`;
+		}
+		if (!onTarget) return '';
+		return hits.length >= 2
+			? `✓ ${fmt(I, 'A')}: you found it with two different resistors.`
+			: `✓ ${fmt(I, 'A')} with ${fmt(R, 'Ω')}. Now do it again with a different resistor.`;
+	});
+
 	// ── geometry ─────────────────────────────────────────────
 	const TOP = 120,
 		BOT = 270,
@@ -108,18 +134,18 @@
 	);
 
 	const fmt = (v: number, u: string) => si(v, u, 3);
-	const formula = $derived(
-		solve === 'I'
-			? `I = V / R = ${volts.toFixed(1)} V / ${fmt(R, 'Ω')} = ${fmt(I, 'A')}`
-			: solve === 'V'
-				? `V = I × R = ${fmt(I, 'A')} × ${fmt(R, 'Ω')} = ${volts.toFixed(1)} V`
-				: `R = V / I = ${volts.toFixed(1)} V / ${fmt(I, 'A')} = ${fmt(R, 'Ω')}`
-	);
+	const formula = $derived.by(() => {
+		if (burnt) return 'The resistor has failed open circuit, so no current flows and there is nothing to calculate.';
+		if (solve === 'I') return `I = V / R = ${volts.toFixed(1)} V / ${fmt(R, 'Ω')} = ${fmt(I, 'A')}`;
+		if (solve === 'V') return `V = I × R = ${fmt(I, 'A')} × ${fmt(R, 'Ω')} = ${volts.toFixed(1)} V`;
+		if (volts === 0) return 'R = V / I needs some voltage and current: with 0 V and 0 A it cannot be worked out. Turn the battery up.';
+		return `R = V / I = ${volts.toFixed(1)} V / ${fmt(I, 'A')} = ${fmt(R, 'Ω')}`;
+	});
 	const SMOKE = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 </script>
 
 <div class="lab">
-	<svg viewBox="0 0 560 310" role="img" aria-label="Circuit: {volts.toFixed(1)} volt battery and a {fmt(R, 'ohm')} resistor. Current {fmt(I, 'A')}.{burnt ? ' The resistor has burnt out.' : ''}">
+	<svg viewBox="0 0 560 292" role="img" aria-label="Circuit: {volts.toFixed(1)} volt battery and a {fmt(R, 'ohm')} resistor. Current {fmt(I, 'A')}.{burnt ? ' The resistor has burnt out.' : ''}">
 		<defs>
 			<filter id="smoke-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
 			<radialGradient id="glow-grad">
@@ -192,8 +218,8 @@
 		<circle cx={RIGHT} cy="195" r="22" class="meter" />
 		<text x={RIGHT} y="201" class="lbl" text-anchor="middle">A</text>
 		<text x={RIGHT - 32} y="201" class="val" text-anchor="end">{fmt(I, 'A')}</text>
-		<text x="280" y="298" class="sub" text-anchor="middle">Blue dots are electrons, drifting from − to +. Conventional current is drawn from + to −.</text>
 	</svg>
+	<p class="tiny muted caption">Blue dots are electrons, drifting from − to +. Conventional current is drawn from + to −.</p>
 
 	{#if burnt}
 		<div class="burnt-msg" role="status">
@@ -201,7 +227,7 @@
 				<b>Pfft! The smoke came out of the resistor.</b> It had to get rid of more than its {rating} W rating as heat, overheated and failed
 				“open circuit”: now no current can flow at all.
 			</span>
-			<button class="btn small" onclick={() => (burnt = false)}>Fit a new resistor</button>
+			<button class="btn small" onclick={fitNew}>Fit a new resistor</button>
 		</div>
 	{:else if power && heat > 0.8}
 		<p class="hot-warn" role="status">🔥 Getting hot: {fmt(P, 'W')} in a {rating} W resistor.</p>
@@ -210,11 +236,11 @@
 	<div class={['controls', power && 'with-rating']}>
 		<label>
 			Battery voltage <span class="mono">{volts.toFixed(1)} V</span>
-			<input type="range" min="0" max="24" step="0.1" bind:value={volts} />
+			<input type="range" min="0" max="24" step="0.1" bind:value={volts} oninput={() => (refitNote = '')} />
 		</label>
 		<label>
 			Resistance <span class="mono">{fmt(R, 'Ω')}</span>
-			<input type="range" min="0" max={RVALUES.length - 1} step="1" bind:value={rIdx} />
+			<input type="range" min="0" max={RVALUES.length - 1} step="1" bind:value={rIdx} oninput={() => (refitNote = '')} />
 		</label>
 		{#if power}
 			<label>
@@ -235,20 +261,21 @@
 			<span class="k">Solve for</span>
 			<span class="seg">
 				{#each SOLVES as q (q)}
-					<button class={{ on: solve === q }} onclick={() => (solve = q)}>{q}</button>
+					<button class={{ on: solve === q }} aria-pressed={solve === q} onclick={() => (solve = q)}>{q}</button>
 				{/each}
 			</span>
 		</div>
 		{#if !power}
 			<div class="hits">
-				<span class="k">{TARGET_MA} mA found with</span>
+				<span class="k"><span class="unit">{TARGET_MA} mA</span> found with</span>
 				<span>
 					{#each hits as h (h)}<span class="chip ok">{fmt(h, 'Ω')} ✓</span>{:else}<span class="tiny muted">nothing yet</span>{/each}
 				</span>
 			</div>
 		{/if}
 	</div>
-	<p class="formula mono">{formula}{#if power}&nbsp;·&nbsp;P = V × I = {fmt(P, 'W')}{/if}</p>
+	<p class="formula mono">{formula}{#if power && !burnt}&nbsp;·&nbsp;P = V × I = {fmt(P, 'W')}{/if}</p>
+	<p class="small status" aria-live="polite">{status || refitNote}</p>
 </div>
 
 <style>
@@ -258,6 +285,10 @@
 		display: block;
 		background: var(--surface-2);
 		border-radius: var(--radius-sm);
+	}
+	.caption {
+		margin: 0.35rem 0 0;
+		text-align: center;
 	}
 	.wire {
 		fill: none;
@@ -424,6 +455,17 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.15rem;
+	}
+	/* capitals would turn mA (milliamps) into MA (megaamps) */
+	.k .unit {
+		text-transform: none;
+	}
+	.status {
+		margin: 0.5rem 0 0;
+		font-weight: 600;
+	}
+	.status:empty {
+		margin: 0;
 	}
 	.k {
 		font-size: 0.72rem;

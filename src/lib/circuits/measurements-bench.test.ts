@@ -49,6 +49,12 @@ describe('meter bench circuit', () => {
 		expect(reading(st({ mode: 'ma', red: 'A', black: 'B' })).digits).toBe('12.0');
 	});
 
+	it('does not call it shorting a part when the ammeter only bypasses R1 (link lifted, A–D)', () => {
+		const s = st({ mode: 'ma', link: false, red: 'A', black: 'D' });
+		expect(reading(s).digits).toBe('4.00');
+		expect(advice(s, reading(s))?.text).toMatch(/way round R1/);
+	});
+
 	it('reads the in-circuit 1 kΩ (R2 ∥ R3) with the link fitted', () => {
 		const r = reading(st({ mode: 'ohm', power: false, red: 'D', black: 'C' }));
 		expect(r.digits).toBe('1.00');

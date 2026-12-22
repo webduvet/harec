@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 
 	const w = useWidget();
@@ -198,7 +199,7 @@
 					aria-expanded={open === i}
 				>
 					<span class="num" aria-hidden="true">{v === null ? i + 1 : v === hazards[i] ? '✓' : '✗'}</span>
-					<span class="tt">{it.title}</span>
+					<span class="tt"><AbbrText text={it.title} interactive={false} /></span>
 					<span class="sr-only">{v === null ? 'not inspected' : v === hazards[i] ? 'judged correctly' : 'judged wrongly'}</span>
 				</button>
 			</li>
@@ -208,8 +209,8 @@
 	{#if item && variant && open !== null}
 		{const i = $derived(open)}
 		<div class="card flat inspect" aria-live="polite">
-			<p class="eyebrow">Item {i + 1}: {item.title}</p>
-			<p>{variant.facts}</p>
+			<p class="eyebrow">Item {i + 1}: <AbbrText text={item.title} /></p>
+			<p><AbbrText text={variant.facts} /></p>
 			{#if verdicts[i] === null}
 				<div class="row" style="--gap: 0.5rem">
 					<button class="btn small ok" onclick={() => judge(i, false)}>Safe</button>
@@ -218,8 +219,8 @@
 			{:else}
 				<p class={['small', 'fb', verdicts[i] === hazards[i] ? 'good' : 'bad']}>
 					<b>{verdicts[i] === hazards[i] ? 'Correct.' : 'Not quite.'}</b>
-					{variant.why}
-					<a href="#{item.block}">Review: {item.blockTitle}</a>
+					<AbbrText text={variant.why} />
+					<a href="#{item.block}">Review: <AbbrText text={item.blockTitle} interactive={false} /></a>
 				</p>
 				{#if !finished}<button class="btn small" onclick={nextUnjudged}>Next item →</button>{/if}
 			{/if}

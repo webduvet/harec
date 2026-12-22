@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -78,7 +79,7 @@
 			{#if answer}
 				<p class={['small', 'fb', answer.ok ? 'ok' : 'bad']}>
 					{#if answer.ok}✓ Right: {NAME[card.ans].toLowerCase()}.{:else}✗ Not “{NAME[answer.pick].toLowerCase()}”. It’s “{NAME[card.ans].toLowerCase()}”.{/if}
-					{card.why}
+					<AbbrText text={card.why} />
 					{#if !answer.ok}This one will come back.{/if}
 				</p>
 				<button class="btn small primary" onclick={next}>Next transmission →</button>

@@ -39,8 +39,15 @@
 		{ id: 'lag45', text: 'Make B lag A by 45°.', test: () => Math.round(phase) === -45 }
 	];
 	let achieved = $state<Record<string, boolean>>({});
+	// a mission counts when the slider rests there for a moment: one sweep from end to end must not tick them all
 	$effect(() => {
-		for (const m of MISSIONS) if (!achieved[m.id] && m.test()) achieved[m.id] = true;
+		void phase;
+		const timer = setTimeout(() => {
+			for (const m of MISSIONS) if (!achieved[m.id] && m.test()) achieved[m.id] = true;
+		}, 500);
+		return () => clearTimeout(timer);
+	});
+	$effect(() => {
 		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
 	});
 </script>
@@ -76,7 +83,16 @@
 		</label>
 		<label class="row tog" style="--gap: 0.4rem"><input type="checkbox" bind:checked={showSum} /> <span class="small">Show A + B</span></label>
 	</div>
-	<p class="small rel">{@html relation} {#if showSum}Added together they reach <b>{sumAmp.toFixed(2)} ×</b> the height of one wave.{/if}</p>
+	<p class="small rel" aria-live="polite">
+		{@html relation}
+		{#if showSum}
+			{#if Math.abs(Math.round(phase)) === 180}
+				Added together they <b>cancel completely</b>: the sum is a flat line.
+			{:else}
+				Added together they reach <b>{sumAmp.toFixed(2)} ×</b> the height of one wave.
+			{/if}
+		{/if}
+	</p>
 	<p class="tiny muted">Times are for a 1 kHz signal, whose cycle lasts 1 ms = 1000 µs.</p>
 
 	<ul class="missions">

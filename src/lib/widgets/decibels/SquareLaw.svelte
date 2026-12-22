@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { signed } from '#lib/content/data/decibels';
 
 	const w = useWidget();
@@ -25,7 +26,10 @@
 	const fmt = (x: number, d = 3) => String(Number(x.toPrecision(d)));
 	const vText = (x: number) => `${fmt(x, 3)} V`;
 	const pText = (x: number) => `${fmt(x, 3)} W`;
-	const rText = (r: number) => (r >= 1 ? `×${fmt(r, 3)}` : r === 0.5 ? '×½' : r === 0.25 ? '×¼' : r === 0.0625 ? '×1/16' : `×${fmt(r, 3)}`);
+	const rText = (r: number) => {
+		const t = Number(r.toPrecision(10)); // (1/√2)² is 0.4999999999999999
+		return t === 0.5 ? '×½' : t === 0.25 ? '×¼' : t === 0.0625 ? '×1/16' : `×${fmt(t, 3)}`;
+	};
 	const dbStr = (d: number) => `${signed(Math.round(d * 10) / 10)} dB`;
 
 	const PREDICT = [
@@ -67,7 +71,7 @@
 		} else {
 			reply =
 				opt === (ask.at === 6 ? '+3 dB' : '−3 dB')
-					? 'That would be true for power. But P = V² ÷ R: look at the power row. How many times did the power change?'
+					? `${opt} would be right if the power had ${ask.at === 6 ? 'doubled' : 'halved'}. Here it was the voltage, and P = V² ÷ R: look at the power row. How many times did the power change?`
 					: 'Too far: that is ×16 (or ÷16) in power. Look at the power row and turn its ratio into dB.';
 		}
 	}
@@ -138,7 +142,19 @@
 
 	<label class="slider">
 		<span class="small">Voltage across the load: <b class="mono">{vText(v)}</b></span>
-		<input type="range" min="0" max={K.length - 1} step="1" bind:value={idx} aria-label="Voltage across the load" aria-valuetext={vText(v)} />
+		<input
+			type="range"
+			min="0"
+			max={K.length - 1}
+			step="1"
+			value={idx}
+			oninput={(e) => {
+				idx = Number(e.currentTarget.value);
+				reply = '';
+			}}
+			aria-label="Voltage across the load"
+			aria-valuetext={vText(v)}
+		/>
 	</label>
 
 	<table class="cmp">
@@ -163,7 +179,7 @@
 
 	{#if asking && answers[asking.q] !== asking.right}
 		<div class="predict" aria-live="polite">
-			<p class="small"><b>Predict:</b> {asking.q}</p>
+			<p class="small"><b>Predict:</b> <AbbrText text={asking.q} /></p>
 			<div class="row" style="--gap: 0.4rem">
 				{#each asking.options as o (o)}
 					<button class={['btn', 'small', answers[asking.q] === o && 'picked']} onclick={() => answer(o)}>{o}</button>
@@ -171,11 +187,11 @@
 			</div>
 		</div>
 	{/if}
-	{#if reply}<p class="small reply" aria-live="polite">{reply}</p>{/if}
+	{#if reply}<p class="small reply" aria-live="polite"><AbbrText text={reply} /></p>{/if}
 
 	<ul class="missions">
 		{#each MISSIONS as m, i (m.id)}
-			<li class={{ done: achieved[m.id], now: i === current }}><span aria-hidden="true">{achieved[m.id] ? '✓' : i === current ? '▸' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id], now: i === current }}><span aria-hidden="true">{achieved[m.id] ? '✓' : i === current ? '▸' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

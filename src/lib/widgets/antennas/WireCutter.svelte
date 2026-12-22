@@ -1,22 +1,51 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { dipoleImpedance, swrOf, halfWaveFree, reactanceFlipped, wholeWaves } from '#lib/antennas/antennas-model';
+	import { readNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 
 	const w = useWidget();
 
 	const CHIPS = [3.6, 7.1, 14.2, 21.3, 28.4];
 	const MIN_L = 2;
 	const MAX_L = 42;
-	let len = $state(10.56);
-	let f = $state(14.2);
+	const MIN_F = 1;
+	const MAX_F = 30;
+	/** what the analyser is measuring: always the last length and frequency that made sense */
+	let lUse = $state(10.56);
+	let fUse = $state(14.2);
+	/** what is in the two boxes, which may be half typed or out of range */
+	let lenText = $state('10.56');
+	let fText = $state('14.2');
 
-	const fOk = $derived(Number.isFinite(f) && f >= 1 && f <= 30);
-	const fUse = $derived(fOk ? f : 14.2);
-	const lUse = $derived(Number.isFinite(len) ? Math.min(MAX_L, Math.max(MIN_L, len)) : 10);
+	const setLen = (v: number) => {
+		lUse = v;
+		lenText = String(v);
+	};
+	const setF = (v: number) => {
+		fUse = v;
+		fText = String(v);
+	};
+	/** the typed number, if it can be read and is within range */
+	const typed = (text: string, unit: string, min: number, max: number) => {
+		const v = readNumber(text, unit).value;
+		return v !== null && v >= min && v <= max ? v : null;
+	};
+	/** why the box and the analyser disagree (NumberNote explains text that can't be read at all) */
+	const rangeNote = (text: string, unit: string, min: number, max: number, what: string, shown: number) => {
+		const v = readNumber(text, unit).value;
+		if (typed(text, unit, min, max) !== null) return '';
+		const still = `The analyser still shows ${shown} ${unit}.`;
+		if (v !== null || !text.trim()) return `Type a ${what} from ${min} to ${max} ${unit}. ${still}`;
+		return still;
+	};
+	const lenNote = $derived(rangeNote(lenText, 'm', MIN_L, MAX_L, 'length', lUse));
+	const fNote = $derived(rangeNote(fText, 'MHz', MIN_F, MAX_F, 'frequency', fUse));
 	const z = $derived(dipoleImpedance(lUse, fUse));
 	const swr = $derived(swrOf(z.r, z.x));
 	const kind = $derived(Math.abs(z.x) < 10 ? 'resonant' : z.x > 0 ? 'inductive' : 'capacitive');
-	const nudge = (d: number) => (len = Math.round(Math.min(MAX_L, Math.max(MIN_L, lUse + d)) * 100) / 100);
+	const nudge = (d: number) => setLen(Math.round(Math.min(MAX_L, Math.max(MIN_L, lUse + d)) * 100) / 100);
 
 	const ohm = (v: number) => {
 		const a = Math.abs(v);
@@ -156,12 +185,16 @@
 			odd: 'Three times the frequency: the wire is three half-waves long, resonant again with a low resistance. Odd harmonics are easy.',
 			even: 'Twice the frequency: the wire is a whole wavelength. It is resonant, but the resistance is thousands of ohms: very hard to match.'
 		};
-		for (const k of Object.keys(t))
-			if (t[k] && !achieved[k]) {
-				achieved[k] = true;
-				lastAha = AHA[k];
-			}
-		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
+		// count only once the wire and frequency stay put, so sweeping or typing past a length does not tick it off
+		const settle = setTimeout(() => {
+			for (const k of Object.keys(t))
+				if (t[k] && !achieved[k]) {
+					achieved[k] = true;
+					lastAha = AHA[k];
+				}
+			if (MISSIONS.every((m) => achieved[m.id])) w.complete();
+		}, 450);
+		return () => clearTimeout(settle);
 	});
 </script>
 
@@ -170,24 +203,52 @@
 		<div class="ctl">
 			<label for="wc-len" class="small"><b>Total wire length</b> (both legs together)</label>
 			<div class="row" style="--gap: .35rem">
-				<input id="wc-len" class="num mono" type="number" min={MIN_L} max={MAX_L} step="0.01" bind:value={len} aria-label="Wire length in metres" />
+				<input
+					id="wc-len"
+					class="num mono"
+					inputmode="decimal"
+					autocomplete="off"
+					value={lenText}
+					oninput={(e) => {
+						lenText = e.currentTarget.value;
+						lUse = typed(lenText, 'm', MIN_L, MAX_L) ?? lUse;
+					}}
+					aria-invalid={lenNote !== ''}
+					aria-label="Wire length in metres"
+				/>
 				<span class="small">m</span>
 				<button class="btn small" onclick={() => nudge(-0.1)}>−10 cm</button>
 				<button class="btn small" onclick={() => nudge(-0.01)}>−1 cm</button>
 				<button class="btn small" onclick={() => nudge(0.01)}>+1 cm</button>
 				<button class="btn small" onclick={() => nudge(0.1)}>+10 cm</button>
+				<NumberNote text={lenText} unit="m" />
+				{#if lenNote}<span class="tiny bad-note" aria-live="polite">{lenNote}</span>{/if}
 			</div>
-			<input type="range" min={MIN_L} max={MAX_L} step="0.01" bind:value={len} aria-label="Wire length slider in metres" />
+			<input type="range" min={MIN_L} max={MAX_L} step="0.01" value={lUse} oninput={(e) => setLen(Number(e.currentTarget.value))} aria-label="Wire length slider in metres" />
 		</div>
 		<div class="ctl">
 			<label for="wc-f" class="small"><b>Analyser frequency</b></label>
 			<div class="row" style="--gap: .35rem">
-				<input id="wc-f" class="num mono" type="number" min="1" max="30" step="0.05" bind:value={f} aria-label="Analyser frequency in megahertz" />
+				<input
+					id="wc-f"
+					class="num mono"
+					inputmode="decimal"
+					autocomplete="off"
+					value={fText}
+					oninput={(e) => {
+						fText = e.currentTarget.value;
+						fUse = typed(fText, 'MHz', MIN_F, MAX_F) ?? fUse;
+					}}
+					aria-invalid={fNote !== ''}
+					aria-label="Analyser frequency in megahertz"
+				/>
 				<span class="small">MHz</span>
+				<NumberNote text={fText} unit="MHz" />
+				{#if fNote}<span class="tiny bad-note" aria-live="polite">{fNote}</span>{/if}
 			</div>
 			<div class="row chips" style="--gap: .3rem">
 				{#each CHIPS as c (c)}
-					<button class={['btn', 'small', Math.abs(fUse - c) < 1e-6 && 'primary']} aria-pressed={Math.abs(fUse - c) < 1e-6} onclick={() => (f = c)}>{c}</button>
+					<button class={['btn', 'small', Math.abs(fUse - c) < 1e-6 && 'primary']} aria-pressed={Math.abs(fUse - c) < 1e-6} onclick={() => setF(c)}>{c}</button>
 				{/each}
 			</div>
 		</div>
@@ -198,12 +259,11 @@
 			<div class="srow"><span>f</span><b>{fUse.toFixed(fUse < 10 ? 3 : 2)} MHz</b></div>
 			<div class="srow"><span>R</span><b>{ohmR(z.r)} Ω</b></div>
 			<div class="srow"><span>X</span><b>{xText}</b><em>{kind}</em></div>
-			<div class="srow"><span>SWR on 50 Ω</span><b>{swrText}</b></div>
+			<div class="srow"><span><Abbr t="SWR" /> on 50 Ω</span><b>{swrText}</b></div>
 			<div class="gauge" aria-hidden="true">
 				<div class="gtrack"><div class="gzero"></div><div class="needle" style="left: {gauge}%"></div></div>
 				<div class="glab"><span>capacitive</span><span>0</span><span>inductive</span></div>
 			</div>
-			{#if !fOk}<p class="warn-f">Enter a frequency between 1 and 30 MHz.</p>{/if}
 		</div>
 		<svg viewBox="0 0 {VW} 232" role="img" aria-label="Reactance against frequency from {sweep.lo.toFixed(2)} to {sweep.hi.toFixed(2)} megahertz. {sweep.crossings.length ? `Resonance (zero reactance) at ${sweep.crossings.map((c) => c.toFixed(2)).join(' and ')} megahertz.` : 'No resonance in this range.'}">
 			<rect x={CX0} y={CY0} width={CX1 - CX0} height={(CY1 - CY0) / 2} class="ind" />
@@ -282,6 +342,11 @@
 	.chips {
 		flex-wrap: wrap;
 	}
+	.bad-note {
+		flex-basis: 100%;
+		color: var(--bad);
+		font-weight: 600;
+	}
 	.lab {
 		display: grid;
 		grid-template-columns: 220px 1fr;
@@ -349,11 +414,6 @@
 		justify-content: space-between;
 		font-size: 0.7rem;
 		margin-top: 0.2rem;
-	}
-	.warn-f {
-		color: var(--glow);
-		font-size: 0.8rem;
-		margin: 0.4rem 0 0;
 	}
 	svg {
 		width: 100%;

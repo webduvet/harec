@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { IE_BANDS, bandAtIE, mhz, edges, type IeBand, type Status } from '#lib/content/data/bandplans';
 
@@ -142,7 +143,7 @@
 		<div class="groups">
 			{#each GROUPS as g (g.itu)}
 				<div class="group">
-					<span class="itu">{g.itu}</span>
+					<span class="itu"><AbbrText text={g.itu} /></span>
 					<div class="row" style="--gap: 0.3rem">
 						{#each g.bands as b (b)}
 							<button

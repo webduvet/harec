@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import MobileRig from '#lib/widgets/licence/MobileRig.svelte';
 	import PositionClock from '#lib/widgets/licence/PositionClock.svelte';
 	import LogBuilder from '#lib/widgets/licence/LogBuilder.svelte';
@@ -97,7 +98,7 @@
 	</p>
 	<p>
 		Across Europe the exam follows one shared standard, the <Abbr t="HAREC" /> (Harmonised Amateur Radio Examination Certificate), agreed through
-		<Abbr t="CEPT" />, the club of European radio regulators. You met CEPT in <a href="/learn/regulations#cept">CEPT: one exam, many countries</a>. The
+		<Abbr t="CEPT" />, the club of European radio regulators. You met <Abbr t="CEPT" /> in <a href="/learn/regulations#cept">CEPT: one exam, many countries</a>. The
 		exam has two halves:
 	</p>
 	<ul>
@@ -112,24 +113,24 @@
 		</p>
 	</Callout>
 	<p>
-		Pass, and you get your HAREC certificate. With it you <b>apply</b> for a licence, and the licence arrives with your own <b>call sign</b>, the
-		name your station uses on the air. Only then may you transmit. Because HAREC is a shared standard, other CEPT countries accept your
-		certificate if you ever go to live there, and you can use theirs here. (Short visits abroad work differently: see
+		Pass, and you get your <Abbr t="HAREC" /> certificate. With it you <b>apply</b> for a licence, and the licence arrives with your own <b>call sign</b>, the
+		name your station uses on the air. Only then may you transmit. Because <Abbr t="HAREC" /> is a shared standard, the other countries that have
+		adopted it accept your certificate if you ever go to live there, and you can use theirs here. (Short visits abroad work differently: see
 		<a href="/learn/regulations#visiting">Operating abroad on a CEPT licence</a>.)
 	</p>
 	<Callout kind="ireland">
 		<ul>
 			<li>
-				The exam is ComReg’s; the <Abbr t="IRTS" /> (the national society) runs the sittings on ComReg’s behalf: {EXAM_IE.questions} questions, {EXAM_IE.perPart} in each part, {EXAM_IE.hours} hours.
+				The exam is <Abbr t="ComReg" />’s; the <Abbr t="IRTS" /> (the national society) runs the sittings on <Abbr t="ComReg" />’s behalf: {EXAM_IE.questions} questions, {EXAM_IE.perPart} in each part, {EXAM_IE.hours} hours.
 				You need {EXAM_IE.passPercent} %, which is <b>{EXAM_IE.passPerPart} correct in each part</b>. Fail either part and you sit the whole exam again:
 				no partial credit.
 			</li>
 			<li>
-				<Abbr t="ComReg" />, the Irish regulator, issues the HAREC certificate and the licence. You apply on ComReg’s <b>eLicensing</b> website.
+				<Abbr t="ComReg" />, the Irish regulator, issues the <Abbr t="HAREC" /> certificate and the licence. You apply on <Abbr t="ComReg" />’s <b>eLicensing</b> website.
 			</li>
 			<li>
-				There are two licence classes with <b>exactly the same rights</b>. <b>Class 1</b> holders have shown Morse skill (the IRTS runs the test) and
-				get a shorter call sign. <b>Class 2</b> holders haven’t. Both are full CEPT licences: CEPT itself doesn’t require Morse at all.
+				There are two licence classes with <b>exactly the same rights</b>. <b>Class 1</b> holders have shown Morse skill (the <Abbr t="IRTS" /> runs the test) and
+				get a shorter call sign. <b>Class 2</b> holders haven’t. Both are full <Abbr t="CEPT" /> licences: <Abbr t="CEPT" /> itself doesn’t require Morse at all.
 			</li>
 			<li>
 				You don’t have to live in Ireland to hold an Irish licence, but the station must be at an address in Ireland. If you live abroad, your
@@ -154,15 +155,15 @@
 			<li>The exam lasts two hours, so time isn’t usually the problem: careful reading is.</li>
 			<li>A simple calculator is provided. It adds, subtracts, multiplies and divides, and that’s all: no squares or square roots.</li>
 			<li>
-				If you have a disability or another need that calls for special arrangements, contact the IRTS Examination Board well before the day.
+				If you have a disability or another need that calls for special arrangements, contact the <Abbr t="IRTS" /> Examination Board well before the day.
 			</li>
-			<li>The IRTS publishes a sample paper, which is well worth doing under exam conditions.</li>
+			<li>The <Abbr t="IRTS" /> publishes a sample paper, which is well worth doing under exam conditions.</li>
 		</ul>
 	</Drill>
 	<Drill title="Living in Northern Ireland?" level="rabbit">
 		<p>
-			ComReg doesn’t license stations in Northern Ireland, which is part of the UK. But anyone may sit the exam, wherever they live. Pass it, and
-			ComReg gives you a HAREC certificate, which <Abbr t="Ofcom" />, the UK regulator, accepts for a UK licence.
+			<Abbr t="ComReg" /> doesn’t license stations in Northern Ireland, which is part of the UK. But anyone may sit the exam, wherever they live. Pass it, and
+			<Abbr t="ComReg" /> gives you a <Abbr t="HAREC" /> certificate, which <Abbr t="Ofcom" />, the UK regulator, accepts for a UK licence.
 		</p>
 	</Drill>
 	<Check qid="li-exam-pass-rule" />
@@ -176,8 +177,8 @@
 	</p>
 	<div class="fig">{@html rulebookFig}</div>
 	<p>
-		The outer boxes, the <Abbr t="ITU" /> and CEPT, are in <a href="/learn/regulations#who-rules">Who runs the airwaves?</a>. This module is about the
-		inner ones. Every CEPT country has a <b>radio law</b>, and a <b>regulator</b> that sets out the detailed conditions, in Ireland called <b>guidelines</b>:
+		The outer boxes, the <Abbr t="ITU" /> and <Abbr t="CEPT" />, are in <a href="/learn/regulations#who-rules">Who runs the airwaves?</a>. This module is about the
+		inner ones. Every <Abbr t="CEPT" /> country has a <b>radio law</b>, and a <b>regulator</b> that sets out the detailed conditions, in Ireland called <b>guidelines</b>:
 		which bands you may use, which modes, how much power, and the technical rules. The law gives those guidelines legal force, so they aren’t friendly advice: you must
 		follow them, and always the <b>latest</b> version.
 	</p>
@@ -197,14 +198,14 @@
 	<p>
 		Two words there need a quick explanation. <b>Bands</b> are the slices of the radio spectrum given to amateurs, and they are named by their
 		wavelength in metres. Each sits at a certain frequency, measured in megahertz, millions of cycles per second (see
-		<a href="/learn/electricity#units">units and prefixes</a>). The shorter the name, the higher the frequency:
+		<a href="/learn/electricity#units">units and prefixes</a>). The shorter the wavelength, the higher the frequency:
 	</p>
 	<div class="bands">
 		{#each PRIMER as [name, f] (name)}<span class="band"><b>{name}</b><span class="mono">{f}</span></span>{/each}
 	</div>
 	<p>
-		<b>Modes</b> are the ways a signal carries information: voice as <Abbr t="SSB" /> or <Abbr t="FM" />, Morse as CW, or computer data. You met the carrier, AM, FM and
-		SSB in <a href="/learn/regulations#emissions">Emission designators</a>; the Modulation module goes deeper. For now the names are enough.
+		<b>Modes</b> are the ways a signal carries information: voice as <Abbr t="SSB" /> or <Abbr t="FM" />, Morse as <Abbr t="CW" />, or computer data. You met the carrier, <Abbr t="AM" />, <Abbr t="FM" /> and
+		<Abbr t="SSB" /> in <a href="/learn/regulations#emissions">Emission designators</a>; the Modulation module goes deeper. For now the names are enough.
 	</p>
 	<p>
 		Finally, a radio licence covers radio and nothing else. Every <b>other</b> law still applies to you like anyone else: planning permission for a
@@ -216,7 +217,7 @@
 	<Callout kind="ireland">
 		<ul>
 			<li>
-				The law is the <b>Wireless Telegraphy (Amateur Station Licence) Regulations 2009</b>. It obliges you to have the utmost regard for ComReg’s
+				The law is the <b>Wireless Telegraphy (Amateur Station Licence) Regulations 2009</b>. It obliges you to have the utmost regard for <Abbr t="ComReg" />’s
 				guidelines and to follow good engineering practice.
 			</li>
 			<li>
@@ -225,7 +226,7 @@
 			</li>
 			<li>
 				Its <b>Amateur Station Licence Guidelines, document 09/45</b>, set out the bands, modes, powers and technical requirements. You are legally
-				required to comply with the <b>most recent revision</b>, so watch ComReg’s publications for new ones.
+				required to comply with the <b>most recent revision</b>, so watch <Abbr t="ComReg" />’s publications for new ones.
 			</li>
 			<li>
 				The licence permits the <b>keeping and operation</b> of a station with the bands, modes and powers it lists (normally those in Annex 1 of
@@ -238,7 +239,7 @@
 	</Callout>
 	<Drill title="Which revision is current?">
 		<p>
-			When the IRTS study guide was last updated (early 2024), revision R6 of 09/45, from May 2023, was the current one. There may be a newer one by
+			When the <Abbr t="IRTS" /> study guide was last updated (early 2024), revision R6 of 09/45, from May 2023, was the current one. There may be a newer one by
 			the time you read this, which is exactly why the rule says “the latest revision”.
 		</p>
 	</Drill>
@@ -253,7 +254,7 @@
 	</p>
 	<Callout kind="ireland">
 		<ul>
-			<li>Everything, new applications and changes alike, is done on ComReg’s <b>eLicensing</b> website.</li>
+			<li>Everything, new applications and changes alike, is done on <Abbr t="ComReg" />’s <b>eLicensing</b> website.</li>
 			<li>Licences (apart from temporary ones) are issued for the licensee’s <b>lifetime</b>.</li>
 			<li>Every <b>{IE.confirmYears} years</b> you confirm online that your licence details are still correct.</li>
 			<li>
@@ -261,7 +262,7 @@
 					{IE.changeDays} days</b> after. A new <b>station address</b> needs a licence <b>amendment</b>, because the licence names the address.
 			</li>
 			<li>
-				You end a licence by asking in writing: that is a <b>cancellation</b>. ComReg may <b>suspend</b> or <b>revoke</b> a licence for serious or
+				You end a licence by asking in writing: that is a <b>cancellation</b>. <Abbr t="ComReg" /> may <b>suspend</b> or <b>revoke</b> a licence for serious or
 				repeated breaches of its conditions. Either way, fees are not refunded.
 			</li>
 		</ul>
@@ -370,15 +371,16 @@
 		<table class="caps">
 			<thead><tr><th>Band</th><th>Most power on /M</th><th>Why</th></tr></thead>
 			<tbody>
-				<tr><td>Most bands</td><td class="mono">{wattsText(IE.mobileCapW)}</td><td>the general mobile limit</td></tr>
+				<tr><td>Most bands</td><td class="mono"><AbbrText text={wattsText(IE.mobileCapW)} /></td><td>the general mobile limit</td></tr>
 				{#each LOWER as b (b.id)}
-					<tr><td>{b.name} ({b.mhz} MHz)</td><td class="mono">{wattsText(b.mobileCapW, b.eirp)}</td><td>{b.note}</td></tr>
+					<tr><td>{b.name} ({b.mhz} MHz)</td><td class="mono"><AbbrText text={wattsText(b.mobileCapW, b.eirp)} /></td><td><AbbrText text={b.note ?? ''} /></td></tr>
 				{/each}
 			</tbody>
 		</table>
 	</Callout>
 	<p class="small muted">
-		Watts measure how fast energy is used: see <a href="/learn/electricity#power">Energy and power</a>. On most bands a home station may use much
+		Watts measure how fast energy is used: see <a href="/learn/electricity#power">Energy and power</a>. The 60 m limit is in <Abbr t="EIRP" />, which
+		counts your antenna’s gain as well as your transmitter’s power. On most bands a home station may use much
 		more than 50 W; the home limits are in <a href="/learn/bandplans#power-limits">Power limits</a>.
 	</p>
 	<p>
@@ -399,8 +401,8 @@
 	</Callout>
 	<Drill title="Why does the licence say “17 dBW”?">
 		<p>
-			Licences often give power twice, in watts and in <Abbr t="dBW" />. dBW is another way of writing a power, counted up from 1 W: each <b>+10
-			dBW</b> means <b>ten times</b> the watts, and about <b>+3 dBW</b> means double.
+			Licences often give power twice, in watts and in <Abbr t="dBW" />. dBW is another way of writing a power, counted up from 1 W. A step up
+			of <b>10 <Abbr t="dB" /></b> on that scale means <b>ten times</b> the watts, and a step of about <b>3 dB</b> means double.
 		</p>
 		<table class="mini">
 			<thead><tr><th>Watts</th><td>1</td><td>2</td><td>10</td><td>15</td><td>25</td><td>50</td><td>100</td></tr></thead>
@@ -463,7 +465,7 @@
 				Never use your station for messages the ship’s own radio would normally handle. If you interfere with the ship’s radio, <b>stop</b> until the
 				cause is fixed.
 			</li>
-			<li>Only these bands, at {wattsText(IE.mmCapW)} on every one of them:</li>
+			<li>Only these bands, at <AbbrText text={wattsText(IE.mmCapW)} /> on every one of them:</li>
 		</ul>
 		<div class="mm">
 			<div class="card flat">
@@ -477,7 +479,7 @@
 		</div>
 	</Callout>
 	<Callout kind="memory">
-		<p>/MM = every band from <b>80 m to 10 m, except 60 m and 30 m</b>, plus <b>2 m</b>. Always <b>10 W</b>.</p>
+		<p>/MM = every band from <b>80 m to 10 m, except 60 m and 30 m</b>, plus <b>2 m</b>. Never more than <b>10 W</b>.</p>
 	</Callout>
 	<p>
 		Far out at sea you might be outside every country’s waters. You still have rules: your own licence conditions, plus the rules of the
@@ -496,13 +498,13 @@
 		clear your name as quickly as it can find a fault.
 	</p>
 	<Callout kind="ireland">
-		<p>The log must be kept up to date, at the station, ready for ComReg to inspect. It must show:</p>
+		<p>The log must be kept up to date, at the station, ready for <Abbr t="ComReg" /> to inspect. It must show:</p>
 		<ul>
 			<li>the <b>date</b>;</li>
 			<li>the <b>times, in <Abbr t="UTC" /></b>, of your first and last transmissions each day, and of every change of band, mode or power;</li>
 			<li>the <b>band</b>;</li>
 			<li>the <b>mode</b>;</li>
-			<li>the <b>power</b>, in W or dBW;</li>
+			<li>the <b>power</b>, in W or <Abbr t="dBW" />;</li>
 			<li>the <b>call sign</b> of each station you made contact with.</li>
 		</ul>
 		<p>
@@ -511,13 +513,13 @@
 		</p>
 	</Callout>
 	<p>
-		<b>Why UTC?</b> It is one world clock. A contact between Galway and Tokyo is logged with the same time at both ends, even though the
-		kitchen clocks disagree by hours. Ireland is easy: in winter, Irish time <b>is</b> UTC. In summer, Irish clocks go forward an hour, so UTC is one
+		<b>Why <Abbr t="UTC" />?</b> It is one world clock. A contact between Galway and Tokyo is logged with the same time at both ends, even though the
+		kitchen clocks disagree by hours. Ireland is easy: in winter, Irish time <b>is</b> <Abbr t="UTC" />. In summer, Irish clocks go forward an hour, so <Abbr t="UTC" /> is one
 		hour <b>behind</b> them:
 	</p>
 	<Formula block tex={'t_{\\text{UTC}} = t_{\\text{local}} - 1\\ \\text{hour}'} label="Irish summer time. In winter they are the same." />
 	<p class="small">
-		So a contact at 19:12 on a July evening goes in the log as 18:12. You may still hear UTC called <Abbr t="GMT" />, Greenwich Mean Time, the older
+		So a contact at 19:12 on a July evening goes in the log as 18:12. You may still hear <Abbr t="UTC" /> called <Abbr t="GMT" />, Greenwich Mean Time, the older
 		name it replaced.
 	</p>
 	<p>
@@ -547,9 +549,9 @@
 		<li><b>Good construction.</b> Mechanical and electrical work done to best practice.</li>
 		<li><b>Labels.</b> Every control, meter, indicator and socket clearly labelled, so nobody guesses which socket is live.</li>
 		<li>
-			<b>An <Abbr t="SWR" /> meter.</b> You must own a device that can measure SWR. It shows how much of your power bounces back from the antenna
+			<b>An <Abbr t="SWR" /> meter.</b> You must own a device that can measure <Abbr t="SWR" />. It shows how much of your power bounces back from the antenna
 			instead of going out; a high reading warns of a bad antenna or cable before it causes trouble.
-			<a href="/learn/feedlines#swr">Standing wave ratio</a>, in Transmission Lines &amp; SWR, explains it fully.
+			<a href="/learn/feedlines#swr">Standing wave ratio</a>, in Transmission Lines &amp; <Abbr t="SWR" />, explains it fully.
 		</li>
 		<li>
 			<b>An accurate frequency.</b> You must have a reliable way to know you are on the right frequency, inside the band. The digital readout of a
@@ -568,7 +570,7 @@
 	<Callout kind="analogy">
 		<p>
 			It’s like a roadworthiness test for a car. Nobody tells you which car to buy, but it must be safe, its dials readable, and its speedometer
-			must work: you have to <b>know</b> you are under the speed limit. Your frequency readout is that speedometer, and the SWR meter is a cheap tyre
+			must work: you have to <b>know</b> you are under the speed limit. Your frequency readout is that speedometer, and the <Abbr t="SWR" /> meter is a cheap tyre
 			gauge that warns you before damage is done.
 		</p>
 	</Callout>
@@ -587,9 +589,9 @@
 	</p>
 	<Callout kind="ireland">
 		<p>
-			The Wireless Telegraphy Regulations demand good site engineering practice in line with ComReg’s guidelines. The six requirements above are
-			the Irish ones; meeting the ICNIRP limits is also a legal duty of its own under the Regulations. ComReg’s guidelines hold the spurious
-			emission limits, but the numbers are not examined. Extra privileges are requested from ComReg.
+			The Wireless Telegraphy Regulations demand good site engineering practice in line with <Abbr t="ComReg" />’s guidelines. The six requirements above are
+			the Irish ones; meeting the <Abbr t="ICNIRP" /> limits is also a legal duty of its own under the Regulations. <Abbr t="ComReg" />’s guidelines hold the spurious
+			emission limits, but the numbers are not examined. Extra privileges are requested from <Abbr t="ComReg" />.
 		</p>
 	</Callout>
 	<Check qid="li-tech-frequency" />
@@ -598,13 +600,13 @@
 <Block id="ce-marking" title="The CE mark and home-built gear" gist="Transmitters sold to the public in the EU must carry the CE mark. Licensed amateurs may build and use unmarked gear, and then the responsibility is theirs." ref="§22.12">
 	<p>
 		Look on the back of almost any gadget and you’ll find two letters: <Abbr t="CE" />. On radio equipment sold to the public in the <Abbr t="EU" />,
-		that mark, often called the <b>CE type approval mark</b>, is compulsory. It means the maker has tested the product against the EU’s rules (the Radio Equipment Directive, <Abbr t="RED" />, the
+		that mark, often called the <b><Abbr t="CE" /> type approval mark</b>, is compulsory. It means the maker has tested the product against the <Abbr t="EU" />’s rules (the Radio Equipment Directive, <Abbr t="RED" />, the
 		<Abbr t="EMC" /> Directive and general electrical safety) and declares that it:
 	</p>
 	<ul>
 		<li>protects the <b>health and safety</b> of people and domestic animals, and protects <b>property</b>;</li>
 		<li>
-			has adequate <b>EMC</b>, electromagnetic compatibility: it doesn’t spray interference around, and isn’t easily upset by other signals;
+			has adequate <b><Abbr t="EMC" /></b>, electromagnetic compatibility: it doesn’t spray interference around, and isn’t easily upset by other signals;
 		</li>
 		<li>uses the radio spectrum <b>efficiently</b>, without harmful interference.</li>
 	</ul>
@@ -613,19 +615,19 @@
 		this.
 	</p>
 	<p>
-		Now the privilege. As a <b>licensed</b> amateur you may <b>build your own</b> equipment and use gear with no CE mark. The EU rules leave out
+		Now the privilege. As a <b>licensed</b> amateur you may <b>build your own</b> equipment and use gear with no <Abbr t="CE" /> mark. The <Abbr t="EU" /> rules leave out
 		equipment built by licensed amateurs, self-assembly kits, and equipment modified by licensed amateurs. A rig sold in a shop or online to the
 		public still needs the mark, even one made with amateurs in mind. No other hobby gets to do that with transmitters!
 	</p>
 	<Callout kind="analogy">
 		<p>
-			The CE mark is the maker’s <b>signature on a promise</b>. When you build something yourself there’s no factory to sign, so the signature is
+			The <Abbr t="CE" /> mark is the maker’s <b>signature on a promise</b>. When you build something yourself there’s no factory to sign, so the signature is
 			yours.
 		</p>
 	</Callout>
 	<Callout kind="warn">
 		<p>
-			Exempt doesn’t mean anything goes. Build, buy or change gear without the mark, and <b>you</b> take on its safety, its EMC and its spurious
+			Exempt doesn’t mean anything goes. Build, buy or change gear without the mark, and <b>you</b> take on its safety, its <Abbr t="EMC" /> and its spurious
 			emissions. If you can’t vouch for an unmarked box yourself, keep it off the air.
 		</p>
 	</Callout>
@@ -634,13 +636,13 @@
 	</Widget>
 	<Callout kind="ireland">
 		<p>
-			Ireland is in the EU, so all radio transmitting equipment marketed or sold to the public here must carry CE marking. Not every CEPT country
-			is in the EU, so elsewhere in Europe the approval system may be different.
+			Ireland is in the <Abbr t="EU" />, so all radio transmitting equipment marketed or sold to the public here must carry <Abbr t="CE" /> marking. Not every <Abbr t="CEPT" /> country
+			is in the <Abbr t="EU" />, so elsewhere in Europe the approval system may be different.
 		</p>
 	</Callout>
 	<Drill title="The directive numbers" level="rabbit">
 		<p>
-			The Radio Equipment Directive is 2014/53/EU and the EMC Directive is 2014/30/EU: the year they were adopted and a running number. You won’t
+			The Radio Equipment Directive is 2014/53/EU and the <Abbr t="EMC" /> Directive is 2014/30/EU: the year they were adopted and a running number. You won’t
 			be asked for the numbers.
 		</p>
 	</Drill>
@@ -654,13 +656,13 @@
 	</p>
 	<table class="nums">
 		<tbody>
-			<tr><th>{IE.changeDays} days</th><td>to tell ComReg about any change to your details</td></tr>
+			<tr><th>{IE.changeDays} days</th><td>to tell <Abbr t="ComReg" /> about any change to your details</td></tr>
 			<tr><th>{IE.confirmYears} years</th><td>between confirmations of your details (the licence itself is for life)</td></tr>
 			<tr><th>{IE.specialEventMonths} month</th><td>ahead: the latest time to apply for a special event call sign</td></tr>
 			<tr><th>{IE.positionMinutes} minutes</th><td>longest gap between location reports on /M and /MM (plus start and end)</td></tr>
-			<tr><th>/M</th><td>50 W; 4 m 25 W; 160 m above 1.850 MHz 10 W; 60 m 15 W EIRP. Not in harbours or near airports.</td></tr>
+			<tr><th>/M</th><td>50 W; 4 m 25 W; 160 m above 1.850 MHz 10 W; 60 m 15 W <Abbr t="EIRP" />. Not in harbours or near airports.</td></tr>
 			<tr><th>/MM</th><td>10 W, only on 80, 40, 20, 17, 15, 12, 10 m and 2 m. Skipper’s OK first. Position in the log.</td></tr>
-			<tr><th>UTC</th><td>log times: the same as the Irish clock in winter, one hour less in summer</td></tr>
+			<tr><th><Abbr t="UTC" /></th><td>log times: the same as the Irish clock in winter, one hour less in summer</td></tr>
 		</tbody>
 	</table>
 	<Widget id="station-inspector" title="Station inspector" challenge="Close all 8 cases with no more than 2 wrong accusations.">

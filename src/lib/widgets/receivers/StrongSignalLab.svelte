@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { sReading, strongModel, W_DB } from '#lib/radio/receivers-maths';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const FW = 7150; // kHz: weak wanted station W
@@ -19,6 +20,9 @@
 	const m = $derived(strongModel({ level, att, bOn }));
 	const drop = $derived(W_DB - att - m.wanted);
 	const wRead = $derived(sReading(m.wanted));
+	/** whole decibels, with the typographic minus the lesson uses */
+	// String() of a rounded −0 is '0' (toFixed would print '-0')
+	const db = (v: number) => String(Math.round(v)).replace('-', '−');
 	/** an S-meter tuned to W also counts the phantom that sits on top of it */
 	const meterRead = $derived(sReading(m.meter));
 
@@ -73,8 +77,8 @@
 		if (m.phantom) return { kind: 'bad', text: 'Phantom signals have appeared where nobody is transmitting: intermodulation from A and B mixing inside the receiver.' };
 		if (drop >= 1 && m.overload)
 			return { kind: 'bad', text: `Blocking: A is so strong that it overdrives the first amplifier, and W has dropped ${drop.toFixed(0)} dB, although A is 20 kHz outside your filter.` };
-		if (m.snr < 10) return { kind: 'warn', text: `No phantoms, but W is down in the noise (SNR ${m.snr.toFixed(0)} dB). The attenuator cut your station along with everything else.` };
-		return { kind: 'good', text: `W is readable: SNR ${m.snr.toFixed(0)} dB.${att ? ` The ${att} dB attenuator cost W ${att} dB, but the band noise dropped with it.` : ''}` };
+		if (m.snr < 10) return { kind: 'warn', text: `No phantoms, but W is down in the noise (SNR ${db(m.snr)} dB). The attenuator cut your station along with everything else.` };
+		return { kind: 'good', text: `W is readable: SNR ${db(m.snr)} dB.${att ? ` The ${att} dB attenuator cost W ${att} dB, but the band noise dropped with it.` : ''}` };
 	});
 	const label = $derived(
 		`Strong stations at S9 plus ${level} decibels${bOn ? ', both on' : ', only A on'}, attenuator ${att} decibels. Wanted station on its own ${wRead.label}, signal-to-noise ratio ${m.snr.toFixed(0)} decibels.${m.overload ? ' Overload.' : ''}${m.phantom ? ` Phantom signals at 7.150 and 7.210 megahertz; the S-meter on 7.150 reads ${meterRead.label}.` : ''}`
@@ -83,7 +87,7 @@
 
 <div class="ss">
 	<p class="small story">
-		You’re copying a weak SSB station <b>W</b> on 7.150 MHz (S3). Two strong local stations, <b>A</b> on 7.170 and
+		You’re copying a weak <AbbrText text="SSB" /> station <b>W</b> on 7.150 MHz (S3). Two strong local stations, <b>A</b> on 7.170 and
 		<b>B</b> on 7.190 MHz, are well outside your 2.4 kHz filter.
 	</p>
 	<div class="opts">
@@ -104,8 +108,8 @@
 		<span class={['lamp', m.overload && 'on']} aria-hidden="true"></span>
 		<span class={['small', 'mono', m.overload && 'lit']}>OVERLOAD</span>
 		<span class="small muted heard">
-			W on its own: <b class="mono">{wRead.label}</b>, SNR <b class="mono">{m.snr.toFixed(0)} dB</b>{#if m.phantom}
-				· S-meter on 7.150: <b class="mono">{meterRead.label}</b>, the phantom included{/if}
+			W on its own: <b class="mono">{wRead.label}</b>{#if m.phantom}{' '}· S-meter on 7.150: <b class="mono">{meterRead.label}</b>, the phantom included{/if}{' '}·
+			<AbbrText text="SNR" />{m.phantom ? ' (phantom counted as noise)' : ''}: <b class="mono">{db(m.snr)} dB</b>
 		</span>
 	</div>
 
@@ -165,15 +169,15 @@
 	{#if named.lo || named.hi}
 		<p class="small sums">
 			{#each PH.filter((p) => named[p.id]) as p (p.id)}<span class="mono">{p.sum}</span>{/each}
-			<span>Twice one strong frequency minus the other: a third-order intermodulation product, made inside your own receiver.</span>
+			<span>Twice one strong frequency minus the other: a third-order intermodulation product (<AbbrText text="IMD" />), made inside your own receiver.</span>
 		</p>
 	{/if}
 
-	<p class={['small', 'verdict', verdict.kind]} aria-live="polite">{verdict.text}</p>
+	<p class={['small', 'verdict', verdict.kind]} aria-live="polite"><AbbrText text={verdict.text} /></p>
 
 	<ul class="missions">
 		{#each MISSIONS as mi (mi.id)}
-			<li class={{ done: achieved[mi.id] }}><span aria-hidden="true">{achieved[mi.id] ? '✓' : '○'}</span> {mi.text}</li>
+			<li class={{ done: achieved[mi.id] }}><span aria-hidden="true">{achieved[mi.id] ? '✓' : '○'}</span> <AbbrText text={mi.text} /></li>
 		{/each}
 	</ul>
 </div>

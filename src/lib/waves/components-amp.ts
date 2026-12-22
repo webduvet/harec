@@ -58,7 +58,7 @@ export const CLASS_INFO: Record<RealClass, { conducts: string; angle: string; ef
 		angle: '180°',
 		efficiency: '65 %',
 		linearity: 'acceptable, used as a push-pull pair',
-		use: 'RF power amplifiers and audio, as a push-pull pair: one device for each half'
+		use: 'RF power amplifiers, as a push-pull pair: one device for each half'
 	},
 	C: {
 		conducts: 'less than half',

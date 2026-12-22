@@ -109,7 +109,7 @@
 		</div>
 		<p class="small muted">
 			Trick: after black (0) and brown (1), digits 2–7 run through the rainbow: red, orange, yellow, green, blue, violet. Then grey (8)
-			and white (9). Read from the end <i>away</i> from the gold or silver band.
+			and white (9). Start reading at the end where the three value bands are bunched together: the tolerance band sits apart from them.
 		</p>
 	{/if}
 </div>

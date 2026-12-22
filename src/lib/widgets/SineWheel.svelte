@@ -17,6 +17,8 @@
 	let playing = $state(false);
 
 	const v = $derived(PEAK * Math.sin(rad(angle)));
+	/** signed reading; no sign on zero, so the wheel never shows “−0.0 V” */
+	const reading = $derived(Math.abs(v) < 0.05 ? '0.0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`);
 	const px = $derived(CX + R * Math.cos(rad(angle)));
 	const py = $derived(CY - R * Math.sin(rad(angle)));
 	const trace = $derived(angle > 0.5 ? plotPath((d) => Math.sin(rad(d)), 0, angle, X, Y, Math.max(8, Math.round(angle))) : '');
@@ -38,16 +40,33 @@
 		return () => cancelAnimationFrame(raf);
 	});
 
+	// the peak tests are as wide as the angles whose reading rounds to 10.0 V, so “+10.0 V” always counts
 	const MISSIONS = [
-		{ id: 'peak', text: 'Stop the wheel at the positive peak (+10 V).', test: (a: number) => Math.abs(a - 90) <= 2 },
-		{ id: 'trough', text: 'Stop it at the negative peak (−10 V).', test: (a: number) => Math.abs(a - 270) <= 2 },
+		{ id: 'peak', text: 'Stop the wheel at the positive peak (+10 V).', test: (a: number) => Math.abs(a - 90) <= 5.5 },
+		{ id: 'trough', text: 'Stop it at the negative peak (−10 V).', test: (a: number) => Math.abs(a - 270) <= 5.5 },
 		{ id: 'zero', text: 'Stop it where the voltage is zero and about to go negative.', test: (a: number) => Math.abs(a - 180) <= 2 },
 		{ id: 'half', text: 'Find the first moment the voltage reaches +5 V, half the peak.', test: (a: number) => Math.abs(a - 30) <= 1.5 }
 	];
 	let achieved = $state<Record<string, boolean>>({});
+	/** says why a stop that looks right does not count */
+	let note = $state('');
+	/** the wheel starts at zero: no comment on that before the student has moved it */
+	let moved = $state(false);
+	// “stopped” means paused and resting there for half a second: dragging the slider past a point is not stopping
 	$effect(() => {
 		if (playing) return;
-		for (const m of MISSIONS) if (!achieved[m.id] && m.test(angle)) achieved[m.id] = true;
+		const a = angle;
+		const hinting = moved;
+		note = '';
+		const timer = setTimeout(() => {
+			for (const m of MISSIONS) if (!achieved[m.id] && m.test(a)) achieved[m.id] = true;
+			if (!hinting) return;
+			if (!achieved.half && Math.abs(a - 150) <= 2) note = 'That is +5 V too, but on the way back down. Find the first time the voltage gets there.';
+			else if (!achieved.zero && (a <= 2 || a >= 358)) note = 'That is zero, but the voltage is about to go positive. Look half a cycle later.';
+		}, 500);
+		return () => clearTimeout(timer);
+	});
+	$effect(() => {
 		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
 	});
 
@@ -55,12 +74,13 @@
 </script>
 
 <div class="wheel">
-	<svg viewBox="0 0 600 250" role="img" aria-label="A point turning on a wheel at {Math.round(angle)} degrees; its height traces a sine wave. Voltage now {v.toFixed(1)} volts.">
+	<svg viewBox="0 0 600 250" role="img" aria-label="A point turning on a wheel at {Math.round(angle)} degrees; its height traces a sine wave. Voltage now {reading} volts.">
 		<!-- wheel -->
 		<circle cx={CX} cy={CY} r={R} class="rim" />
 		<line x1={CX - R - 10} y1={CY} x2={X1 + 6} y2={CY} class="axis" />
 		<path d={arc} class="arc" />
-		<text x={CX + 40 * Math.cos(rad(angle / 2))} y={CY - 40 * Math.sin(rad(angle / 2)) + 4} class="small-t" text-anchor="middle">{Math.round(angle)}°</text>
+		<!-- below the wheel: inside it the label would sit under the turning arm -->
+		<text x={CX} y={Y(-1) + 26} class="small-t" text-anchor="middle">angle {Math.round(angle)}°</text>
 		<line x1={CX} y1={CY} x2={px} y2={py} class="arm" />
 		<line x1={px} y1={py} x2={px} y2={CY} class="drop" />
 		<!-- wave -->
@@ -79,7 +99,10 @@
 	</svg>
 
 	<div class="row controls">
-		<button class="btn small primary" onclick={() => (playing = !playing)} aria-pressed={playing}>{playing ? '❚❚ Pause' : '▶ Turn the wheel'}</button>
+		<button class="btn small primary" onclick={() => {
+			playing = !playing;
+			moved = true;
+		}} aria-pressed={playing}>{playing ? '❚❚ Pause' : '▶ Turn the wheel'}</button>
 		<label class="ang">
 			<span class="small">Angle</span>
 			<input
@@ -88,13 +111,16 @@
 				max="360"
 				step="0.5"
 				bind:value={angle}
-				oninput={() => (playing = false)}
+				oninput={() => {
+					playing = false;
+					moved = true;
+				}}
 				aria-label="Angle in degrees"
 			/>
 		</label>
 		<div class="read">
 			<span class="k">Voltage now</span>
-			<span class="v mono">{v >= 0 ? '+' : '−'}{Math.abs(v).toFixed(1)} V</span>
+			<span class="v mono">{reading} V</span>
 		</div>
 	</div>
 	<p class="small dir">
@@ -107,6 +133,7 @@
 		{/if}
 	</p>
 
+	<p class="small note" aria-live="polite">{note}</p>
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
 			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
@@ -205,6 +232,11 @@
 	}
 	.dir {
 		margin: 0.4rem 0 0;
+	}
+	.note {
+		margin: 0.4rem 0 0;
+		color: var(--bad);
+		font-weight: 600;
 	}
 	.missions {
 		list-style: none;

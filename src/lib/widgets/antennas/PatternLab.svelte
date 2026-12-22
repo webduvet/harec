@@ -107,15 +107,21 @@
 	let achieved = $state<Record<string, boolean>>({});
 	$effect(() => {
 		const t: Record<string, boolean> = {
-			broadside: ant === 'hdip' && wire === 'ew' && (dir === 0 || dir === 180),
+			broadside: ant === 'hdip' && wire === 'ew' && (dir === 0 || dir === 180) && db(elev, dir) > -30,
 			thirty: ant === 'hdip' && h === 0.5 && Math.abs(elev - 30) <= 3,
 			low: ant === 'hdip' && h === 1 && Math.abs(elev - 14.5) <= 3,
 			omni: ant === 'vdip'
 		};
-		for (const k of Object.keys(t)) if (t[k] && !achieved[k]) achieved[k] = true;
-		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
+		// the cursor missions count only once the cursor rests, so dragging past an angle does not tick them off
+		const settle = setTimeout(() => {
+			for (const k of Object.keys(t)) if (t[k] && !achieved[k]) achieved[k] = true;
+			if (MISSIONS.every((m) => achieved[m.id])) w.complete();
+		}, 450);
+		return () => clearTimeout(settle);
 	});
 
+	/** broadside was clicked, but at an elevation where nothing leaves at all */
+	const gap = $derived(!achieved.broadside && ant === 'hdip' && wire === 'ew' && (dir === 0 || dir === 180) && db(elev, dir) <= -30);
 	const note = $derived.by(() => {
 		if (ant === 'iso') return 'Isotropic: equally strong in every direction, a perfect sphere. True, but it can’t be built: it is the imaginary yardstick every real antenna is compared with.';
 		if (ant === 'vdip') return 'A vertical dipole: the same doughnut stood on end. Equal all round the compass, strongest towards the horizon, nothing straight up.';
@@ -206,6 +212,7 @@
 			<p class="small mono dirread" aria-live="polite">
 				{#if dir !== null && dirDb !== null}Towards {dirName(dir)}, {elev}° up: {dbText(dirDb)}{:else}Click a direction to measure it.{/if}
 			</p>
+			{#if gap}<p class="small gap" aria-live="polite">Right way, wrong angle: almost nothing leaves at {elev}° up. Move the elevation cursor to where the lobe is.</p>{/if}
 		</figure>
 	</div>
 	<p class="small note" aria-live="polite">{note}</p>
@@ -345,6 +352,12 @@
 	}
 	.dirread {
 		margin: 0.2rem 0 0;
+	}
+	.gap {
+		margin: 0;
+		background: var(--info-soft);
+		padding: 0.35rem 0.55rem;
+		border-radius: 6px;
 	}
 	.note {
 		background: var(--info-soft);

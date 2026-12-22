@@ -5,6 +5,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import RegionSorter from '#lib/widgets/regulations/RegionSorter.svelte';
 	import OnAirJudge from '#lib/widgets/regulations/OnAirJudge.svelte';
 	import RightOfWay from '#lib/widgets/regulations/RightOfWay.svelte';
@@ -48,11 +49,11 @@
 		and communication technologies. Its <b>Radio Regulations</b> are a worldwide treaty: legal and technical rules for <i>every</i> user of radio,
 		whether a government, an airline, a mobile phone company or you. They fill four volumes, and anyone can download them free.
 	</p>
-	<p>Two chains connect you to the ITU. Rules and recommendations flow down one; the amateurs’ voice flows up the other:</p>
+	<p>Two chains connect you to the <Abbr t="ITU" />. Rules and recommendations flow down one; the amateurs’ voice flows up the other:</p>
 	<div class="ladders">
 		<div class="ladder">
 			<p class="lh">Who makes the rules</p>
-			<div class="rung"><b><Abbr t="ITU" /></b><span>worldwide rules, part of the UN</span></div>
+			<div class="rung"><b><Abbr t="ITU" /></b><span>worldwide rules, part of the <Abbr t="UN" /></span></div>
 			<p class="arrow" aria-hidden="true">↓ world rules</p>
 			<div class="rung"><b><Abbr t="CEPT" /></b><span>European agreements (more in a later block)</span></div>
 			<p class="arrow" aria-hidden="true">↓ recommends</p>
@@ -62,7 +63,7 @@
 		</div>
 		<div class="ladder">
 			<p class="lh">Who speaks for amateurs</p>
-			<div class="rung"><b>ITU conferences</b><span>where the rules are changed</span></div>
+			<div class="rung"><b><Abbr t="ITU" /> conferences</b><span>where the rules are changed</span></div>
 			<p class="arrow" aria-hidden="true">↑ voice</p>
 			<div class="rung"><b><Abbr t="IARU" /></b><span>all the national societies together</span></div>
 			<p class="arrow" aria-hidden="true">↑ voice</p>
@@ -73,21 +74,21 @@
 	</div>
 	<p>
 		The <b>International Amateur Radio Union</b> (<Abbr t="IARU" />) is the worldwide federation of national amateur radio societies. It takes
-		part in the ITU’s decision-making to defend the amateur bands, which are valuable and always wanted by businesses with deep pockets. But the
-		IARU is <b>not</b> a regulator: it makes no laws and issues no licences. It is the amateurs’ voice. (It also publishes band plans, a
+		part in the <Abbr t="ITU" />’s decision-making to defend the amateur bands, which are valuable and always wanted by businesses with deep pockets. But the
+		<Abbr t="IARU" /> is <b>not</b> a regulator: it makes no laws and issues no licences. It is the amateurs’ voice. (It also publishes band plans, a
 		voluntary guide to who uses which part of each band: the <a href="/learn/bandplans">Band Plans</a> module covers them.)
 	</p>
 	<Callout kind="ireland">
 		<p>
-			Ireland’s regulator is <Abbr t="ComReg" />, which sets the exam and issues amateur licences and the HAREC certificate (the <Abbr t="IRTS" /> runs the exam sittings for it). Ireland’s national society, the
-			<Abbr t="IRTS" />, is the Irish member of IARU Region 1. It speaks up for Irish amateurs abroad through the IARU, and at home with ComReg
+			Ireland’s regulator is <Abbr t="ComReg" />, which sets the exam and issues amateur licences and the <Abbr t="HAREC" /> certificate (the <Abbr t="IRTS" /> runs the exam sittings for it). Ireland’s national society, the
+			<Abbr t="IRTS" />, is the Irish member of <Abbr t="IARU" /> Region 1. It speaks up for Irish amateurs abroad through the <Abbr t="IARU" />, and at home with <Abbr t="ComReg" />
 			and others, to defend what amateurs may do and to win more.
 		</p>
 	</Callout>
 	<Drill title="What’s inside the Radio Regulations?">
 		<p>
 			Volume 1 holds the <b>Articles</b>, the rules themselves. Volume 2 has the <b>Appendices</b> (detailed tables), Volume 3 the resolutions
-			and recommendations adopted by conferences, and Volume 4 other ITU recommendations that the rules refer to. A few you’ll meet in this
+			and recommendations adopted by conferences, and Volume 4 other <Abbr t="ITU" /> recommendations that the rules refer to. A few you’ll meet in this
 			module:
 		</p>
 		<ul>
@@ -99,13 +100,13 @@
 	</Drill>
 	<Drill title="Older than radio" level="rabbit">
 		<p>
-			The ITU began in 1865 as the International Telegraph Union, decades before anyone sent a radio signal: it was set up so that telegrams could
+			The <Abbr t="ITU" /> began in 1865 as the International Telegraph Union, decades before anyone sent a radio signal: it was set up so that telegrams could
 			cross borders. Today a <b>World Radiocommunication Conference</b> (<Abbr t="WRC" />) meets every few years to update the Radio Regulations.
-			That is where amateur bands are won or lost, and why the IARU sends a team.
+			That is where amateur bands are won or lost, and why the <Abbr t="IARU" /> sends a team.
 		</p>
 	</Drill>
 	<Callout kind="exam">
-		<p>ITU = the worldwide rule-maker (a UN agency). IARU = the amateurs’ voice, not a law-maker. Mixing those two up is the classic trap.</p>
+		<p><Abbr t="ITU" /> = the worldwide rule-maker (a <Abbr t="UN" /> agency). <Abbr t="IARU" /> = the amateurs’ voice, not a law-maker. Mixing those two up is the classic trap.</p>
 	</Callout>
 	<Check qid="rg-itu-what" />
 </Block>
@@ -133,7 +134,7 @@
 	</ul>
 	<p>
 		Notice the traps: the Regions don’t follow the continents. Kazakhstan and Siberia are in Asia but in Region 1. Greenland belongs to Denmark but
-		sits in Region 2. Iran is in the Middle East but in Region 3. The <Abbr t="IARU" /> borrowed the idea for its own work, so you’ll also hear of IARU
+		sits in Region 2. Iran is in the Middle East but in Region 3. The <Abbr t="IARU" /> borrowed the idea for its own work, so you’ll also hear of <Abbr t="IARU" />
 		Regions 1, 2 and 3.
 	</p>
 	<Widget id="region-sorter" title="Sort the world into Regions" challenge="Finish a deck of 12 places with at most 2 misses, without peeking.">
@@ -148,14 +149,14 @@
 			together in Region 1, so Region 1 stretches all the way to the Pacific Ocean, just across the water from Alaska in Region 2.
 		</p>
 	</Drill>
-	<Callout kind="ireland"><p>Ireland is in Region 1 of the ITU and Region 1 of the IARU.</p></Callout>
+	<Callout kind="ireland"><p>Ireland is in Region 1 of the <Abbr t="ITU" /> and Region 1 of the <Abbr t="IARU" />.</p></Callout>
 	<Callout kind="exam"><p>Expect “Which Region is … in?”, often with a trap country: Kazakhstan, Mongolia, Iraq, Iran or Greenland.</p></Callout>
 	<Check qid="rg-region-trap" />
 </Block>
 
 <Block id="amateur-service" title="What the amateur service is for" gist="Self-training, talking to each other and technical experiments, done by licensed people out of personal interest and never for money." ref="§20.3">
 	<p>
-		The <Abbr t="ITU" /> sorts radio users into <b>services</b> by what they do: broadcasting (radio and TV for the public), maritime (ships), aeronautical
+		The <Abbr t="ITU" /> sorts radio users into <b>services</b> by what they do: broadcasting (radio and <Abbr t="TV" /> for the public), maritime (ships), aeronautical
 		(aircraft), mobile, fixed (permanent links between two points) and many more. Ours is the <b>amateur service</b>. The Radio Regulations give it
 		three purposes:
 	</p>
@@ -207,7 +208,7 @@
 	</p>
 	<p>
 		Wait: isn’t Morse a code? It is, and so are digital modes such as <Abbr t="FT8" />, where a computer sends and decodes short messages. But these
-		are <b>public</b> codes: anyone can learn Morse, and the FT8 software is free. That is fine. What is banned is encoding to keep your meaning
+		are <b>public</b> codes: anyone can learn Morse, and the <Abbr t="FT8" /> software is free. That is fine. What is banned is encoding to keep your meaning
 		secret.
 	</p>
 	<Callout kind="analogy">
@@ -231,14 +232,14 @@
 	</Drill>
 	<Callout kind="ireland">
 		<p>
-			ComReg encourages amateurs to help with communications in emergencies and natural disasters. The <b>Amateur Radio Emergency Network</b>
+			<Abbr t="ComReg" /> encourages amateurs to help with communications in emergencies and natural disasters. The <b>Amateur Radio Emergency Network</b>
 			(<Abbr t="AREN" />), run by the <Abbr t="IRTS" /> with <Abbr t="ComReg" />, is a voluntary network that can pass messages for designated
 			services such as the ambulance and fire services, An Garda Síochána, the Irish Coast Guard, Civil Defence and Mountain Rescue. The
 			<a href="/learn/emergency">Distress & Emergency</a> module covers this properly.
 		</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>“Which is NOT allowed?” The answer is usually encryption (codes that hide your meaning), money, or broadcasting to the public. Public modes such as Morse and FT8 are fine.</p>
+		<p>“Which is NOT allowed?” The answer is usually encryption (codes that hide your meaning), money, or broadcasting to the public. Public modes such as Morse and <Abbr t="FT8" /> are fine.</p>
 	</Callout>
 	<Check qid="rg-encode" />
 </Block>
@@ -246,7 +247,7 @@
 <Block id="allocations" title="Primary and secondary: who has right of way" gist="Each band is shared out to services as primary or secondary. Primary users have priority. Secondary users must not interfere with them and must accept interference from them." ref="§20.5">
 	<p>
 		A <b>band</b> is a stretch of frequencies, for example from 10.100 to 10.150 MHz. Amateurs also name bands by length in metres (that one is
-		the “30 m band”); <a href="/learn/ac-signals#wavelength">AC &amp; Sine Waves: Wavelength</a> explains why.
+		the “30 m band”); <a href="/learn/ac-signals#wavelength"><AbbrText text="AC & Sine Waves: Wavelength" interactive={false} /></a> explains why.
 	</p>
 	<p>
 		The <Abbr t="ITU" /> <b>allocates</b> each band to one or more services, and gives each service a <b>status</b>:
@@ -257,8 +258,8 @@
 			interference is interference that puts a safety service at risk, or that seriously spoils or keeps interrupting another service.)
 		</li>
 		<li>
-			<b>Secondary:</b> must not cause harmful interference to primary users, and cannot claim protection from them. You may still use the band
-			freely: you just give way.
+			<b>Secondary:</b> must not cause harmful interference to primary users, and cannot claim protection from them. You are still allowed on the
+			band: you just give way.
 		</li>
 		<li><b>Primary shared:</b> amateurs and another service are both primary, on an equal footing.</li>
 	</ul>
@@ -280,7 +281,7 @@
 	<Callout kind="memory"><p>5, 10, 50, 70: the secondary four.</p></Callout>
 	<Callout kind="ireland">
 		<p>
-			<Abbr t="ComReg" /> licenses amateurs to operate within these ITU allocations, in Ireland and, on some frequencies, in Irish territorial waters. The Irish
+			<Abbr t="ComReg" /> licenses amateurs to operate within these <Abbr t="ITU" /> allocations, in Ireland and, on some frequencies, in Irish territorial waters. The Irish
 			licence is the one with 5, 10, 50 and 70 MHz secondary and all the other exam bands primary.
 		</p>
 	</Callout>
@@ -302,7 +303,10 @@
 	<div class="fig wide-only">{@html ways}</div>
 	<div class="fig narrow-only">{@html waysNarrow}</div>
 	<ul>
-		<li>Switch it on and off: Morse code, known as <Abbr t="CW" />. Like flashing the torch.</li>
+		<li>
+			Switch it on and off: Morse code, known as <Abbr t="CW" />. Like flashing the torch. (On and off is the most extreme change of strength, so
+			the code below files it under amplitude.)
+		</li>
 		<li>Vary its strength, its <b>amplitude</b>: amplitude modulation, <Abbr t="AM" />. Like dimming the torch up and down.</li>
 		<li>Vary its <b>frequency</b>: frequency modulation, <Abbr t="FM" />. Like changing the torch’s colour.</li>
 		<li>
@@ -313,13 +317,13 @@
 	</ul>
 	<p>
 		When you change a carrier’s strength with your voice, the signal spreads a little either side of the carrier frequency, into two
-		<b>sidebands</b>. Each sideband is a complete copy of your voice, and the carrier itself carries no information. So AM sends your voice
+		<b>sidebands</b>. Each sideband is a complete copy of your voice, and the carrier itself carries no information. So <Abbr t="AM" /> sends your voice
 		twice plus a carrier. <b>Single sideband</b> (<Abbr t="SSB" />) sends just one sideband and removes (suppresses) the carrier: narrower and
-		far more efficient. That is why SSB is the everyday voice mode on the long-distance bands.
+		far more efficient. That is why <Abbr t="SSB" /> is the everyday voice mode on the long-distance bands.
 	</p>
 	<div class="fig wide-only">{@html sidebands}</div>
 	<div class="fig narrow-only">{@html sidebandsNarrow}</div>
-	<Callout kind="analogy"><p>AM posts two identical copies of your letter plus a heavy empty box. SSB posts one copy.</p></Callout>
+	<Callout kind="analogy"><p><Abbr t="AM" /> posts two identical copies of your letter plus a heavy empty box. <Abbr t="SSB" /> posts one copy.</p></Callout>
 	<p>
 		The message itself can be <b>analogue</b>, like your voice, which varies smoothly, or <b>digital</b>, made of 1s and 0s. Digital data can key
 		the carrier directly, or it can first be turned into audio tones, a <b>subcarrier</b>, which are then fed into the radio’s microphone input.
@@ -377,7 +381,7 @@
 	<ul>
 		<li>A designator describes the <b>signal</b>, not the transmitter. One radio can send A1A, J3E and F3E.</li>
 		<li>
-			Licences use designators to say which signals are allowed on which frequencies, and they remove ambiguity: “AM” on its own could mean A3E or
+			Licences use designators to say which signals are allowed on which frequencies, and they remove ambiguity: “<Abbr t="AM" />” on its own could mean A3E or
 			J3E, but the designator can’t be misread.
 		</li>
 	</ul>
@@ -399,8 +403,8 @@
 	</Drill>
 	<Drill title="The full code" level="rabbit">
 		<p>
-			Designators can start with the signal’s bandwidth: <span class="mono">2K70J3E</span> is SSB voice 2.7 kHz wide, and
-			<span class="mono">16K0F3E</span> is FM voice 16 kHz wide (as used on 70 cm; on 2 m it is <span class="mono">11K0F3E</span>). The ITU’s full list also has many more letters, such as
+			Designators can start with the signal’s bandwidth: <span class="mono">2K70J3E</span> is <Abbr t="SSB" /> voice 2.7 kHz wide, and
+			<span class="mono">16K0F3E</span> is <Abbr t="FM" /> voice 16 kHz wide (as used on 70 cm; on 2 m it is <span class="mono">11K0F3E</span>). The <Abbr t="ITU" />’s full list also has many more letters, such as
 			<span class="mono">N0N</span> for a plain, unmodulated carrier. None of that is on the exam.
 		</p>
 	</Drill>
@@ -419,7 +423,7 @@
 
 <Block id="identification" title="Say who you are" gist="Every amateur station must send its call sign at short intervals while transmitting, so that anyone listening can tell who is on the air." ref="§20.7">
 	<p>
-		A <b>call sign</b> is your station’s unique on-air name, issued with your licence. It starts with letters that show the country (EI for
+		A <b>call sign</b> is your station’s unique on-air name, issued with your licence. It starts with a prefix that shows the country (EI for
 		Ireland), then a digit, then your own letters: for example EI6XYZ. Add <b>/M</b> when you operate from a vehicle (mobile), or <b>/MM</b> from a
 		boat (maritime mobile). The <a href="/learn/phonetics-callsigns">Call Signs</a> module covers the full rules.
 	</p>
@@ -441,7 +445,8 @@
 	<p>Take your radio abroad, or onto a ship in international waters, and you are under other rules: what is fine at home may not be fine there.</p>
 	<Callout kind="ireland">
 		<p>
-			Ireland adds a 30-minute rule for /M and /MM stations, which also send their location. You’ll learn it, and why Ireland has no /P, in
+			Ireland adds a rule for /M and /MM stations: besides your call sign, send your location at the start and end of each contact, or every
+			30 minutes, whichever is more frequent. There is more, including why Ireland has no /P (portable) suffix, in
 			<a href="/learn/licence#land-mobile">On the road: /M</a>.
 		</p>
 	</Callout>
@@ -453,26 +458,26 @@
 	<p>
 		<Abbr t="CEPT" />, the European Conference of Postal and Telecommunications Administrations, is a club of European regulators. They agree
 		common arrangements, from post to phones to radio, so that the rules line up across borders, and they keep in close touch with the
-		<Abbr t="ITU" /> and the <Abbr t="IARU" />. CEPT’s <Abbr t="ECC" /> (Electronic Communications Committee) wrote two recommendations that make
+		<Abbr t="ITU" /> and the <Abbr t="IARU" />. <Abbr t="CEPT" />’s <Abbr t="ECC" /> (Electronic Communications Committee) wrote two recommendations that make
 		amateur radio portable:
 	</p>
 	<div class="purposes two">
 		<div class="card flat">
-			<p class="eyebrow"><Abbr t="T/R 61-01" />: the CEPT licence</p>
+			<p class="eyebrow"><Abbr t="T/R 61-01" />: the <Abbr t="CEPT" /> licence</p>
 			<p>Operate during <b>short visits</b> to other participating countries, without getting an individual temporary licence there.</p>
 		</div>
 		<div class="card flat">
 			<p class="eyebrow"><Abbr t="T/R 61-02" />: the <Abbr t="HAREC" /></p>
 			<p>
-				Pass an exam to the HAREC standard in one country, and use the certificate to get a licence in another participating country where you
+				Pass an exam to the <Abbr t="HAREC" /> standard in one country, and use the certificate to get a licence in another participating country where you
 				have a <b>permanent address</b>. (This course trains you for exactly that exam.)
 			</p>
 		</div>
 	</div>
 	<p>
-		These are <b>recommendations</b>, not laws. CEPT only recommends; each country decides whether to adopt one, both or neither. Some countries
+		These are <b>recommendations</b>, not laws. <Abbr t="CEPT" /> only recommends; each country decides whether to adopt one, both or neither. Some countries
 		outside Europe have adopted T/R 61-01 too, including Australia, Canada, Israel, New Zealand, Peru, South Africa and the USA. The USA adopted
-		only T/R 61-01: you may visit and operate, but your HAREC won’t get you a US licence.
+		only T/R 61-01: you may visit and operate, but your <Abbr t="HAREC" /> won’t get you a US licence.
 	</p>
 	<Callout kind="analogy">
 		<p>
@@ -483,19 +488,19 @@
 	<Callout kind="memory"><p>-01 = the visit (a short trip). -02 = the certificate (to stay).</p></Callout>
 	<Drill title="Who has adopted what?">
 		<p>
-			Most CEPT countries have adopted both recommendations. A few have adopted only one, or neither, and a handful of countries outside Europe
+			Most <Abbr t="CEPT" /> countries have adopted both recommendations. A few have adopted only one, or neither, and a handful of countries outside Europe
 			have adopted T/R 61-01. Because each country decides for itself, and the lists change, always check the current situation with the country’s
 			regulator before relying on either.
 		</p>
 	</Drill>
 	<Callout kind="ireland">
 		<p>
-			<Abbr t="ComReg" />’s exam meets the HAREC standard, and when you pass, ComReg issues your HAREC certificate. Ireland issues two classes of amateur
-			licence, Class 1 and Class 2 (the <a href="/learn/licence">Licence</a> module explains them). Both are CEPT licences and count as equivalent
+			<Abbr t="ComReg" />’s exam meets the <Abbr t="HAREC" /> standard, and when you pass, <Abbr t="ComReg" /> issues your <Abbr t="HAREC" /> certificate. Ireland issues two classes of amateur
+			licence, Class 1 and Class 2 (the <a href="/learn/licence">Licence</a> module explains them). Both are <Abbr t="CEPT" /> licences and count as equivalent
 			under T/R 61-01.
 		</p>
 	</Callout>
-	<Callout kind="exam"><p>61-01 ↔ visiting. 61-02 ↔ HAREC, the exam certificate. And remember the USA: 61-01 yes, 61-02 no.</p></Callout>
+	<Callout kind="exam"><p>61-01 ↔ visiting. 61-02 ↔ <Abbr t="HAREC" />, the exam certificate. And remember the USA: 61-01 yes, 61-02 no.</p></Callout>
 	<Check qid="rg-6101-what" />
 	<Check qid="rg-usa-6102" />
 </Block>
@@ -526,7 +531,7 @@
 	<p>
 		The limits of your own licence still apply as well. In practice: if the host doesn’t allow a band, you don’t use it there, even though your
 		home licence includes it. If the host’s power limit is lower than yours, the host’s limit applies (power is measured in watts:
-		<a href="/learn/electricity#power">power</a>); if it is higher, your own limit still holds. In most countries a CEPT licence counts as the
+		<a href="/learn/electricity#power">power</a>); if it is higher, your own limit still holds. In most countries a <Abbr t="CEPT" /> licence counts as the
 		host’s highest licence class, within those conditions.
 	</p>
 	<Callout kind="analogy">
@@ -540,16 +545,16 @@
 	</Widget>
 	<Drill title="Do your homework">
 		<p>
-			Before you pack the radio, check the host country’s regulator for its CEPT arrangements: bands, modes, power limits, how long a visit may last,
+			Before you pack the radio, check the host country’s regulator for its <Abbr t="CEPT" /> arrangements: bands, modes, power limits, how long a visit may last,
 			and the call-sign prefix to use. The <Abbr t="IARU" /> Region 1 “operating abroad” pages are a good starting point, and national societies keep lists
 			too.
 		</p>
 	</Drill>
 	<Callout kind="ireland">
-		<p>A few countries give holders of an Irish Class 1 licence extra privileges beyond <Abbr t="T/R 61-01" />. Research the country you plan to visit to find out.</p>
+		<p>A few countries may still give holders of an Irish Class 1 licence extra privileges beyond <Abbr t="T/R 61-01" />. Research the country you plan to visit to find out.</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>Usually up to 3 months; the host’s rules on bands and power; no protection from interference. A CEPT licence is not a residence permit: moving there means a local licence, using <Abbr t="HAREC" />.</p>
+		<p>Usually up to 3 months; the host’s rules on bands and power; no protection from interference. A <Abbr t="CEPT" /> licence is not a residence permit: moving there means a local licence, using <Abbr t="HAREC" />.</p>
 	</Callout>
 	<Check qid="rg-visit-rules" />
 </Block>
@@ -568,8 +573,8 @@
 	</p>
 	<p>
 		<b>Regional indicators:</b> some countries want you to show the region too. Use them where a country asks, even if T/R 61-01 doesn’t show
-		them. The UK and the nearby Crown Dependencies (the Isle of Man, Jersey and Guernsey) each have their own prefix, and <Abbr t="CEPT" />
-		visitors use the <b>M</b> forms, not the G or 2 forms that UK licensees also use:
+		them. Each part of the UK, and each of the nearby Crown Dependencies (the Isle of Man, Jersey and Guernsey), has its own prefix, and
+		<Abbr t="CEPT" /> visitors use the <b>M</b> forms, not the G or 2 forms that UK licensees also use:
 	</p>
 	<table class="uk">
 		<thead><tr><th>Where</th><th>Visitor prefix</th><th>Also seen (UK licensees)</th></tr></thead>
@@ -604,7 +609,7 @@
 	</Widget>
 	<Drill title="USA and Canada, and changing rules" level="rabbit">
 		<p>
-			The USA and Canada each publish their regional indicators for every state and province in T/R 61-01. Confusingly, Canadians visiting the USA
+			T/R 61-01 lists the regional indicator for every US state and Canadian province. Confusingly, Canadians visiting the USA
 			keep the Canadian habit of putting the indicator after the call. And rules change: in 2024 the UK regulator, <Abbr t="Ofcom" />, was reviewing how
 			regional indicators are used, so always check the current rules before you travel.
 		</p>

@@ -172,7 +172,7 @@ export interface Dielectric {
 export const COAX_DIELECTRICS: Dielectric[] = [
 	{ id: 'pe', name: 'solid polyethylene', er: 2.25 },
 	{ id: 'foam', name: 'foam polyethylene', er: 1.5 },
-	{ id: 'ptfe', name: 'PTFE', er: 2.1 },
+	{ id: 'ptfe', name: 'PTFE (Teflon)', er: 2.1 },
 	{ id: 'air', name: 'air (with a few spacers)', er: 1.0 }
 ];
 

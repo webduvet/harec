@@ -5,6 +5,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import ReplyCoach from '#lib/widgets/operating/ReplyCoach.svelte';
 	import FixTheOver from '#lib/widgets/operating/FixTheOver.svelte';
 	import HiddenStation from '#lib/widgets/operating/HiddenStation.svelte';
@@ -49,7 +50,7 @@
 	<p>The amateur code of conduct boils down to four attitudes. You’ll see each of them again and again in this module.</p>
 	<ul>
 		<li>
-			<b>Friendly spirit.</b> The person at the other end is a fellow amateur, a friend you haven’t met yet who happens to live far away. Treat
+			<b>Friendly spirit</b> (also called social feeling). The person at the other end is a fellow amateur, a friend you haven’t met yet who happens to live far away. Treat
 			them like a guest in your home.
 		</li>
 		<li>
@@ -103,7 +104,7 @@
 	</Callout>
 	<Drill title="Where these rules come from" level="deeper">
 		<p>
-			Nobody passed a law about manners on the air. The IARU guide is more like a family recipe book: operators tried things out for
+			Nobody passed a law about manners on the air. The <Abbr t="IARU" /> guide is more like a family recipe book: operators tried things out for
 			generations, kept what worked and wrote it down for the next lot. Its procedures line up with the <Abbr t="ITU" />’s own advice for
 			radio operators, so the habits you learn here work all over the world. Amateurs agreed on it, and amateurs keep it alive.
 		</p>
@@ -120,7 +121,7 @@
 		<thead><tr><th>Ham word</th><th>Means</th></tr></thead>
 		<tbody>
 			{#each HAM_WORDS as h (h.term)}
-				<tr><td class="mono term">{h.term}</td><td>{h.meaning}</td></tr>
+				<tr><td class="mono term">{#if h.term === '73'}<Abbr t="73" />{:else}<AbbrText text={h.term} />{/if}</td><td>{h.meaning}</td></tr>
 			{/each}
 		</tbody>
 	</table>
@@ -145,7 +146,7 @@
 	<h3>Words to leave out</h3>
 	<ul>
 		<li>
-			<b><Abbr t="CB" /> slang.</b> “Ten-four”, “what’s your twenty” and other CB codes aren’t amateur radio. Many hams won’t understand them,
+			<b><Abbr t="CB" /> slang.</b> “Ten-four”, “what’s your twenty” and other <Abbr t="CB" /> codes aren’t amateur radio. Many hams won’t understand them,
 			and some mean something different here.
 		</li>
 		<li>
@@ -191,8 +192,8 @@
 	</Drill>
 	<Drill title="Contest spelling chaos" level="rabbit">
 		<p>
-			In big international contests you’ll hear operators mixing national spelling words with the ITU ones. Learn to recognise them, but don’t
-			copy them: the ITU words are the ones everybody understands.
+			In big international contests you’ll hear operators mixing national spelling words with the <Abbr t="ITU" /> ones. Learn to recognise them, but don’t
+			copy them: the <Abbr t="ITU" /> words are the ones everybody understands.
 		</p>
 	</Drill>
 	<Check qid="op-73" />
@@ -201,14 +202,14 @@
 
 <Block id="topics" title="What to talk about (and what not)" gist="Chat about radio and your own life, but never advertise, broadcast, or bring up religion, politics, insults or rude jokes." ref="§29.2">
 	<p>
-		A QSO is like a phone call on speaker in a crowded café. Your partner hears you, and so does everyone who happens to tune past. So what is
+		A <Abbr t="QSO" /> is like a phone call on speaker in a crowded café. Your partner hears you, and so does everyone who happens to tune past. So what is
 		fair game?
 	</p>
 	<h3>What the rules allow</h3>
 	<p>
-		The ITU Radio Regulations (Article 25, which you met in <a href="/learn/regulations#permitted">regulations</a>) say that amateurs in
+		The <Abbr t="ITU" /> Radio Regulations (Article 25, which you met in <a href="/learn/regulations#permitted">regulations</a>) say that amateurs in
 		different countries may talk about <b>amateur radio itself</b> and make <b>remarks of a personal character</b>: your weekend, the weather,
-		your new antenna, your dog. Inside one country the ITU sets no topic limits, but national rules can. Two hard limits apply everywhere:
+		your new antenna, your dog. Inside one country the <Abbr t="ITU" /> sets no topic limits, but national rules can. Two hard limits apply everywhere:
 	</p>
 	<ul>
 		<li>
@@ -255,9 +256,9 @@
 	</Callout>
 	<Drill title="Stricter than what you hear" level="deeper">
 		<p>
-			The 3rd edition of the IARU guide says to talk about nothing unrelated to amateur radio. That is stricter than the ITU’s “remarks of a
+			The 3rd edition of the <Abbr t="IARU" /> guide says to talk about nothing unrelated to amateur radio. That is stricter than the <Abbr t="ITU" />’s “remarks of a
 			personal character”, and the wording is being revised. Some countries also limit topics more tightly than you are used to: they apply
-			the ITU’s limit (radio matters plus personal remarks) to every contact, even inside the country. So when you operate abroad, check the
+			the <Abbr t="ITU" />’s limit (radio matters plus personal remarks) to every contact, even inside the country. So when you operate abroad, check the
 			host country’s rules.
 		</p>
 	</Drill>
@@ -266,7 +267,7 @@
 
 <Block id="qso" title="Taking turns: how a QSO works" gist="A QSO is a conversation in turns called overs. Say their call first, then yours. Identify often, keep overs short, and pause before you reply." ref="§29.1">
 	<p>
-		A QSO can start in three ways: you call CQ, you answer someone else’s CQ, or you call a station just as it finishes another contact.
+		A QSO can start in three ways: you call <Abbr t="CQ" />, you answer someone else’s <Abbr t="CQ" />, or you call a station just as it finishes another contact.
 	</p>
 	<h3>One at a time</h3>
 	<p>
@@ -297,12 +298,12 @@
 	</p>
 	<ul>
 		<li>Phone: <span class="mono">K2WQV from EI4QXZ</span>, or simply <span class="mono">K2WQV EI4QXZ</span></li>
-		<li>Morse: <span class="mono">K2WQV <Abbr t="DE" /> EI4QXZ</span> (DE means “from”)</li>
+		<li>Morse: <span class="mono">K2WQV <Abbr t="DE" /> EI4QXZ</span> (<Abbr t="DE" /> means “from”)</li>
 	</ul>
 
 	<h3>How often to identify</h3>
 	<p>
-		The ITU asks for your call sign at short intervals (<a href="/learn/regulations#identification">regulations</a>), and some countries pin
+		The <Abbr t="ITU" /> asks for your call sign at short intervals (<a href="/learn/regulations#identification">regulations</a>), and some countries pin
 		that down to at least every 5 minutes. A good habit everywhere: give your call at the start and end of every transmission, and often in
 		between.
 	</p>
@@ -326,7 +327,7 @@
 
 	<h3>Saying goodbye</h3>
 	<p>
-		To finish, thank them and say 73. In Morse, <Abbr t="SK" /> (written <span class="mono">&lt;SK&gt;</span>, two letters run together) marks
+		To finish, thank them and say <Abbr t="73" />. In Morse, <Abbr t="SK" /> (written <span class="mono">&lt;SK&gt;</span>, two letters run together) marks
 		the end of the contact. If you’re switching off and don’t want new callers, add <Abbr t="CL" /> (closing down) or <Abbr t="QRT" />:
 		<span class="mono"><Abbr t="TNX / TU" text="TU" /> 73 &lt;SK&gt; CL</span> (TU is “thank you”).
 	</p>
@@ -334,7 +335,7 @@
 		<p>Join a club and listen to experienced operators while you study. It’s the fastest way to learn how a QSO flows.</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>“Their call first, then yours” comes up in many forms. So does what K, KN and &lt;SK&gt; mean at the end of a Morse over.</p>
+		<p>“Their call first, then yours” comes up in many forms. So does what K, <Abbr t="KN" /> and &lt;SK&gt; mean at the end of a Morse over.</p>
 	</Callout>
 	<Drill title="Why every 5 minutes in some countries?" level="deeper">
 		<p>
@@ -354,7 +355,7 @@
 <Block id="clear-frequency" title="Is this frequency in use?" gist="Before your first call: check the band plan, listen, ask whether the frequency is in use, ask again, and only then call." ref="§29.3.1">
 	<p class="big"><b>Always listen before you transmit.</b></p>
 	<p>
-		If you make the first call, a CQ or a call to a friend, picking a frequency that disturbs nobody is <i>your</i> job. Here is the routine:
+		If you make the first call, a <Abbr t="CQ" /> or a call to a friend, picking a frequency that disturbs nobody is <i>your</i> job. Here is the routine:
 	</p>
 	<ol class="steps">
 		<li>
@@ -364,7 +365,7 @@
 			<b>Listen carefully.</b> Don’t park right next to another signal. If you hear faint mumbling that sounds like speech, move further away.
 		</li>
 		<li>
-			<b>Ask.</b> On phone: “Is this frequency in use? This is EI4QXZ.” In Morse: <span class="mono"><Abbr t="QRL" />? DE EI4QXZ</span>.
+			<b>Ask.</b> On phone: “Is this frequency in use? This is EI4QXZ.” In Morse: <span class="mono"><Abbr t="QRL" />? <Abbr t="DE" /> EI4QXZ</span>.
 		</li>
 		<li><b>Ask once more</b> if nobody answers, then listen and wait a little.</li>
 		<li><b>Still nothing? Now call.</b></li>
@@ -421,7 +422,7 @@
 	<Drill title="Digital modes too" level="deeper">
 		<p>
 			On <Abbr t="FT8" /> the software’s waterfall (the <Abbr t="SDR" /> picture of a band you met <a href="/learn/dsp-sdr#sdr">earlier</a>)
-			shows every signal in the channel. Pick a clear gap for your signal. FT8 can decode several stations on top of each other, but that’s no excuse to pile on.
+			shows every signal in the channel. Pick a clear gap for your signal. <Abbr t="FT8" /> can decode several stations on top of each other, but that’s no excuse to pile on.
 		</p>
 	</Drill>
 	<Drill title="QRL? with or without your call?" level="rabbit">
@@ -431,7 +432,7 @@
 			follows later:
 		</p>
 		<ul>
-			<li><b>Nobody answers, and you go on to call:</b> your CQ carries your call sign.</li>
+			<li><b>Nobody answers, and you go on to call:</b> your <Abbr t="CQ" /> carries your call sign.</li>
 			<li>
 				<b>Nobody answers, but you change your mind:</b> send <span class="mono">DE EI4QXZ</span> anyway before you leave.
 			</li>
@@ -445,24 +446,24 @@
 </Block>
 
 <Block id="calling" title="Calling CQ, and answering" gist="CQ three times, then DE or from, then your call three times, then K or standing by. Narrow it with DX or a country prefix; use KN for a sked." ref="§29.3.2–29.4">
-	<h3>The CQ: anyone may answer</h3>
+	<h3>The <Abbr t="CQ" />: anyone may answer</h3>
 	<p>
 		<Abbr t="CQ" /> means “calling any station”. It’s like knocking on every door in the street. The recommended format:
 	</p>
 	<ul class="calls">
 		<li><span class="tag">Phone</span> <span class="mono">CQ CQ CQ from EI4QXZ EI4QXZ EI4QXZ, standing by</span></li>
-		<li><span class="tag">Morse</span> <span class="mono">CQ CQ CQ DE EI4QXZ EI4QXZ EI4QXZ K</span></li>
+		<li><span class="tag">Morse</span> <span class="mono">CQ CQ CQ <Abbr t="DE" /> EI4QXZ EI4QXZ EI4QXZ <Abbr t="K" /></span></li>
 	</ul>
-	<p>K at the end of a CQ means “over to you, whoever you are”. “Standing by” does the same job on phone.</p>
+	<p>K at the end of a <Abbr t="CQ" /> means “over to you, whoever you are”. “Standing by” does the same job on phone.</p>
 
 	<h3>Only one country, or only far away</h3>
 	<p>
-		Want only one country? Put its <b>representative prefix</b> after CQ: one prefix that stands for the whole country, even if the country
+		Want only one country? Put its <b>representative prefix</b> after <Abbr t="CQ" />: one prefix that stands for the whole country, even if the country
 		uses several. On phone you can just say the country’s name.
 	</p>
 	<ul class="calls">
 		<li><span class="tag">Morse</span> <span class="mono">CQ JA CQ JA CQ JA DE EI4QXZ EI4QXZ EI4QXZ K</span> (Japan only)</li>
-		<li><span class="tag">Phone</span> <span class="mono">CQ Japan, CQ Japan, from EI4QXZ…</span></li>
+		<li><span class="tag">Phone</span> <span class="mono">CQ Japan CQ Japan CQ Japan from EI4QXZ EI4QXZ EI4QXZ, standing by</span></li>
 	</ul>
 	<p class="small muted cap">Some far-away country prefixes you’ll meet:</p>
 	<ul class="prefixes">
@@ -471,15 +472,15 @@
 	<p>
 		<b><Abbr t="CQ" /> <Abbr t="DX" /></b> asks for distant stations only. On <Abbr t="HF" /> that means another continent; on <Abbr t="VHF" /> and
 		<Abbr t="UHF" />, more than 300 km away. You can add “outside Europe” to make it clear: <span class="mono"
-			>CQ DX outside Europe from EI4QXZ…</span
-		>. Call CQ DX in the parts of the band plan meant for long-distance contacts. If a nearby station answers anyway, be kind: make a quick
-		contact (you might be a new country for them), then call DX again. And the other way round: <b>only answer a CQ DX if you really are DX</b>
+			>CQ DX CQ DX CQ DX outside Europe from EI4QXZ EI4QXZ EI4QXZ, standing by</span
+		>. Call <Abbr t="CQ" /> <Abbr t="DX" /> in the parts of the band plan meant for long-distance contacts. If a nearby station answers anyway, be kind: make a quick
+		contact (you might be a new country for them), then call <Abbr t="DX" /> again. And the other way round: <b>only answer a <Abbr t="CQ" /> <Abbr t="DX" /> if you really are <Abbr t="DX" /></b>
 		for the caller.
 	</p>
 
 	<h3>Calling one station: the sked</h3>
 	<p>
-		A <Abbr t="SKED" /> is an arranged meeting on the air. That’s ringing one friend’s doorbell, not knocking on every door, so never call CQ for
+		A <Abbr t="SKED" /> is an arranged meeting on the air. That’s ringing one friend’s doorbell, not knocking on every door, so never call <Abbr t="CQ" /> for
 		a sked. Call the station by name:
 	</p>
 	<ul class="calls">
@@ -489,10 +490,10 @@
 		</li>
 		<li><span class="tag">Morse</span> <span class="mono">OM3TKX OM3TKX OM3TKX DE EI4QXZ EI4QXZ EI4QXZ KN</span></li>
 	</ul>
-	<p>KN means “only the station I called, please”. K would invite anyone to join in.</p>
+	<p><Abbr t="KN" /> means “only the station I called, please”. K would invite anyone to join in.</p>
 
-	<h3>Answering a CQ</h3>
-	<p>You hear DL7XQ calling CQ. Their call is optional in your answer; yours is not. Any of these is fine:</p>
+	<h3>Answering a <Abbr t="CQ" /></h3>
+	<p>You hear DL7XQ calling <Abbr t="CQ" />. Their call is optional in your answer; yours is not. Any of these is fine:</p>
 	<ul class="calls">
 		<li>
 			<span class="tag">Phone</span>
@@ -504,7 +505,7 @@
 		</li>
 	</ul>
 	<p>
-		One call is enough. Don’t repeat it ten times: the CQ station will read back the call it heard, or send <Abbr t="QRZ" />? (“who is calling
+		One call is enough. Don’t repeat it ten times: the <Abbr t="CQ" /> station will read back the call it heard, or send <Abbr t="QRZ" />? (“who is calling
 		me?”). You know you’ve got through when you hear <i>your</i> call, usually with thanks and a signal report.
 	</p>
 
@@ -516,23 +517,23 @@
 		<p>EI is Ireland’s representative prefix, even though stations on the Irish offshore islands use EJ.</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>A CQ ends with K (or “standing by”). KN means only the called station may answer. A sked call is never a CQ.</p>
+		<p>A <Abbr t="CQ" /> ends with K (or “standing by”). <Abbr t="KN" /> means only the called station may answer. A sked call is never a <Abbr t="CQ" />.</p>
 	</Callout>
 	<Drill title="What about AR and PSE?" level="deeper">
 		<p>
 			You’ll often hear <span class="mono">… &lt;AR&gt; K</span>. <Abbr t="AR" /> means “end of message”, and that’s fine as long as K follows:
-			AR on its own doesn’t invite anyone to reply. <Abbr t="PSE" /> K (“please, over”) is polite, but not part of the recommended format.
+			<Abbr t="AR" /> on its own doesn’t invite anyone to reply. <Abbr t="PSE" /> K (“please, over”) is polite, but not part of the recommended format.
 		</p>
 	</Drill>
 	<Drill title="K or KN?" level="deeper">
 		<p>
-			Many operators send K even where KN would fit, because a third station joining a contact half-way is rare anyway. KN can be sent as two
+			Many operators send K even where <Abbr t="KN" /> would fit, because a third station joining a contact half-way is rare anyway. <Abbr t="KN" /> can be sent as two
 			letters or run together as one prosign. You may also hear <Abbr t="BK" /> (break), used to hand over quickly.
 		</p>
 	</Drill>
 	<Drill title="Why this exact format?" level="rabbit">
 		<p>
-			In 2014 IARU Region 1 tidied up the Morse CQ format so it matches the ITU’s recommendation. Older books and older operators use other
+			In 2014 <Abbr t="IARU" /> Region 1 tidied up the Morse <Abbr t="CQ" /> format so it matches the <Abbr t="ITU" />’s recommendation. Older books and older operators use other
 			versions, so don’t be surprised by them.
 		</p>
 	</Drill>
@@ -542,7 +543,7 @@
 
 <Block id="rst" title="Signal reports: RST" gist="R is readability 1–5, S is strength from your S-meter, T is tone 1–9 for Morse and digital only. Phone reports have two digits, CW three." ref="§29.5">
 	<p>
-		“How am I getting out?” comes up in almost every QSO. The answer is an <Abbr t="RST" /> report: two or three digits, one for each of
+		“How am I getting out?” comes up in almost every <Abbr t="QSO" />. The answer is an <Abbr t="RST" /> report: two or three digits, one for each of
 		<b>R</b>eadability, <b>S</b>trength and <b>T</b>one.
 	</p>
 	<div class="rst-card" role="img" aria-label="An example report, RST 579: readability 5, strength 7, tone 9">
@@ -563,7 +564,7 @@
 
 	<h3>S: strength (read your meter)</h3>
 	<p>
-		Read it straight off your receiver’s S-meter (from <a href="/learn/decibels#in-the-wild">decibels on the air</a>: S1 to S9, 6 dB per
+		Read it straight off your receiver’s S-meter (from <a href="/learn/decibels#in-the-wild">decibels on the air</a>: S1 to S9, 6 <Abbr t="dB" /> per
 		step, then “dB over S9”). If the needle goes past 9, add the extra: “59 plus 20”, also said “20 over 59”. No S-meter? Make an honest estimate.
 	</p>
 	<Callout kind="analogy" title="Loud is not the same as clear">
@@ -588,11 +589,11 @@
 		</tbody>
 	</table>
 	<p>
-		Some digital modes, such as FT8, don’t use RST at all. The software measures the signal’s strength compared with the noise and sends that,
+		Some digital modes, such as <Abbr t="FT8" />, don’t use <Abbr t="RST" /> at all. The software measures the signal’s strength compared with the noise and sends that,
 		in dB: a <Abbr t="SNR" /> report. Negative numbers such as −12 mean the signal is below the noise
-		(<a href="/learn/decibels#ratios">How many times bigger?</a>), which FT8 can still decode
-		(<a href="/learn/modulation#digital-modes">RTTY, FT8 and PSK</a>). Older keyboard modes such as <Abbr t="RTTY" /> and <Abbr t="PSK31" /> still
-		get a normal RST report, T digit and all.
+		(<a href="/learn/decibels#ratios">How many times bigger?</a>), which <Abbr t="FT8" /> can still decode
+		(<a href="/learn/modulation#digital-modes"><AbbrText text="RTTY, FT8 and PSK" interactive={false} /></a>). Older keyboard modes such as <Abbr t="RTTY" /> and <Abbr t="PSK31" /> still
+		get a normal <Abbr t="RST" /> report, T digit and all.
 	</p>
 	<p>
 		Be honest. A realistic report tells the other operator how their station is really working. The exceptions, in contests and pile-ups, come in
@@ -628,7 +629,7 @@
 	</Drill>
 	<Drill title="How big is an S-unit?" level="rabbit">
 		<p>
-			The IARU standard says S9 is 50 µV at the receiver’s input on HF, and 5 µV on VHF and UHF, with each S-unit 6 dB. Many real meters
+			The <Abbr t="IARU" /> standard says S9 is 50 µV at the receiver’s input on <Abbr t="HF" />, and 5 µV on <Abbr t="VHF" /> and <Abbr t="UHF" />, with each S-unit 6 dB. Many real meters
 			aren’t calibrated to it, so never argue over one S-unit. (More in the Receivers module.)
 		</p>
 	</Drill>
@@ -656,8 +657,8 @@
 	</Callout>
 	<h3>Rules of the pile-up</h3>
 	<ol class="steps">
-		<li><b>Listen first.</b> Learn the DX station’s call sign, where it is listening and how it works. If you can’t hear it, you can’t work it.</li>
-		<li><b>Call only when it is listening</b>: after “QRZ?” or “thank you”, never while it is transmitting or in the middle of a contact.</li>
+		<li><b>Listen first.</b> Learn the <Abbr t="DX" /> station’s call sign, where it is listening and how it works. If you can’t hear it, you can’t work it.</li>
+		<li><b>Call only when it is listening</b>: after “<Abbr t="QRZ" />?” or “thank you”, never while it is transmitting or in the middle of a contact.</li>
 		<li>
 			<b>Give your full call, once</b> (twice at most), then listen. Never just the last letters: they aren’t a call sign (see
 			<a href="/learn/operating#ham-talk">speaking ham</a>).
@@ -667,7 +668,7 @@
 			fits answer, with their full call.
 		</li>
 		<li>
-			<b>Work split if asked.</b> “Listening up 5” means the DX transmits here but listens 5 kHz higher. Keep receiving on its frequency and
+			<b>Work split if asked.</b> “Listening up 5” means the <Abbr t="DX" /> transmits here but listens 5 kHz higher. Keep receiving on its frequency and
 			move only your transmitter up: on 14.195 MHz, “up 5” means you transmit on 14.200 MHz (<Abbr t="QSX" />, from
 			<a href="/learn/qcodes#operating-codes">the operating codes</a>).
 		</li>
@@ -675,7 +676,7 @@
 		<li><b>In the log? Done.</b> Don’t call again “just to be sure”. Let others have their turn.</li>
 	</ol>
 	<p>
-		The exchange itself is bare bones: the DX gives your call and “59”, you reply “59, thanks, 73”, and that’s it. Speed matters more than
+		The exchange itself is bare bones: the <Abbr t="DX" /> gives your call and “59”, you reply “59, thanks, <Abbr t="73" />”, and that’s it. Speed matters more than
 		detail, which is why the report is usually 59 whatever the real signal.
 	</p>
 
@@ -689,7 +690,7 @@
 		serial number or an area code. That fixed “599” is expected, so it is easy to recognise through noise, even for operators who speak little
 		English. A few contests skip the report altogether. Contests may run only in some parts of some bands (<a href="/learn/bandplans#contests-mm"
 			>contests in the band plan</a
-		>), and you identify in every QSO.
+		>), and the best practice is to identify in every <Abbr t="QSO" />.
 	</p>
 	<Callout kind="exam">
 		<p>Why 59 or 599 even to a weak station in a contest? It’s a fixed, expected part of a fast exchange, easy to recognise.</p>
@@ -751,7 +752,7 @@
 	</Callout>
 	<p>
 		The authorities care that you obey the law, not how polite you are. Manners are up to the amateurs. That works through
-		<b>self-regulation</b>: amateurs write their own band plans by agreement in the IARU. And it works through <b>self-discipline</b>: almost
+		<b>self-regulation</b>: amateurs write their own band plans by agreement in the <Abbr t="IARU" />. And it works through <b>self-discipline</b>: almost
 		everyone follows those plans, so the spectrum is shared fairly. It has worked for over a century.
 	</p>
 	<p>There is no amateur police. Only the authorities can act on a breach of the law.</p>
@@ -766,8 +767,8 @@
 		<li>
 			<b>Intruders, possibly from abroad, and badly designed devices</b> → your <b>national amateur radio society</b> (its <Abbr
 				t="IARUMS"
-			/> officer). The society helps you gather the evidence and passes it to the <b>IARU Monitoring System</b> in Region 1, which works with
-			regulators under ITU rules.
+			/> officer). The society helps you gather the evidence and passes it to the <b><Abbr t="IARU" /> Monitoring System</b> in Region 1, which works with
+			regulators under <Abbr t="ITU" /> rules.
 		</li>
 		<li>
 			<b>A known person</b> who keeps causing harmful interference after being told → your national <b>regulator</b>. Your society can advise
@@ -775,8 +776,8 @@
 		</li>
 	</ul>
 	<p>
-		Not everything is deliberate, though. If a neighbour’s TV buzzes when you transmit, that’s an everyday compatibility problem
-		(<Abbr t="EMC" />, more in the Interference &amp; EMC module). Start with your own station.
+		Not everything is deliberate, though. If a neighbour’s <Abbr t="TV" /> buzzes when you transmit, that’s an everyday compatibility problem
+		(<Abbr t="EMC" />, more in the Interference &amp; <Abbr t="EMC" /> module). Start with your own station.
 	</p>
 
 	<Widget id="interference-desk" title="Who should handle it?" challenge="Route all 8 cases to the right desk.">
@@ -785,10 +786,10 @@
 
 	<Callout kind="ireland">
 		<p>
-			ComReg’s 09/45 recommends the IARU Region 1 band plans instead of making its own rules about which modes go where: a vote of confidence
-			in self-regulation. The national society is the <Abbr t="IRTS" />: report deliberate interference first to its IARUMS officer or its
-			IARU Liaison Officer. The regulator is <Abbr t="ComReg" />: if a known individual keeps interfering after being told, report them there.
-			The IRTS can advise you.
+			<Abbr t="ComReg" />’s 09/45 recommends the <Abbr t="IARU" /> Region 1 band plans instead of making its own rules about which modes go where: a vote of confidence
+			in self-regulation. The national society is the <Abbr t="IRTS" />: report deliberate interference first to its <Abbr t="IARUMS" /> officer or its
+			<Abbr t="IARU" /> Liaison Officer. The regulator is <Abbr t="ComReg" />: if a known individual keeps interfering after being told, report them there.
+			The <Abbr t="IRTS" /> can advise you.
 		</p>
 	</Callout>
 	<Callout kind="exam">
@@ -796,7 +797,7 @@
 	</Callout>
 	<Drill title="What happens to your report?" level="deeper">
 		<p>
-			IARUMS puts reports from many countries side by side, accepts recordings as evidence, and asks the regulators concerned to act. Not
+			<Abbr t="IARUMS" /> puts reports from many countries side by side, accepts recordings as evidence, and asks the regulators concerned to act. Not
 			every culprit is a transmitter: it is just as interested in gadgets that leak radio noise far beyond the European limits, like a
 			bargain <Abbr t="LED" /> lamp driver, a cheap phone charger or an e-bike charger buzzing across a whole band.
 		</p>

@@ -3,6 +3,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { gammaOf, iEnvelope, travelling, vEnvelope } from '#lib/waves/feedlines-line';
 	import { plotPath } from '#lib/waves/wave';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 	import { useNarrow } from './narrow.svelte';
 
 	const w = useWidget();
@@ -101,9 +102,10 @@
 		untrack(() => (locked = false));
 	});
 	function pickGap(s: string) {
-		if (!mismatched || locked) return;
+		// once solved, every button keeps answering, whatever load is selected
+		if (!achieved.gap && (!mismatched || locked)) return;
 		answer = s;
-		if (s !== '½ λ') locked = true;
+		locked = !achieved.gap && s !== '½ λ';
 	}
 	$effect(() => {
 		if (ratio >= 1.95 && ratio <= 2.05) {
@@ -226,7 +228,7 @@
 	{:else}
 		<p class="tiny muted legend">
 			Each line shows the <b>biggest</b> value the voltage (blue, left scale) or current (orange dashed, right scale) reaches at that spot as the
-			wave goes by. The transmitter sends 100 W: a wave of 100 V peak (70.7 V rms) on this 50 Ω line.
+			wave goes by. The forward wave is kept at 100 W: 100 V peak (70.7 V <Abbr t="rms" />) on this 50 Ω line.
 		</p>
 	{/if}
 
@@ -252,9 +254,10 @@
 		{#if !mismatched && !achieved.gap}
 			<p class="tiny muted">Pick a mismatched load first: a flat line has no peaks to measure.</p>
 		{:else if answer && answer !== '½ λ'}
+			<!-- the hint names the envelope view: in the other view the blue line is the forward wave, with tops a whole wavelength apart -->
 			<p class="tiny hint" aria-live="polite">
-				Not quite. Put your finger on one top of the blue line and count the quarter-wavelength gridlines to the next top. Then try another
-				load and answer again.
+				Not quite. In the “Voltage &amp; current along the line” view, put your finger on one top of the blue line and count the
+				quarter-wavelength gridlines to the next top.{achieved.gap ? '' : ' Then try another load and answer again.'}
 			</p>
 		{:else if answer}
 			<p class="tiny ok-t" aria-live="polite">Yes: the pattern repeats every half wavelength. A peak and the nearest dip are a quarter wavelength apart.</p>

@@ -95,7 +95,7 @@ export const CARD_POOL: BandCard[] = [
 	byF('The 40 m amateur band · 7.1 MHz', 7.1e6),
 	byF('The 15 m amateur band · 21.2 MHz', 21.2e6),
 	byF('The 4 m amateur band · 70.2 MHz', 70.2e6),
-	byF('Marine VHF radio · 156.8 MHz', 156.8e6),
+	byF('Marine radio channel 16 · 156.8 MHz', 156.8e6),
 	byF('Digital TV transmitter · 600 MHz', 600e6),
 	byF('Mobile phone · 900 MHz', 900e6),
 	byF('The 23 cm amateur band · 1296 MHz', 1296e6),

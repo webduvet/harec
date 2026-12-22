@@ -2,6 +2,7 @@
 	import { onDestroy } from 'svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { R_SCALE, R_SHORT, ME, describeReport, formatReport, readabilityMask, type Mode } from '#lib/content/data/operating';
+	import Tagged from './Tagged.svelte';
 
 	const w = useWidget();
 
@@ -76,6 +77,9 @@
 	let over = $state(0);
 	let t = $state<number | null>(null);
 	let feedback = $state<{ ok: boolean; lines: string[] } | null>(null);
+	/** what was sent in each solved mission, so going back shows it again */
+	let sent: { r: number; s: number; over: number; t: number | null; lines: string[] }[] = [];
+	const locked = $derived(solved[idx]);
 
 	const M = $derived(MISSIONS[idx]);
 	const words = $derived(readabilityMask(M.text, M.r, idx + 1));
@@ -89,17 +93,18 @@
 				? `${smudged} words have one smudged letter, but you can still guess them easily`
 				: `${lostCount} of ${words.length} words were lost`
 	);
-	const readout = $derived(
-		M.mode === 'phone' ? `${r ?? '–'}${s ?? '–'}${s === 9 && over ? `+${over}` : ''}` : `${r ?? '–'}${s ?? '–'}${t ?? '–'}`
-	);
+	const readout = $derived(`${r ?? '–'}${s ?? '–'}${M.mode === 'cw' ? (t ?? '–') : ''}${s === 9 && over ? `+${over}` : ''}`);
 	const complete = $derived(r !== null && s !== null && (M.mode === 'phone' || t !== null));
 	const nextOpen = $derived(solved.findIndex((x) => !x));
 
 	function go(i: number) {
 		idx = i;
-		r = s = t = null;
-		over = 0;
-		feedback = null;
+		const done = solved[i] ? sent[i] : undefined;
+		r = done?.r ?? null;
+		s = done?.s ?? null;
+		t = done?.t ?? null;
+		over = done?.over ?? 0;
+		feedback = done ? { ok: true, lines: done.lines } : null;
 	}
 	function setS(v: number) {
 		s = v;
@@ -129,6 +134,7 @@
 					: `${formatReport(rep, M.mode)}: ${describeReport(rep, M.mode)}.`
 			);
 			feedback = { ok: true, lines };
+			sent[idx] = { r: r!, s: s!, over, t, lines };
 			if (solved.every(Boolean)) w.complete();
 		} else feedback = { ok: false, lines };
 	}
@@ -192,7 +198,7 @@
 <div class="sr">
 	<div class="head">
 		<span class="eyebrow">Mission {idx + 1}/{MISSIONS.length}</span>
-		<span class={['chip', M.mode === 'phone' ? 'info' : 'accent']}>{M.mode === 'phone' ? 'Phone (SSB)' : 'Morse (CW)'}</span>
+		<span class={['chip', M.mode === 'phone' ? 'info' : 'accent']}><Tagged text={M.mode === 'phone' ? 'Phone (SSB)' : 'Morse (CW)'} /></span>
 		<span class="small">{M.setting}</span>
 	</div>
 
@@ -214,7 +220,7 @@
 
 			<p class="ph">What you hear · {M.from}</p>
 			<p class="heard mono" aria-label="Received text: {copied}">
-				{#each words as wd, i (i)}<span class={[wd.lost && 'lost', wd.blurred && 'blur']}>{wd.text}</span>{' '}{/each}
+				{#each words as wd, i (i)}<span class={[wd.lost && 'lost', wd.blurred && 'blur']}><Tagged text={wd.text} /></span>{' '}{/each}
 			</p>
 
 			{#if M.mode === 'cw'}
@@ -245,7 +251,7 @@
 				<span class="small"><b>R</b> · readability</span>
 				<div class="rbtns">
 					{#each [1, 2, 3, 4, 5] as v (v)}
-						<button class={['rb', r === v && 'on']} aria-pressed={r === v} onclick={() => ((r = v), (feedback = null))}>
+						<button class={['rb', r === v && 'on']} aria-pressed={r === v} disabled={locked} onclick={() => ((r = v), (feedback = null))}>
 							<b>{v}</b> <span>{R_SHORT[v]}</span>
 						</button>
 					{/each}
@@ -255,13 +261,13 @@
 				<span class="small"><b>S</b> · strength (from the meter)</span>
 				<div class="row nine" style="--gap: 0.25rem">
 					{#each [1, 2, 3, 4, 5, 6, 7, 8, 9] as v (v)}
-						<button class={['nb', s === v && 'on']} aria-pressed={s === v} onclick={() => setS(v)}>{v}</button>
+						<button class={['nb', s === v && 'on']} aria-pressed={s === v} disabled={locked} onclick={() => setS(v)}>{v}</button>
 					{/each}
 				</div>
 				<div class="row plus" style="--gap: 0.25rem">
-					<span class="tiny muted">dB over S9:</span>
+					<span class="tiny muted"><Tagged text="dB over S9:" /></span>
 					{#each [0, 10, 20, 30, 40] as v (v)}
-						<button class={['nb', 'wide', over === v && s === 9 && 'on']} disabled={s !== 9} aria-pressed={over === v && s === 9} onclick={() => ((over = v), (feedback = null))}
+						<button class={['nb', 'wide', over === v && s === 9 && 'on']} disabled={s !== 9 || locked} aria-pressed={over === v && s === 9} onclick={() => ((over = v), (feedback = null))}
 							>{v ? `+${v}` : 'none'}</button
 						>
 					{/each}
@@ -272,7 +278,7 @@
 				{#if M.mode === 'cw'}
 					<div class="row nine" style="--gap: 0.25rem">
 						{#each [1, 2, 3, 4, 5, 6, 7, 8, 9] as v (v)}
-							<button class={['nb', t === v && 'on']} aria-pressed={t === v} onclick={() => ((t = v), (feedback = null))}>{v}</button>
+							<button class={['nb', t === v && 'on']} aria-pressed={t === v} disabled={locked} onclick={() => ((t = v), (feedback = null))}>{v}</button>
 						{/each}
 					</div>
 					<span class="tiny muted">9 = perfect tone; anything lower = a problem</span>
@@ -282,15 +288,20 @@
 			</div>
 			<div class="send">
 				<span class="readout mono" aria-live="polite">{readout}</span>
-				<button class="btn small primary" disabled={!complete || solved[idx]} onclick={send}>Send report</button>
+				<button class="btn small primary" disabled={!complete || locked} onclick={send}>Send report</button>
 			</div>
+			{#if locked}
+				<span class="tiny muted">Already sent. Reset starts all six again.</span>
+			{:else if !complete}
+				<span class="tiny muted">To send, pick {M.mode === 'cw' ? 'R, S and T' : 'R and S'}.</span>
+			{/if}
 		</div>
 	</div>
 
 	{#if feedback}
 		<div class={['fb', 'small', feedback.ok ? 'good' : 'bad']} aria-live="polite">
 			<b>{feedback.ok ? '✓ Good report.' : '✗ Not quite.'}</b>
-			{#each feedback.lines as l, i (i)}<span class="ln">{l}</span>{/each}
+			{#each feedback.lines as l, i (i)}<span class="ln"><Tagged text={l} /></span>{/each}
 		</div>
 	{/if}
 
@@ -477,12 +488,14 @@
 		min-width: 2.6rem;
 		font-size: 0.78rem;
 	}
+	.rb:disabled,
 	.nb:disabled {
 		opacity: 0.4;
 		cursor: default;
 	}
 	.rb.on,
 	.nb.on {
+		opacity: 1;
 		background: var(--accent);
 		border-color: var(--accent);
 		color: #fff;

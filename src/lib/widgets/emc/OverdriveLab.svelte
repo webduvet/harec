@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { analyse, lpfLoss, sat, worstProduct, TONES, WIDTH_DB } from '#lib/waves/emc-amp';
 	import { BANDS } from '#lib/content/data/bands';
 	import { SERVICES } from '#lib/content/data/emc-services';
@@ -78,13 +80,14 @@
 	const MISSIONS = [
 		{ id: 'wide', text: 'Overdrive it until your signal is more than 7 kHz wide.' },
 		{ id: 'filter', text: 'With the signal overdriven, put the 30 MHz low-pass filter in. What did it clean up?' },
-		{ id: 'cure', text: 'Cure it: at least 90 W, with every product at least 30 dB below your tones.' }
+		{ id: 'cure', text: 'Then cure it: after overdriving, back off to a clean signal of at least 90 W, with every product at least 30 dB below your tones.' }
 	];
 	let achieved = $state<Record<string, boolean>>({});
 	$effect(() => {
 		if (wide) achieved.wide = true;
 		if (answer === 'harm') achieved.filter = true;
-		if (r.pep >= 90 && clean) achieved.cure = true;
+		// only a cure if it was overdriven first: dragging the slider up passes through the clean spot too
+		if (achieved.wide && r.pep >= 90 && clean) achieved.cure = true;
 		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
 	});
 
@@ -113,8 +116,8 @@
 
 <div class="od">
 	<p class="small setting">
-		A 100 W SSB transmitter on <b>21.200 MHz</b> (15 m, upper sideband). Two steady test tones, 700 Hz and 1900 Hz,
-		go into the microphone input, so it sends two RF tones 1.2 kHz apart.
+		A 100 W <Abbr t="SSB" /> transmitter on <b>21.200 MHz</b> (15 m, upper sideband). Two steady test tones, 700 Hz and 1900 Hz,
+		go into the microphone input, so it sends two <Abbr t="RF" /> tones 1.2 kHz apart.
 	</p>
 	<div class="controls">
 		<label>
@@ -130,7 +133,7 @@
 			<span class="tiny">Peak output</span><b class="mono">{Math.round(r.pep)} W</b>
 			{#if r.pep > 101}<span class="tiny note">only a little louder, much dirtier</span>{/if}
 		</div>
-		<div class={['ro', !clean && 'hot']}><span class="tiny">Worst product</span><b class="mono">{worst <= -90 ? 'below −90 dB' : `${Math.round(worst)} dB`}</b></div>
+		<div class={['ro', !clean && 'hot']}><span class="tiny">Worst product</span><b class="mono"><AbbrText text={worst <= -90 ? 'below −90 dB' : `${Math.round(worst)} dB`} /></b></div>
 		<div class={['ro', r.widthKHz > 2.7 && 'hot']}><span class="tiny">Width</span><b class="mono">{r.widthKHz} kHz</b></div>
 	</div>
 
@@ -152,21 +155,13 @@
 		<text x={W1.x1} y={W1.tick} class="ax-t" text-anchor="end">time (ms)</text>
 		<text x="8" y={W1.head} class="ax-t">output voltage</text>
 	</svg>
-	<p class="tiny muted cap">One beat of the two tones. The RF inside is drawn far slower than it really is (21 million cycles a second).</p>
+	<p class="tiny muted cap">One beat of the two tones. The <Abbr t="RF" /> inside is drawn far slower than it really is (21 million cycles a second).</p>
 
 	<h4 class="small">Close to your signal</h4>
 	<svg viewBox="0 0 600 {P2.h}" role="img" aria-label={aria2}>
 		<rect x={X2(P2.lo)} y={P2.top} width={X2(0.3) - X2(P2.lo)} height={P2.bot - P2.top} class="nbr" />
 		<rect x={X2(3.0)} y={P2.top} width={X2(P2.hi) - X2(3.0)} height={P2.bot - P2.top} class="nbr" />
 		<rect x={X2(0.3)} y={P2.top} width={X2(3.0) - X2(0.3)} height={P2.bot - P2.top} class="mine" />
-		{#if narrow.on}
-			<!-- no room for a label beside the tones on a phone: name them at the foot of your channel instead -->
-			<text x={X2(1.3)} y={P2.bot - 6} class="tone-t zone-halo" text-anchor="middle">your tones</text>
-		{:else}
-			<text x={X2(1.65)} y={P2.bot - 6} class="zone-t" text-anchor="middle">your channel</text>
-		{/if}
-		<text x={X2(-3.5)} y={P2.bot - 6} class="zone-t" text-anchor="middle">{narrow.on ? 'below' : 'neighbours below'}</text>
-		<text x={X2(6)} y={P2.bot - 6} class="zone-t" text-anchor="middle">{narrow.on ? 'above' : 'neighbours above'}</text>
 		<line x1={P2.x0} y1={Y2(WIDTH_DB)} x2={P2.x1} y2={Y2(WIDTH_DB)} class="clean-line" />
 		{#if narrow.on}
 			<text x={P2.x0 - 6} y={Y2(WIDTH_DB) + 7} class="clean-t" text-anchor="end">−30</text>
@@ -192,6 +187,14 @@
 		{#each TONES as t (t)}
 			<line x1={X2(t)} y1={P2.bot} x2={X2(t)} y2={Y2(0)} class="tone" />
 		{/each}
+		{#if narrow.on}
+			<!-- no room for a label beside the tones on a phone: name them at the foot of your channel instead -->
+			<text x={X2(1.3)} y={P2.bot - 6} class="tone-t zone-halo" text-anchor="middle">your tones</text>
+		{:else}
+			<text x={X2(1.65)} y={P2.bot - 6} class="zone-t" text-anchor="middle">your channel</text>
+		{/if}
+		<text x={X2(-3.5)} y={P2.bot - 6} class="zone-t" text-anchor="middle">{narrow.on ? 'below' : 'neighbours below'}</text>
+		<text x={X2(6)} y={P2.bot - 6} class="zone-t" text-anchor="middle">{narrow.on ? 'above' : 'neighbours above'}</text>
 		{#if !narrow.on}<text x={X2(1.9) + 6} y={Y2(0) + 10} class="tone-t">your tones</text>{/if}
 		{#if r.widthKHz > 1.2}
 			<path d="M{X2(spanLo)} {P2.top - 6} v-6 H{X2(spanHi)} v6" class="bracket" />
@@ -246,14 +249,14 @@
 		{/each}
 	</svg>
 	<p class="tiny muted cap">
-		Harmonic levels are typical teaching values for a rig with no extra filter. The 5th harmonic, 5 × 21.2 = 106.0 MHz, lands in the FM broadcast band.
+		Harmonic levels are typical teaching values for a rig with no extra filter. The 5th harmonic, 5 × 21.2 = 106.0 MHz, lands in the <Abbr t="FM" /> broadcast band.
 	</p>
 
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	{#if showQuestion || achieved.filter}
 		<div class="quiz">
-			<p class="small"><b>The filter is in. What did it clean up?</b></p>
+			<p class="small"><b>What does the filter clean up?</b></p>
 			<div class="row" style="--gap: 0.4rem">
 				<button class={['btn', 'small', answer === 'harm' && 'ok']} onclick={() => (answer = 'harm')}>The harmonics far above 30 MHz</button>
 				<button class={['btn', 'small', answer === 'splat' && 'wrong']} onclick={() => (answer = 'splat')}>The splatter next to my signal</button>
@@ -274,7 +277,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

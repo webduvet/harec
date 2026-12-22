@@ -95,6 +95,9 @@ not a slider demo. Good patterns from the reference modules: missions that tick 
 Rules:
 - `const w = useWidget()` (from `#lib/components/lesson/context.svelte`) and call `w.complete()` once the
   challenge is met. Show progress (missions ✓/○, counters).
+- **Typed numbers:** read them with `readNumber(text, unit)` from `#lib/quiz/format` (scientific notation, comma
+  decimals, the unit typed after the number) and put `<NumberNote text={…} unit="…" />` next to the box. Every Check
+  must answer visibly: empty, unreadable, wrong and right. Never `return` silently.
 - **SSR determinism:** lesson pages are server-rendered and Svelte does not patch `{@html}` on hydration. The
   first state must be fixed (a fixed item or `makeRng(<constant>)`); use `makeRng(randomSeed())` only after the
   user clicks "New …". Never call `Math.random()`/`Date.now()` during initial render.

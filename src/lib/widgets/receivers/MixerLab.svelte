@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { ifOf } from '#lib/radio/receivers-maths';
+	import { readNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const IF = 455; // kHz
@@ -17,9 +20,9 @@
 
 	let lo = $state(7400); // kHz
 	let typed = $state('');
-	/** the last sum check, and the LO it was made at: moving the LO clears the verdict */
-	let checked = $state<{ lo: number; ok: boolean } | null>(null);
-	const sumResult = $derived(checked && checked.lo === lo ? (checked.ok ? 'right' : 'wrong') : null);
+	/** the last sum check, with the LO and text it was made at: changing either clears the verdict */
+	let checked = $state<{ lo: number; typed: string; ok: boolean; hint: string } | null>(null);
+	const sumResult = $derived(checked && checked.lo === lo && checked.typed === typed ? checked : null);
 
 	const mhz = (k: number) => (k / 1000).toFixed(3);
 	const diffs = $derived(STATIONS.map((s) => ({ ...s, d: ifOf(lo, s.f) })));
@@ -61,10 +64,22 @@
 		lo = Math.max(MIN, Math.min(MAX, lo + k));
 	}
 
-	function checkSum() {
-		const v = Number(typed.replace(',', '.'));
-		const ok = !!tuned && Number.isFinite(v) && Math.abs(v - (lo + tuned.f) / 1000) <= 0.0011;
-		checked = { lo, ok };
+	/** what to say about a readable but wrong sum (all in MHz) */
+	function sumHint(v: number, station: number) {
+		const want = (lo + station) / 1000;
+		if (Math.abs(v - want * 1000) <= 1.1) return 'That is the sum in kHz. This box wants MHz: move the decimal point three places.';
+		if (Math.abs(v - ifOf(lo, station) / 1000) <= 0.0011) return 'That is the difference, the IF. The sum is the two added together.';
+		if (Math.abs(v - want) <= 0.06) return 'Very close. Give it to the nearest kilohertz: three decimals in MHz.';
+		return 'Not quite: add the LO and the station’s frequency, both in MHz.';
+	}
+
+	function checkSum(e: SubmitEvent) {
+		e.preventDefault();
+		if (!tuned || !typed.trim()) return;
+		const v = readNumber(typed, 'MHz').value;
+		const ok = v !== null && Math.abs(v - (lo + tuned.f) / 1000) <= 0.0011;
+		const hint = ok ? '' : v === null ? 'Not checked: I could not read that as a number in MHz.' : sumHint(v, tuned.f);
+		checked = { lo, typed, ok, hint };
 		if (ok) achieved.sum = true;
 	}
 
@@ -146,20 +161,20 @@
 	</svg>
 	</div>
 	<p class="tiny muted legend">
-		{#each STATIONS as s (s.id)}<span><b>{s.id}</b> {mhz(s.f)} MHz {s.mode}</span>{/each}
+		{#each STATIONS as s (s.id)}<span><b>{s.id}</b> {mhz(s.f)} MHz <AbbrText text={s.mode} /></span>{/each}
 		<span><span class="sw lo-sw"></span> local oscillator</span>
 	</p>
 
 	<div class={['status', tuned ? 'good' : 'info']} aria-live="polite">
 		{#if tuned}
 			<p class="small">
-				<b>In the IF filter: station {tuned.id}</b>, {mhz(tuned.f)} MHz {tuned.mode}. The speaker plays {tuned.what}.{tuned.d !== IF
+				<b>In the <AbbrText text="IF" /> filter: station {tuned.id}</b>, {mhz(tuned.f)} MHz <AbbrText text={tuned.mode} />. The speaker plays {tuned.what}.{tuned.d !== IF
 					? ` It lands ${Math.abs(tuned.d - IF)} kHz off the filter’s centre, still inside its 3 kHz slot.`
 					: ''}
 			</p>
 		{:else}
 			<p class="small">
-				<b>Nothing in the IF filter</b>: the speaker only hisses. Closest is {nearest.id}, landing at {nearest.d} kHz. The filter only passes
+				<b>Nothing in the <AbbrText text="IF" /> filter</b>: the speaker only hisses. Closest is {nearest.id}, landing at {nearest.d} kHz. The filter only passes
 				{IF} kHz ± {HALF} kHz.
 			</p>
 		{/if}
@@ -168,27 +183,30 @@
 		</p>
 	</div>
 
-	<div class="sumrow">
+	<form class="sumrow" onsubmit={checkSum}>
 		<label class="small" for="mx-sum">Sum the mixer also makes (MHz)</label>
 		<div class="row" style="--gap: 0.4rem">
-			<input id="mx-sum" type="text" inputmode="decimal" bind:value={typed} placeholder={tuned ? 'e.g. 14.500' : 'tune a station first'} disabled={!tuned} />
-			<button class="btn small primary" onclick={checkSum} disabled={!tuned || !typed.trim()}>Check</button>
+			<input id="mx-sum" type="text" inputmode="text" autocomplete="off" bind:value={typed} placeholder={tuned ? 'e.g. 14.500' : 'tune a station first'} disabled={!tuned} />
+			<button class="btn small primary" type="submit" disabled={!tuned || !typed.trim()}>Check</button>
 		</div>
-		{#if sumResult === 'right' && tuned}
-			<span class="small good">✓ {mhz(lo)} + {mhz(tuned.f)} = {mhz(lo + tuned.f)} MHz. Far from 455 kHz, so the IF filter throws it away.</span>
-		{:else if sumResult === 'wrong'}
-			<span class="small bad">Not quite: add the LO and the station’s frequency, both in MHz.</span>
-		{/if}
-	</div>
+		<NumberNote text={typed} unit="MHz" />
+		<span class="small" aria-live="polite">
+			{#if sumResult?.ok && tuned}
+				<span class="good">✓ {mhz(lo)} + {mhz(tuned.f)} = {mhz(lo + tuned.f)} MHz. Far from 455 kHz, so the <AbbrText text="IF" /> filter throws it away.</span>
+			{:else if sumResult}
+				<span class="bad"><AbbrText text={sumResult.hint} /></span>
+			{/if}
+		</span>
+	</form>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 	{#if achieved['c-above'] && achieved['c-below']}
 		<p class="small aha">
-			C comes in with the LO at 7.575 MHz <i>and</i> at 6.665 MHz: 910 kHz apart, exactly 2 × 455 kHz. Keep that number in mind: it comes back
+			C comes in with the <AbbrText text="LO" /> at 7.575 MHz <i>and</i> at 6.665 MHz: 910 kHz apart, exactly 2 × 455 kHz. Keep that number in mind: it comes back
 			in the block about images.
 		</p>
 	{/if}

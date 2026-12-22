@@ -97,7 +97,7 @@ export const CM_SOURCE: Record<CmSetup, number> = { dipole: 6, efhw: 9, ladder: 
 /** Which fixes do anything in which setup, and why not when they don't. */
 export const CM_NA: Record<CmFix, Partial<Record<CmSetup, string>>> = {
 	balun: {
-		efhw: 'An end-fed wire has only one terminal at the feed point: there is no pair of currents to balance. Its unun is already fitted.',
+		efhw: 'An end-fed wire has only one terminal at the feed point: there is no pair of currents to balance. Its unun (the matching transformer) is already fitted.',
 		ladder: 'Ladder line is already balanced, like the dipole. Here the trouble is the metal gutter beside it.'
 	},
 	choke: {},

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { levelsAt, neonGlow, ARC_AT, TOUCH_HEIGHT, type AntennaKind } from '#lib/content/data/safety-antenna';
 
 	const w = useWidget();
@@ -180,7 +182,7 @@
 		<circle cx={head.x} cy={head.y} r={9 + glow * 20} class="glow" style="opacity: {glow * 0.75}" clip-path="url(#np-clip)" />
 		<circle cx={head.x} cy={head.y} r="7" class={['bulb', glow > 0 && 'lit']} />
 		{#if lv.v >= ARC_AT}
-			<text x={Math.min(Math.max(head.x + probeSide.x * 34, 92), 508)} y={head.y + probeSide.y * 34 + 4} class="t bad-t halo" text-anchor="middle">arc risk!</text>
+			<text x={Math.min(Math.max(head.x + probeSide.x * 60, 92), 508)} y={head.y + probeSide.y * 34 + 4} class="t bad-t halo" text-anchor="middle">arc risk!</text>
 		{/if}
 		<circle cx={g.pt.x} cy={g.pt.y} r="4" class="spot" />
 	</svg>
@@ -228,17 +230,17 @@
 
 	<div class="readout" aria-live="polite">
 		<div class="meter">
-			<span class="small">RF voltage here</span>
+			<span class="small"><Abbr t="RF" /> voltage here</span>
 			<span class="bar"><span class="fill v" style="width: {pct(lv.v)}%"></span></span>
 			<b class="mono">{pct(lv.v)} %</b>
 		</div>
 		<div class="meter">
-			<span class="small">RF current here</span>
+			<span class="small"><Abbr t="RF" /> current here</span>
 			<span class="bar"><span class="fill i" style="width: {pct(lv.i)}%"></span></span>
 			<b class="mono">{pct(lv.i)} %</b>
 		</div>
 		{#if lv.v < 0.15}
-			<p class="small note">Low here, but not zero: at the feed point of a 100 W station there are still about 70 volts of RF. Never touch any part of an antenna that is transmitting.</p>
+			<p class="small note">Low here, but not zero: at the feed point of a 100 W station there are still about 70 volts of <Abbr t="RF" />. Never touch any part of an antenna that is transmitting.</p>
 		{/if}
 		<p class="tiny muted">Percent of the highest value anywhere on this antenna. Drag along the wire, or use the slider.</p>
 	</div>
@@ -249,7 +251,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

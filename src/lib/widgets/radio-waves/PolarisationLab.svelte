@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const DEG = Math.PI / 180;
@@ -29,8 +30,8 @@
 			aha: 'At right angles, “cross-polarised”: on a clean line-of-sight path you receive almost nothing.'
 		},
 		{
-			title: 'A 2 m SSB station',
-			story: 'A station 40 km away, using single sideband with a horizontal antenna, in line of sight. Line up for the strongest signal.',
+			title: 'A VHF SSB station',
+			story: 'A station 40 km away on the 2 m band, using single sideband with a horizontal antenna, in line of sight. Line up for the strongest signal.',
 			tx: 90,
 			goal: 'Get at least 97 % and hold it for a moment.',
 			aha: 'Horizontal to horizontal. Long-distance SSB and CW on VHF and UHF mostly use horizontal antennas.'
@@ -163,8 +164,8 @@
 
 <div class="pl" bind:this={root}>
 	<div class="card-s">
-		<p class="eyebrow">Contact {idx + 1} of 4 · {c.title}</p>
-		<p class="small story">{c.story}</p>
+		<p class="eyebrow">Contact {idx + 1} of 4 · <AbbrText text={c.title} /></p>
+		<p class="small story"><AbbrText text={c.story} /></p>
 		<p class="small goal"><b>Goal:</b> {c.goal}</p>
 	</div>
 
@@ -226,8 +227,8 @@
 				<span class="tiny muted scale"><span>vertical</span><span>horizontal</span><span>vertical</span></span>
 			</label>
 			<div class="row" style="--gap: 0.4rem">
-				<button class="btn small" onclick={() => turn(rx - 5)} aria-label="Turn your antenna 5° anticlockwise">⟲ 5°</button>
-				<button class="btn small" onclick={() => turn(rx + 5)} aria-label="Turn your antenna 5° clockwise">⟳ 5°</button>
+				<button class="btn small" onclick={() => turn(rx - 5)} disabled={rx <= 0} aria-label="Turn your antenna 5° anticlockwise">⟲ 5°</button>
+				<button class="btn small" onclick={() => turn(rx + 5)} disabled={rx >= 180} aria-label="Turn your antenna 5° clockwise">⟳ 5°</button>
 			</div>
 			{#if idx === 3 && !solved[3] && !(t4 > 6 && tried)}
 				<p class="tiny muted">{tried ? 'Keep watching the meter for a few seconds…' : `Angles tried so far span ${hi4 - lo4}°: turn your antenna through at least 30°.`}</p>
@@ -243,7 +244,7 @@
 				</div>
 			{/if}
 			{#if solved[idx]}
-				<p class="small good">✓ {c.aha}</p>
+				<p class="small good">✓ <AbbrText text={c.aha} /></p>
 				{#if idx < 3}<button class="btn small primary" onclick={next}>Next contact →</button>{/if}
 			{/if}
 		</div>

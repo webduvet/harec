@@ -27,6 +27,11 @@ function explainCode(code: string): string {
 	return parseDesignator(code)!.map((o) => `${o.s} = ${o.long}`).join('; ') + '.';
 }
 const bandLabel = (b: { mhz: string; name: string }) => `${b.mhz} MHz (${b.name})`;
+/**
+ * A call-sign prefix in quiz text. The quiz adds tooltips to known abbreviations, and two prefixes are also operating
+ * abbreviations (OM "old man", YL "young lady"), so those are wrapped in a bare <abbr>, which the tagger leaves alone.
+ */
+const pfx = (s: string) => s.replace(/\b(OM|YL)\b/g, '<abbr>$1</abbr>');
 
 /** Every designator that differs from `code` in exactly one character. */
 function nearMisses(code: string): string[] {
@@ -910,9 +915,9 @@ export default defineBank('regulations', 'B8', [
 			return {
 				type: 'mc',
 				prompt: `Your call sign is ${ME}. You visit ${inSentence(p)} under T/R 61-01. How do you sign on air?`,
-				choices: [right, `${ME}/${p.prefix}`, `${p.prefix}${ME.slice(2)}`, `${ME}/P`],
+				choices: [right, `${ME}/${p.prefix}`, `${p.prefix}${ME.slice(2)}`, `${ME}/P`].map(pfx),
 				correct: 0,
-				explain: `Host prefix, a slash, then your own call: ${right}. The prefix goes in front, you never swap your own prefix for the host’s, and /P (portable) doesn’t show the country at all.`
+				explain: `Host prefix, a slash, then your own call: ${pfx(right)}. The prefix goes in front, you never swap your own prefix for the host’s, and /P (portable) doesn’t show the country at all.`
 			};
 		}
 	},
@@ -926,23 +931,23 @@ export default defineBank('regulations', 'B8', [
 			const p = r.pick(EURO_PREFIXES);
 			// wrong answers from the same look-alike family (every family has at least four members)
 			const wrongPrefixes = r.sample(familyOf(p.prefix), 3);
-			const others = `The others: ${wrongPrefixes.map((x) => `${x} = ${countryOf(x)}`).join(', ')}.`;
+			const others = `The others: ${wrongPrefixes.map((x) => `${pfx(x)} = ${countryOf(x)}`).join(', ')}.`;
 			if (r.chance(0.5)) {
 				return {
 					type: 'mc',
-					prompt: `Which country uses the call-sign prefix <b>${p.prefix}</b>?`,
+					prompt: `Which country uses the call-sign prefix <b>${pfx(p.prefix)}</b>?`,
 					choices: [p.country, ...wrongPrefixes.map((x) => countryOf(x)!)],
 					correct: 0,
-					explain: `${p.prefix} is ${inSentence(p)}. ${others}`
+					explain: `${pfx(p.prefix)} is ${inSentence(p)}. ${others}`
 				};
 			}
 			const name = inSentence(p);
 			return {
 				type: 'mc',
 				prompt: `Which call-sign prefix belongs to <b>${name}</b>?`,
-				choices: [p.prefix, ...wrongPrefixes],
+				choices: [p.prefix, ...wrongPrefixes].map(pfx),
 				correct: 0,
-				explain: `${name.charAt(0).toUpperCase() + name.slice(1)} uses ${p.prefix}. ${others}`
+				explain: `${name.charAt(0).toUpperCase() + name.slice(1)} uses ${pfx(p.prefix)}. ${others}`
 			};
 		}
 	},

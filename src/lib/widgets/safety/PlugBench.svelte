@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 	import {
 		FIRST_SET,
@@ -81,6 +82,7 @@
 		pick = r;
 		phase = 'pick';
 		shownCalc = true;
+		placeAnswer = null;
 	}
 	function switchOn() {
 		if (pick === null) return;
@@ -127,10 +129,13 @@
 	});
 
 	const outcome = $derived.by(() => {
-		if (pick === null) return { kind: 'info', text: 'Choose a fuse from the rack.' };
+		if (pick === null)
+			return ticks[round]
+				? { kind: 'good', text: `Done: ${right} A is the right fuse for this one.` }
+				: { kind: 'info', text: 'Choose a fuse from the rack.' };
 		if (phase === 'pick') return { kind: 'info', text: `${pick} A fuse fitted. Now switch on.` };
 		if (phase === 'popped')
-			return { kind: 'bad', text: `Pop! The ${pick} A fuse blew the moment you switched on: the device needs ${fmtA(a.amps)} A. Too small: pick again.` };
+			return { kind: 'bad', text: `Pop! The ${pick} A fuse blew: the device needs ${fmtA(a.amps)} A just to run normally. Too small: pick again.` };
 		if (phase === 'running')
 			return { kind: 'info', text: `Running: ${fmtA(a.amps)} A flows, under the ${pick} A rating. Now see what happens when something goes wrong inside.` };
 		if (phase === 'protected')
@@ -144,8 +149,8 @@
 			kind: 'bad',
 			text:
 				pick >= fault
-					? `A fault inside makes ${fmtA(fault)} A flow, but a ${pick} A fuse never blows at that. The lead, made for about ${fmtA(a.amps)} A, overheats and starts to smoke. Too big: pick the lowest rating that still runs the device.`
-					: `A fault inside makes ${fmtA(fault)} A flow: less than twice the ${pick} A rating. A fuse only blows fast on a big overload, so this one may hold for a long time, and meanwhile the lead, made for about ${fmtA(a.amps)} A, overheats. Too big: pick the lowest rating that still runs the device.`
+					? `A fault inside makes ${fmtA(fault)} A flow, but a ${pick} A fuse never blows at that. The thin lead, chosen for a device that draws only about ${fmtA(a.amps)} A, overheats and starts to smoke. Too big: pick the lowest rating that still runs the device.`
+					: `A fault inside makes ${fmtA(fault)} A flow: less than twice the ${pick} A rating. A fuse only blows fast on a big overload, so this one may hold for a long time, and meanwhile the thin lead, chosen for a device that draws only about ${fmtA(a.amps)} A, overheats. Too big: pick the lowest rating that still runs the device.`
 		};
 	});
 
@@ -246,7 +251,7 @@
 
 			<div class="card flat plate">
 				<p class="eyebrow">Rating plate</p>
-				<p><b>{a.name}</b> · <span class="mono">{a.plate}</span></p>
+				<p><b><AbbrText text={a.name} /></b> · <span class="mono"><AbbrText text={a.plate} /></span></p>
 				{#if a.kind === 'mains'}
 					<p class="mono small">
 						I = P ÷ V = {fmtW(a.watts ?? 0)} W ÷ {MAINS_V} V = {#if shownCalc}<b>{fmtA(ampsFor(a.watts ?? 0))} A</b>{:else}<b>?</b>{/if}
@@ -316,10 +321,10 @@
 				{#if ticks[round] && !allTicked}<button class="btn small primary" onclick={next}>Next appliance →</button>{/if}
 				{#if allTicked}<button class="btn small" onclick={newSet}>New set of appliances</button>{/if}
 			</div>
-			<p class={['small', 'msg', outcome.kind]} aria-live="polite">{outcome.text}</p>
+			<p class={['small', 'msg', outcome.kind]} aria-live="polite"><AbbrText text={outcome.text} /></p>
 			{#if phase === 'placement'}
 				<div class="place">
-					<p class="small"><b>Where should the fuses go on a DC power lead?</b></p>
+					<p class="small"><b><AbbrText text="Where should the fuses go on a DC power lead?" /></b></p>
 					<div class="opts col">
 						{#each PLACES as p, i (i)}
 							<button

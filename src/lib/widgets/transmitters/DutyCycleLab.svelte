@@ -3,6 +3,8 @@
 	import { cubicOut } from 'svelte/easing';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { useNarrow } from './narrow.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { MODES, MODE_ORDER, envelopeArea, averagePower, type ModeId } from '#lib/waves/transmitters-power';
 
 	const w = useWidget();
@@ -68,7 +70,7 @@
 	const exposureText = $derived(
 		mode === 'ft8'
 			? `6-minute average: ${pep} W × 0.42 = ${r1(pep * 0.42)} W. FT8’s 42 % already includes its listening slots, so don’t halve it again.`
-			: `6-minute average if you talk half the time: ${pep} W × ${dutyText(m.duty)} × 0.5 = ${r1(avg * 0.5)} W`
+			: `6-minute average if you transmit half the time: ${pep} W × ${dutyText(m.duty)} × 0.5 = ${r1(avg * 0.5)} W`
 	);
 
 	// ── envelope plot ──
@@ -99,18 +101,18 @@
 
 <div class="dc">
 	<p class="spec small">
-		<b>Your transceiver:</b> up to <b>100 W PEP</b>. Its finals can shed the heat of <b>{LIMIT} W average</b>, continuously. The test: 6 minutes
+		<b>Your transceiver:</b> up to <b>100 W <Abbr t="PEP" /></b>. Its finals can shed the heat of <b>{LIMIT} W average</b>, continuously. The test: 6 minutes
 		of sending in the chosen mode (talking, keying or data, as that mode does), never pausing to listen.
 	</p>
 
 	<div class="modes" role="group" aria-label="Mode">
 		{#each MODE_ORDER as id (id)}
-			<button class={['btn', 'small', mode === id && 'primary']} aria-pressed={mode === id} onclick={() => pick(id)}>{MODES[id].label}</button>
+			<button class={['btn', 'small', mode === id && 'primary']} aria-pressed={mode === id} onclick={() => pick(id)}><span><AbbrText text={MODES[id].label} interactive={false} /></span></button>
 		{/each}
 	</div>
 	<div class="controls">
 		<label>
-			<span class="small">PEP setting <b class="mono">{pep} W</b></span>
+			<span class="small"><AbbrText text="PEP" interactive={false} /> setting <b class="mono">{pep} W</b></span>
 			<input type="range" min="10" max="100" step="5" bind:value={pep} oninput={reset} aria-label="PEP setting in watts" />
 		</label>
 		<button class="btn primary" onclick={transmit}>Transmit for 6 minutes</button>
@@ -189,15 +191,15 @@
 		</div>
 	</div>
 
-	<p class="mono small calc">Average = PEP × duty factor = {pep} W × {dutyText(m.duty)} = <b>{r1(avg)} W</b></p>
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class="mono small calc">Average = <Abbr t="PEP" /> × duty factor = {pep} W × {dutyText(m.duty)} = <b>{r1(avg)} W</b></p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
-	<label class="tog small"><input type="checkbox" bind:checked={exposure} /> Also count listening time, as for an RF exposure check</label>
-	{#if exposure}<p class="small calc">{exposureText}</p>{/if}
+	<label class="tog small"><input type="checkbox" bind:checked={exposure} /> <span>Also count listening time, as for an <AbbrText text="RF" interactive={false} /> exposure check</span></label>
+	{#if exposure}<p class="small calc"><AbbrText text={exposureText} /></p>{/if}
 
 	<ul class="missions">
 		{#each MISSIONS as ms (ms.id)}
-			<li class={[achieved[ms.id] && 'done']}><span aria-hidden="true">{achieved[ms.id] ? '✓' : '○'}</span> {ms.text}</li>
+			<li class={[achieved[ms.id] && 'done']}><span aria-hidden="true">{achieved[ms.id] ? '✓' : '○'}</span> <AbbrText text={ms.text} /></li>
 		{/each}
 	</ul>
 </div>

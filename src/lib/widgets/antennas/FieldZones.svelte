@@ -102,10 +102,14 @@
 			escape40: bandId === '40' && d >= lambda / 2,
 			far2m: bandId === '2' && Math.abs(d - lambda) <= 0.1 * lambda,
 			double: pin !== null && pin >= lambda * 0.98 && Math.abs(d - 2 * pin) <= 0.05 * 2 * pin,
-			street160: bandId === '160' && d >= 50
+			street160: bandId === '160' && d >= 49.5
 		};
-		for (const k of Object.keys(tests)) if (tests[k] && !achieved[k]) achieved[k] = true;
-		if (MISSIONS.every((x) => achieved[x.id])) w.complete();
+		// count only where you stop walking, so sweeping the slider past a spot does not tick it off
+		const settle = setTimeout(() => {
+			for (const k of Object.keys(tests)) if (tests[k] && !achieved[k]) achieved[k] = true;
+			if (MISSIONS.every((x) => achieved[x.id])) w.complete();
+		}, 450);
+		return () => clearTimeout(settle);
 	});
 	/** the doubling mission needs a pin in the far field that can still be doubled before the walk ends */
 	const pinHint = $derived.by(() => {
@@ -115,7 +119,7 @@
 		return '';
 	});
 	const latest = $derived(
-		bandId === '160' && d >= 50 && d < lambda
+		bandId === '160' && d >= 49.5 && d < lambda
 			? `Not even close: on 160 m the far field starts about ${Math.round(lambda)} m away. Your whole street is in the near field.`
 			: compare && pin !== null && pin >= lambda * 0.98 && Math.abs(compare.dist - 2) < 0.1
 				? 'Twice as far, half the travelling wave. The parked field fell to a quarter: it fades much faster.'

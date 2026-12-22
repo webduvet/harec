@@ -26,7 +26,8 @@
 	let playing = $state(false);
 	const e = $derived(Math.sin(2 * Math.PI * 1.25 - (phase * Math.PI) / 180));
 	const ePath = $derived(wavePath(geo.OX, geo.OY, geo.LEN, geo.LAM, AMP_E, 'across', phase));
-	const hPath = $derived(wavePath(geo.OX, geo.OY, geo.LEN, geo.LAM, AMP_H, 'up', phase));
+	// negative: with E towards the viewer, H must start downwards so that E × H points along the path
+	const hPath = $derived(wavePath(geo.OX, geo.OY, geo.LEN, geo.LAM, -AMP_H, 'up', phase));
 
 	$effect(() => {
 		if (!playing) return;
@@ -90,7 +91,7 @@
 	);
 	const [probeLabX, probeLabY] = $derived(P(PROBE, 74, -94));
 	const [eTipX, eTipY] = $derived(P(PROBE, 0, AMP_E * e));
-	const [hTipX, hTipY] = $derived(P(PROBE, AMP_H * e, 0));
+	const [hTipX, hTipY] = $derived(P(PROBE, -AMP_H * e, 0));
 	const pct = (v: number) => `${v >= 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)} %`;
 	const [aEndX, aEndY] = $derived(G(0, 54, 0));
 	const [bEndX, bEndY] = $derived(G(0, 0, 66));
@@ -191,7 +192,7 @@
 			{#each ['A', 'B', 'C'] as const as k (k)}
 				<label>
 					<span class="letter">{k}</span>
-					<select bind:value={picks[k]} disabled={labelled} aria-label="Arrow {k} shows">
+					<select bind:value={picks[k]} onchange={() => (checked = null)} disabled={labelled} aria-label="Arrow {k} shows">
 						{#each OPTIONS as o (o.v)}<option value={o.v}>{o.t}</option>{/each}
 					</select>
 				</label>

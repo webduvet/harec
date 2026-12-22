@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 
 	const w = useWidget();
@@ -13,7 +14,7 @@
 			clue: 'Mid-June, late morning. 6 m suddenly fills with loud signals from Spain and Italy, 1200–2000 km away. Two hours later the band is silent again.',
 			answer: 'Sporadic E',
 			wrong: ['Tropospheric ducting', 'F2-layer reflection', 'Aurora'],
-			why: 'Dense, patchy clouds of ionisation in the E layer, most common around midsummer days. They reflect VHF signals over a single 1000–2300 km hop.'
+			why: 'Dense, patchy clouds of ionisation in the E layer, most common around midsummer days. They reflect VHF signals in a single hop of up to about 2500 km.'
 		},
 		{
 			clue: 'A still, foggy autumn evening under high pressure. Your 2 m handheld opens repeaters 300 km away that are normally out of reach.',
@@ -40,7 +41,7 @@
 			why: 'Sunlight builds the D layer, which absorbs low HF frequencies. At night it disappears in minutes and 80 m and 160 m open up for long distances.'
 		},
 		{
-			clue: 'On 20 m, a friend 300 km away cannot hear you at all, yet stations 4000 km away give you 59.',
+			clue: 'On 20 m, a friend 300 km away cannot hear you at all, yet stations 4000 km away report you 59 (loud and clear).',
 			answer: 'Your friend is in the skip zone',
 			wrong: ['Your friend is beyond the radio horizon for sky wave', 'The D layer absorbs signals at 300 km', 'The F2 layer is too high to reach'],
 			why: 'The ground wave has died out, and the sky wave comes down much further away. The gap in between hears nothing: the skip zone.'
@@ -90,18 +91,25 @@
 <div class="det">
 	{#if !finished}
 		<div class="spread small muted"><span>Case {i + 1} of {cases.length}</span><span>solved {score}</span></div>
-		<blockquote class="clue">🔎 {c.clue}</blockquote>
+		<blockquote class="clue">🔎 <AbbrText text={c.clue} /></blockquote>
 		<div class="opts">
 			{#each c.options as o (o)}
 				<button
 					class={['btn', 'opt', picked && o === c.answer && 'right', picked === o && o !== c.answer && 'wrong']}
 					disabled={!!picked}
-					onclick={() => pick(o)}>{o}</button
+					onclick={() => pick(o)}><span><AbbrText text={o} interactive={false} /></span></button
 				>
 			{/each}
 		</div>
+		<div aria-live="polite">
+			{#if picked}
+				<p class="why">
+					<b><AbbrText text={picked === c.answer ? `Case closed: ${c.answer}.` : `Not this time. It was: ${c.answer}.`} /></b>
+					<AbbrText text={c.why} />
+				</p>
+			{/if}
+		</div>
 		{#if picked}
-			<p class="why"><b>{picked === c.answer ? 'Case closed.' : `It was: ${c.answer}.`}</b> {c.why}</p>
 			<button class="btn primary small" onclick={next}>{i + 1 < cases.length ? 'Next case →' : 'See verdict'}</button>
 		{/if}
 	{:else}
@@ -131,6 +139,15 @@
 	.opt {
 		text-align: left;
 		justify-content: flex-start;
+	}
+	/* after answering the buttons are disabled: keep the verdict colours at full strength */
+	.opt:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+	.opt.right:disabled,
+	.opt.wrong:disabled {
+		opacity: 1;
 	}
 	.opt.right {
 		background: var(--ok-soft);

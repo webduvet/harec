@@ -771,7 +771,7 @@ export default defineBank('components', 'A4', [
 					answer: ans,
 					unit: 'W',
 					distractors: wrong,
-					explain: `Turn the decibels into a power ratio: ${HOW[dB]}. Maximum drive = rated output ÷ gain = ${out} ÷ ${ratio} = ${num(ans)} W. Any more and the amplifier is overdriven. ${dB === 10 ? '' : `Dividing by ${dB} would treat the decibels as a plain ratio, and `}${num(out / 10 ** (dB / 20))} W comes from the voltage rule (÷ 20), which is wrong for power.`
+					explain: `Turn the decibels into a power ratio: ${HOW[dB]}. Maximum drive = rated output ÷ gain = ${out} ÷ ${ratio} = ${num(ans)} W. Any more and the amplifier is overdriven. ${dB === 10 ? '' : `Dividing by ${dB} would treat the decibels as a plain ratio, and `}${num(out / 10 ** (dB / 20))} W comes from using the voltage rule (dB = 20 × log) on a power gain.`
 				};
 			}
 		}

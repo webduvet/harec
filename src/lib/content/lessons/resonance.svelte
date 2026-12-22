@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import CoilLab from '#lib/widgets/resonance/CoilLab.svelte';
 	import MysteryBox from '#lib/widgets/resonance/MysteryBox.svelte';
 	import TuningDial from '#lib/widgets/resonance/TuningDial.svelte';
@@ -65,7 +66,7 @@
 	};
 	const QB = {
 		Q: { sym: 'Q', name: 'Q factor: how sharp the resonance is', unit: 'a plain number, no unit' },
-		BW: { sym: 'BW', name: 'Bandwidth, between the half-power points', unit: 'the same unit as f res (Hz, kHz or MHz)' }
+		B: { sym: 'B', name: 'Bandwidth, between the half-power points', unit: 'the same unit as f res (Hz, kHz or MHz)' }
 	};
 	const QXR = {
 		Q: QB.Q,
@@ -93,22 +94,22 @@
 	<p>
 		Here is the trick that makes coils useful. When the current changes, the field changes, and a changing magnetic field makes a voltage in the coil
 		itself. That voltage always pushes <b>against the change</b>, as if the coil wanted the current to stay exactly as it is. It is called the
-		<b>back <Abbr t="emf" /></b> (emf, electromotive force, is the “push” you met in <a href="/learn/electricity#emf">Electricity</a>).
+		<b>back <Abbr t="emf" /></b> (<Abbr t="emf" />, electromotive force, is the “push” you met in <a href="/learn/electricity#emf">Electricity</a>).
 	</p>
 	<ul>
 		<li>
-			<b>Switching on <Abbr t="DC" />:</b> the back emf holds the current back, so it climbs gradually instead of jumping. Once it is steady nothing is
+			<b>Switching on <Abbr t="DC" />:</b> the back <Abbr t="emf" /> holds the current back, so it climbs gradually instead of jumping. Once it is steady nothing is
 			changing, and the coil is just a piece of wire.
 		</li>
 		<li>
-			<b>Switching off:</b> the field collapses and the back emf now tries to keep the current going. It can be big enough to make a spark jump across
+			<b>Switching off:</b> the field collapses and the back <Abbr t="emf" /> now tries to keep the current going. It can be big enough to make a spark jump across
 			the switch.
 		</li>
-		<li><b>AC:</b> the current never stops changing, so the coil pushes back all the time. That steady opposition is <i>reactance</i>, coming up soon.</li>
+		<li><b><Abbr t="AC" />:</b> the current never stops changing, so the coil pushes back all the time. That steady opposition is <i>reactance</i>, coming up soon.</li>
 	</ul>
 	<p>
 		So a coil lets steady <Abbr t="DC" /> through but holds back <Abbr t="AC" />. A coil used for exactly that job is called a <b>choke</b>. An
-		<b><Abbr t="RF" /> choke</b>, for example, lets a circuit’s DC supply through while stopping radio signals from escaping along the supply wire.
+		<b><Abbr t="RF" /> choke</b>, for example, lets a circuit’s <Abbr t="DC" /> supply through while stopping radio signals from escaping along the supply wire.
 	</p>
 	<Callout kind="analogy">
 		<p>
@@ -177,7 +178,7 @@
 	</p>
 	<Callout kind="analogy">
 		<p>
-			Picture a stretchy rubber sheet across a water pipe. Push steadily and the sheet bulges, then the flow stops: DC is blocked. Push back and
+			Picture a stretchy rubber sheet across a water pipe. Push steadily and the sheet bulges, then the flow stops: <Abbr t="DC" /> is blocked. Push back and
 			forth, and the water sloshes to and fro through the pipe without ever crossing the sheet: <Abbr t="AC" /> “gets through”.
 		</p>
 	</Callout>
@@ -251,7 +252,7 @@
 	<Callout kind="memory">
 		<p>Bigger plates, closer together, better dielectric: more <i>C</i>.</p>
 	</Callout>
-	<Drill title="Why some plastics are bad at RF">
+	<Drill title="Why some plastics are bad at radio frequencies">
 		<p>
 			Every time the voltage reverses, the dielectric is pulled one way and then the other. Some insulators soak up a little energy as heat on each
 			cycle. Once or twice a second that is nothing, but at millions of cycles a second it adds up: the capacitor warms up and the circuit loses
@@ -341,7 +342,7 @@
 <Block id="reactance" title="Reactance: opposition that depends on frequency" gist="Coils and capacitors oppose AC with reactance, measured in ohms. A coil’s reactance rises with frequency; a capacitor’s falls." ref="§8.1.3, 8.2.2, 8.2.4">
 	<p>
 		Put a coil or a capacitor across an <Abbr t="AC" /> supply and measure the <Abbr t="rms" /> voltage and current
-		(<a href="/learn/ac-signals#rms">rms</a> from AC Signals). Divide the voltage by the current, just like <a href="/learn/electricity#ohms-law">Ohm’s law</a>,
+		(<a href="/learn/ac-signals#rms"><AbbrText text="rms" interactive={false} /></a> from <Abbr t="AC" /> Signals). Divide the voltage by the current, just like <a href="/learn/electricity#ohms-law">Ohm’s law</a>,
 		and you get its <b>reactance</b>, symbol <i>X</i>, in ohms:
 	</p>
 	<Formula block tex={'X_L = \\frac{V}{I} \\qquad\\qquad X_C = \\frac{V}{I}'} symbols={RMS} />
@@ -572,8 +573,8 @@
 		ways to wire them:
 	</p>
 	<div class="pair">
-		<figure class="fig col">{@html seriesLC}<figcaption>Series LC</figcaption></figure>
-		<figure class="fig col">{@html parallelLC}<figcaption>Parallel LC</figcaption></figure>
+		<figure class="fig col">{@html seriesLC}<figcaption>Series <Abbr t="LC" /></figcaption></figure>
+		<figure class="fig col">{@html parallelLC}<figcaption>Parallel <Abbr t="LC" /></figcaption></figure>
 	</div>
 	<p>
 		<b>Series <Abbr t="LC" />:</b> at resonance the two reactances cancel and only a little resistance is left, so its impedance is <b>very low</b>.
@@ -585,8 +586,8 @@
 		outside. Its impedance is <b>very high</b>: it holds back its resonant frequency, so it is called a <b>rejector</b>.
 	</p>
 	<div class="pair">
-		<figure class="fig col">{@html seriesZ}<figcaption>Series LC: a dip at resonance</figcaption></figure>
-		<figure class="fig col">{@html parallelZ}<figcaption>Parallel LC: a peak at resonance</figcaption></figure>
+		<figure class="fig col">{@html seriesZ}<figcaption>Series <Abbr t="LC" />: a dip at resonance</figcaption></figure>
+		<figure class="fig col">{@html parallelZ}<figcaption>Parallel <Abbr t="LC" />: a peak at resonance</figcaption></figure>
 	</div>
 	<h4>Where it goes matters</h4>
 	<p>
@@ -608,7 +609,7 @@
 		<FilterBench set="tuned" />
 	</Widget>
 	<Callout kind="memory">
-		<p>In the path: series LC accepts, parallel LC rejects. Across the path: swap them.</p>
+		<p>In the path: series <Abbr t="LC" /> accepts, parallel <Abbr t="LC" /> rejects. Across the path: swap them.</p>
 	</Callout>
 	<Callout kind="exam">
 		<p>Trace the signal from the source to the load with your finger before you answer. Ask: at resonance, is this part a wire, a wall, or a shortcut home?</p>
@@ -647,8 +648,8 @@
 	<p>
 		Real filters don’t cut off like a wall; their edges slope (more in the next block). To build one, remember the reactance trends. A coil in the
 		signal path blocks high frequencies, and so does a capacitor across the path (it is a shortcut home for them): both make a <b>low-pass</b>
-		filter. Swap them, a capacitor in the path or a coil across it, and you get a <b>high-pass</b>. A resistor can stand in for one of the parts:
-		these are <Abbr t="RC" /> filters. Band-pass and band-stop filters come from the tuned circuits of the last block.
+		filter. Swap them, a capacitor in the path or a coil across it, and you get a <b>high-pass</b>. A resistor can stand in for the coil: a resistor
+		and a capacitor make an <Abbr t="RC" /> filter. Band-pass and band-stop filters come from the tuned circuits of the last block.
 	</p>
 	<p>
 		Several parts are often combined. A <b>Pi</b> (Π) filter goes across, in line, across; a <b>T</b> filter goes in line, across, in line. Chaining
@@ -656,7 +657,7 @@
 	</p>
 	<div class="layouts">
 		{#each LAYOUTS as l (l.name)}
-			<figure class="fig col">{@html l.svg}<figcaption><b>{l.name}</b> · {l.note}</figcaption></figure>
+			<figure class="fig col">{@html l.svg}<figcaption><b><AbbrText text={l.name} /></b> · {l.note}</figcaption></figure>
 		{/each}
 	</div>
 	<Widget id="filter-bench" title="Build a filter" challenge="Complete all four missions.">
@@ -675,7 +676,7 @@
 	</Callout>
 	<h4>Digital filters</h4>
 	<p>
-		Once a signal has been turned into numbers (<a href="/learn/dsp-sdr#dsp"><Abbr t="DSP" /></a>), a filter is just a calculation. There are two
+		Once a signal has been turned into numbers (<a href="/learn/dsp-sdr#dsp"><AbbrText text="DSP" interactive={false} /></a>), a filter is just a calculation. There are two
 		families:
 	</p>
 	<ul>
@@ -692,7 +693,7 @@
 		Digital filters are only as good as the sampling and the chip, and they can’t do everything. A <Abbr t="DAC" />’s output is tiny, so filtering a
 		transmitter’s full power needs real coils and capacitors. And a very strong signal just outside the band must be stopped by an analogue band-pass
 		filter <i>before</i> the <Abbr t="ADC" />, or it overloads the converter before any software sees it. So an <a href="/learn/dsp-sdr#sdr"
-			><Abbr t="SDR" /></a
+			><AbbrText text="SDR" interactive={false} /></a
 		> uses both: analogue filters for power and protection, digital ones for sharp, adjustable filtering.
 	</p>
 	<Callout kind="exam">
@@ -720,8 +721,8 @@
 		The <b>bandwidth</b> of a tuned circuit or filter is the range of frequencies it lets through. Since the edges slope, we need to agree where they
 		are: at the <b>half-power points</b>, where the power has fallen to half its peak. Power goes with voltage squared
 		(<a href="/learn/electricity#power"><i>P</i> = <i>V</i>² ÷ <i>R</i></a>), so half the power means the voltage has fallen to 0.707 of its
-		peak: the same 0.707 as in <a href="/learn/ac-signals#rms"><Abbr t="rms" /></a>. Engineers call half power “3 dB down” (dB is short for
-		<b>decibel</b>, a way of comparing two signal strengths; the <i>Decibels</i> module comes later), so this is also the <b>−3 dB bandwidth</b>,
+		peak: the same 0.707 as in <a href="/learn/ac-signals#rms"><AbbrText text="rms" interactive={false} /></a>. Engineers call half power “3 <Abbr t="dB" /> down” (<Abbr t="dB" /> is short for
+		<b>decibel</b>, a way of comparing two signal strengths; the <i>Decibels</i> module comes later), so this is also the <b>−3 <Abbr t="dB" /> bandwidth</b>,
 		symbol <i>B</i>.
 	</p>
 	<div class="fig">{@html anatomy}</div>
@@ -733,7 +734,7 @@
 	<p>
 		The <b>Q factor</b> (Q for quality) says how sharp a resonance is. It is the resonant frequency divided by the bandwidth:
 	</p>
-	<Formula block tex={'Q = \\frac{f_{\\text{res}}}{\\text{BW}} \\qquad\\qquad \\text{BW} = \\frac{f_{\\text{res}}}{Q}'} symbols={QB} />
+	<Formula block tex={'Q = \\frac{f_{\\text{res}}}{B} \\qquad\\qquad B = \\frac{f_{\\text{res}}}{Q}'} symbols={QB} />
 	<p>
 		A circuit resonating at 7.1 MHz with a bandwidth of 71 kHz has Q = 7100 kHz ÷ 71 kHz = 100. Use the same unit for both. Q has no unit. High Q:
 		narrow and sharp. Low Q: wide and gentle.
@@ -784,7 +785,7 @@
 	<Drill title="Shape factor">
 		<p>
 			Two filters can have the same bandwidth but very different sides. The <b>shape factor</b> compares the width where the signal is almost
-			completely stopped (down to a millionth of the power, −60 dB) with the width where it is only slightly reduced (down to a quarter, −6 dB). The
+			completely stopped (down to a millionth of the power, −60 <Abbr t="dB" />) with the width where it is only slightly reduced (down to a quarter, −6 <Abbr t="dB" />). The
 			closer the ratio is to 1, the steeper the sides; about 2:1 is generally fine.
 		</p>
 	</Drill>
@@ -815,9 +816,9 @@
 		through a loudspeaker; others at radio frequencies (<Abbr t="RF" />), right up to gigahertz.
 	</p>
 	<p>
-		An <b>LC oscillator</b> drifts: as it warms up, its coil and capacitor change very slightly, and so does the frequency. A <b>crystal
+		An <b><Abbr t="LC" /> oscillator</b> drifts: as it warms up, its coil and capacitor change very slightly, and so does the frequency. A <b>crystal
 		oscillator</b> stays almost exactly put. That is why most <Abbr t="RF" /> oscillators, and the clocks in every computer, <Abbr t="SDR" /> and
-		<a href="/learn/dsp-sdr#dac"><Abbr t="DDS" /></a> chip, use crystals. The filter can also pick an overtone: an overtone crystal oscillator runs on its
+		<a href="/learn/dsp-sdr#dac"><AbbrText text="DDS" interactive={false} /></a> chip, use crystals. The filter can also pick an overtone: an overtone crystal oscillator runs on its
 		crystal’s 3rd or 5th overtone to reach higher frequencies.
 	</p>
 	<Widget id="oscillator-lab" title="Make it oscillate" challenge="Complete all four missions.">
@@ -832,13 +833,13 @@
 					<td><b>Carrier (master) oscillator</b></td>
 					<td>
 						Makes a transmitter’s <a href="/learn/ac-signals#carrier">carrier</a> and runs all the time. A <Abbr t="CW" /> transmitter keys a later
-						stage to switch the carrier on and off, never the oscillator itself (see <a href="/learn/transmitters#cw-tx">The CW transmitter</a>). For
+						stage to switch the carrier on and off, never the oscillator itself (see <a href="/learn/transmitters#cw-tx"><AbbrText text="The CW transmitter" interactive={false} /></a>). For
 						voice or data the carrier is modulated (<a href="/learn/modulation#riding">Putting information on a carrier</a>).
 					</td>
 				</tr>
 				<tr>
 					<td><b><Abbr t="VFO" /></b>, variable frequency oscillator</td>
-					<td>Lets you tune across a band. The main tuning knob itself is often called “the VFO”.</td>
+					<td>Lets you tune across a band. The main tuning knob itself is often called “the <Abbr t="VFO" />”.</td>
 				</tr>
 				<tr>
 					<td><b><Abbr t="LO" /></b>, local oscillator</td>
@@ -847,7 +848,7 @@
 				<tr>
 					<td><b><Abbr t="BFO" /></b>, beat frequency oscillator</td>
 					<td>
-						A <Abbr t="CW" /> signal is just a carrier switching on and off, which is silent on its own. The BFO adds a nearby frequency inside the
+						A <Abbr t="CW" /> signal is just a carrier switching on and off, which is silent on its own. The <Abbr t="BFO" /> adds a nearby frequency inside the
 						receiver (at its <Abbr t="IF" />), and the two beat together into a tone you can hear.
 					</td>
 				</tr>
@@ -861,7 +862,7 @@
 	<Callout kind="memory">
 		<p>
 			<b>B</b>FO <b>b</b>eats <Abbr t="CW" /> into a tone. <b>C</b>IO puts the <b>c</b>arrier back for <Abbr t="SSB" />. <b>V</b>FO <b>v</b>aries.
-			<b>LO</b> is the <b>l</b>ocal one inside the receiver.
+			<b><Abbr t="LO" /></b> is the <b>l</b>ocal one inside the receiver.
 		</p>
 	</Callout>
 	<Callout kind="exam">
@@ -875,7 +876,7 @@
 		</p>
 	</Drill>
 	<p class="small muted">
-		Oscillators are why it is called <Abbr t="CW" />, continuous wave: the story is in <a href="/learn/modulation#cw">CW: on, off, and key clicks</a>.
+		Oscillators are why it is called <Abbr t="CW" />, continuous wave: the story is in <a href="/learn/modulation#cw"><AbbrText text="CW: on, off, and key clicks" interactive={false} /></a>.
 	</p>
 	<Check qid="rc-osc-recipe" />
 	<Check qid="rc-osc-jobs" />

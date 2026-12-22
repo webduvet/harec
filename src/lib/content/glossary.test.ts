@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import katex from 'katex';
-import { spell, splitAbbr, lookupAbbr, GLOSSARY, DUPLICATE_TERMS } from './glossary';
+import { spell, splitAbbr, lookupAbbr, annotateAbbrHtml, GLOSSARY, DUPLICATE_TERMS } from './glossary';
 import { annotateTex, DUPLICATE_SYMBOLS } from './symbols';
 
 const lessons = import.meta.glob('/src/lib/content/lessons/*.svelte', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -18,6 +18,14 @@ describe('abbreviations', () => {
 		const runs = splitAbbr('Sources of EMF on HF, not in HFX; my QTH');
 		expect(runs.filter((r) => r.abbr).map((r) => r.abbr)).toEqual(['EMF', 'HF', 'QTH']);
 		expect(runs.map((r) => r.text).join('')).toBe('Sources of EMF on HF, not in HFX; my QTH');
+		expect(splitAbbr('two LEDs').find((r) => r.abbr)).toEqual({ text: 'LEDs', abbr: 'LED' });
+		expect(splitAbbr('EI5ØHF').some((r) => r.abbr)).toBe(false);
+	});
+
+	it('adds tooltips to quiz HTML without touching tags or figures', () => {
+		const out = annotateAbbrHtml('<b>HF</b> <svg aria-label="HF"><text>HF</text></svg> <abbr title="x">MUF</abbr>');
+		expect(out.match(/<abbr title="High frequency/g)).toHaveLength(1);
+		expect(out).toContain('<svg aria-label="HF"><text>HF</text></svg> <abbr title="x">MUF</abbr>');
 	});
 
 	it('every <Abbr t="…"> used in a lesson is defined', () => {

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { fits80, khz, type SignalKind } from '#lib/content/data/bandplans';
 
@@ -104,7 +105,7 @@
 		const truth = fits80(current.kind, current.lo, current.hi);
 		if (saysOk === truth) {
 			judged[current.n] = true;
-			feedback = { ok: true, text: `Right: ${truth ? 'in the right place' : 'out of place'}. ${reason(current)}` };
+			feedback = { ok: true, text: `Signal ${current.n}: right, ${truth ? 'in the right place' : 'out of place'}. ${reason(current)}` };
 			if (sigs.every((s) => judged[s.n])) {
 				cleared++;
 				if (cleared >= GOAL) w.complete();
@@ -114,7 +115,7 @@
 			}
 		} else {
 			slips++;
-			feedback = { ok: false, text: `Look again: this one is ${truth ? 'in the right place' : 'out of place'}. ${reason(current)}` };
+			feedback = { ok: false, text: `Signal ${current.n}: look again, it is ${truth ? 'in the right place' : 'out of place'}. ${reason(current)}` };
 		}
 	}
 
@@ -199,7 +200,7 @@
 	{#if current}
 		<div class="inspect">
 			<p class="small info">
-				<b>Signal {current.n}</b> · {NAME[current.kind]} ·
+				<b>Signal {current.n}</b> · <AbbrText text={NAME[current.kind]} /> ·
 				{#if current.kind === 'cw'}at <b class="mono">{khz(mid(current), 1)} kHz</b>, about 0.1 kHz wide{:else}occupies
 					<b class="mono">{khz(current.lo, 1)}–{khz(current.hi, 1)} kHz</b>{/if}
 			</p>
@@ -237,7 +238,7 @@
 		<p class="small muted">Pick a signal by its number to inspect it.</p>
 	{/if}
 
-	{#if feedback}<p class={['small', 'fb', feedback.ok ? 'good' : 'badfb']} aria-live="polite">{feedback.text}</p>{/if}
+	{#if feedback}<p class={['small', 'fb', feedback.ok ? 'good' : 'badfb']} aria-live="polite"><AbbrText text={feedback.text} /></p>{/if}
 
 	<div class="row foot" style="--gap: 0.6rem">
 		<span class="small" aria-live="polite"

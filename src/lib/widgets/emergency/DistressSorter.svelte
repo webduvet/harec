@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { DISTRESS_CARDS, SIGNAL_BUTTONS, signalHint, type SignalPick } from '#lib/content/data/emergency-stories';
 
 	const w = useWidget();
@@ -51,9 +52,9 @@
 
 	<div class="card">
 		<p class="eyebrow">Situation {idx + 1} of {CARDS.length}</p>
-		<p class="text">{card.text}</p>
+		<p class="text"><AbbrText text={card.text} /></p>
 		<div class="radio">
-			<span class="rlabel">Your radio: <b>{card.radio}</b></span>
+			<span class="rlabel">Your radio: <b><AbbrText text={card.radio} /></b></span>
 			<span class={['cap', !card.mic && 'off']}>
 				<svg viewBox="0 0 20 24" width="16" height="19" aria-hidden="true"
 					><rect x="6" y="1" width="8" height="13" rx="4" /><path d="M3 10a7 7 0 0 0 14 0M10 17v5M6 22h8" fill="none" /></svg
@@ -72,7 +73,7 @@
 			{const isWrong = $derived(wrong.includes(b.pick))}
 			{const isRight = $derived(solved && b.pick === card.answer)}
 			<button class={['opt', isWrong && 'no', isRight && 'yes']} disabled={isWrong || (solved && !isRight)} onclick={() => pick(b.pick)}>
-				<span class="mk" aria-hidden="true">{isRight ? '✓' : isWrong ? '✗' : ''}</span>{b.label}
+				<span class="mk" aria-hidden="true">{isRight ? '✓' : isWrong ? '✗' : ''}</span><span><AbbrText text={b.label} interactive={false} /></span>
 			</button>
 		{/each}
 	</div>
@@ -80,7 +81,7 @@
 	<div class="fbwrap" aria-live="polite">
 		{#if solved}
 			<div class="fb good">
-				<p><b>✓ Right.</b> {card.why}</p>
+				<p><b>✓ Right.</b> <AbbrText text={card.why} /></p>
 				{#if card.answer === 'mayday'}
 					<p class="say" aria-label="You say: MAYDAY, MAYDAY, MAYDAY">“MAYDAY, MAYDAY, MAYDAY…”</p>
 				{:else if card.answer === 'sos'}
@@ -90,7 +91,7 @@
 				{/if}
 			</div>
 		{:else if lastWrong}
-			<p class="fb bad"><b>✗ Not that.</b> {signalHint(card, lastWrong)} Try again.</p>
+			<p class="fb bad"><b>✗ Not that.</b> <AbbrText text={signalHint(card, lastWrong)} /> Try again.</p>
 		{/if}
 	</div>
 

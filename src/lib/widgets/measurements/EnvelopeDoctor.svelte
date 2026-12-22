@@ -2,6 +2,8 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { envelopeSvg, clueText, randomCase, STD, ACTIVITY, DIAGNOSES, DIAGNOSIS_OF, type Diagnosis, type EnvCase, type EnvKind } from '#lib/waves/measurements-envelope';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const GOAL = 5;
@@ -28,7 +30,7 @@
 		'two-tone-flat': 'Look closely at the tops of the humps.',
 		'ssb-good': 'Speech comes in bursts. Does this signal rest at zero between them?',
 		'ssb-overprocessed': 'Does this SSB signal ever rest between syllables, or is it always on?',
-		'am-good': 'On AM the carrier is always there, so the troughs should stay above zero. Do they?',
+		'am-good': 'On AM the carrier should never be switched off. Does this signal sit at zero for any length of time?',
 		'am-overmod': 'Look at the troughs: does the signal disappear completely for a while?'
 	};
 	const VERDICT: Record<Diagnosis, string> = {
@@ -62,10 +64,10 @@
 	<div class="layout">
 		<div class="screen">
 			{@html svg}
-			<p class="tiny muted cap">The RF is drawn with far fewer cycles than the real thing (many thousands), so you can see it as a band.</p>
+			<p class="tiny muted cap">The <Abbr t="RF" /> is drawn with far fewer cycles than the real thing (many thousands), so you can see it as a band.</p>
 		</div>
 		<div class="side">
-			<p class="small patient"><span class="eyebrow">Patient {seen}</span><br />The operator was <b>{ACTIVITY[c.kind]}</b>.</p>
+			<p class="small patient"><span class="eyebrow">Patient {seen}</span><br />The operator was <b><AbbrText text={ACTIVITY[c.kind]} /></b>.</p>
 			<p class="small"><b>Your diagnosis:</b></p>
 			<div class="chips" role="group" aria-label="Diagnosis">
 				{#each DIAGNOSES as d (d.id)}
@@ -73,20 +75,20 @@
 						type="button"
 						class={['dchip', wrong.includes(d.id) && 'no', solved && d.id === truth && 'yes']}
 						disabled={wrong.includes(d.id) || (solved && d.id !== truth)}
-						onclick={() => pick(d.id)}>{d.label}</button
+						onclick={() => pick(d.id)}><AbbrText text={d.label} interactive={false} /></button
 					>
 				{/each}
 			</div>
 			<div aria-live="polite">
 				{#if solved}
-					<p class="small status good"><b>{wrong.length === 0 ? 'Right first time!' : 'Got it.'}</b> {VERDICT[truth]}</p>
-					<p class="small clue">▲ {clueText(c)}</p>
+					<p class="small status good"><b>{wrong.length === 0 ? 'Right first time!' : 'Got it.'}</b> <AbbrText text={VERDICT[truth]} /></p>
+					<p class="small clue">▲ <AbbrText text={clueText(c)} /></p>
 				{:else if wrong.length}
-					<p class="small status bad">Not that. {HINT[c.kind]}</p>
+					<p class="small status bad">Not that. <AbbrText text={HINT[c.kind]} /></p>
 				{/if}
 			</div>
 			{#if solved}<button type="button" class="btn small primary" onclick={next}>Next patient →</button>{/if}
-			<p class="tiny muted">Correct first time: {firstTry}/{GOAL}</p>
+			<p class="tiny muted">Correct first time: {Math.min(firstTry, GOAL)}/{GOAL}{firstTry >= GOAL ? ' ✓ done. Extra patients are for practice.' : ''}</p>
 		</div>
 	</div>
 </div>

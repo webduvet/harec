@@ -31,7 +31,7 @@ export const HARMONIC_HITS: { f: number; n: number }[] = [
 	{ f: 144.5, n: 3 },
 	{ f: 144.6, n: 3 },
 	{ f: 144.8, n: 4 },
-	{ f: 145.6, n: 4 }
+	{ f: 145.5, n: 4 }
 ];
 
 /** A frequency in MHz exactly as given (up to 2 decimals, no rounding to significant figures): 144.5, 24.94, 51. */

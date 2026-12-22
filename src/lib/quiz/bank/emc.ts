@@ -290,6 +290,8 @@ export default defineBank('emc', 'A2', [
 				prompt: `On the ${band} band, ${d1} m from your antenna (in the far field, beyond about one wavelength), the field is ${num(E1)} V/m. What is it at ${d1 * k} m, in the same direction? Answer in V/m.`,
 				answer: ans,
 				unit: 'V/m',
+				// loose enough that two significant figures pass (1.3 for 1.33)
+				tolerance: 0.03,
 				distractors: [sig(E1 / (k * k), 3), sig(E1 * k, 3), E1],
 				explain: `In the far field, the field strength falls in proportion to distance: ${k} times as far gives 1/${k} of the field. ${num(E1)} ÷ ${k} = ${num(ans)} V/m. Dividing by ${k * k} would be the rule for power density, not field strength.`
 			};
@@ -485,11 +487,13 @@ export default defineBank('emc', 'A2', [
 			const right = hf ? LPF : BPF;
 			return {
 				type: 'mc',
-				prompt: `You transmit on ${band} and want to stop your harmonics. Which filter is the usual choice after the transmitter?`,
+				prompt: hf
+					? `Your HF station covers all the HF bands; today you are on ${band}. Which filter is the usual choice after the transmitter to cut harmonics?`
+					: `You transmit on ${band} and want to stop your harmonics. Which filter is the usual choice after the transmitter?`,
 				choices: [right, hf ? BPF : LPF, 'A high-pass filter with a 30 MHz cut-off', 'None: modern transmitters make no harmonics'],
 				correct: 0,
 				explain: hf
-					? 'On HF, a 30 MHz low-pass filter passes every HF band and blocks harmonics above 30 MHz, so it is the usual choice; a band-pass filter suits only one band. A high-pass filter would block your own signal, and every transmitter makes some harmonics.'
+					? 'On HF, a 30 MHz low-pass filter passes every HF band and blocks harmonics above 30 MHz, so it is the usual choice; a band-pass filter suits only one band, so you would have to swap it as you changed bands. A high-pass filter would block your own signal, and every transmitter makes some harmonics.'
 					: 'Above 30 MHz a 30 MHz low-pass filter would block your own signal completely. VHF and UHF stations use a band-pass filter that lets only their band through.'
 			};
 		}
@@ -572,7 +576,7 @@ export default defineBank('emc', 'A2', [
 		],
 		correct: 0,
 		explain:
-			'Several turns through one ring beat a single clip-on (unless you thread on many rings). The grade matters: pick one made for the band that is causing trouble. A ring beside the lead does nothing: the lead must pass through it.'
+			'Several turns through one ring beat one pass through a single clip-on (a long row of rings on the cable works too). The grade matters: pick one made for the band that is causing trouble. A ring beside the lead does nothing: the lead must pass through it.'
 	},
 
 	// ── overdrive ────────────────────────────────────────────────────────
@@ -730,10 +734,10 @@ export default defineBank('emc', 'A2', [
 			['Overdriven SSB voice', 'Over 7 kHz'],
 			['Clean CW', '50–200 Hz'],
 			['Clean FSK data', 'About 300 Hz'],
-			['FSK data with no pulse shaping', 'About 3–4 kHz']
+			['FSK data with no pulse shaping', 'Over 3 kHz']
 		],
 		explain:
-			'Fair shares: SSB about 2.7 kHz, CW 50–200 Hz, FSK about 300 Hz. Distortion makes each one far wider: overdriven SSB over 7 kHz, unshaped FSK several kHz, and CW with key clicks well over 2 kHz.'
+			'Fair shares: SSB about 2.7 kHz, CW 50–200 Hz, FSK about 300 Hz. Distortion makes each one far wider: overdriven SSB over 7 kHz, unshaped FSK over 3 kHz, and CW with key clicks well over 2 kHz.'
 	},
 	{
 		id: 'em-fsk-shaping',
@@ -833,7 +837,7 @@ export default defineBank('emc', 'A2', [
 		],
 		correct: 0,
 		explain:
-			'A parasitic oscillation comes from a stray feedback loop and can be on any frequency, so it doesn’t move when you retune. Oscillating near the working frequency is self-oscillation; multiples of your frequency are harmonics; a product that follows you as you retune comes from a mixer.'
+			'A parasitic oscillation comes from a stray feedback loop and can be on a frequency quite unrelated to the one you are working on, so it typically doesn’t follow you when you retune. Oscillating near the working frequency is self-oscillation; multiples of your frequency are harmonics; a product that follows you as you retune comes from a mixer.'
 	},
 	{
 		id: 'em-homebrew-harmonic',
@@ -850,7 +854,7 @@ export default defineBank('emc', 'A2', [
 		],
 		correct: 0,
 		explain:
-			'Home-built gear needs no CE mark, but it isn’t exempt from the emission limits. With no maker to vouch for it, you are responsible for keeping it clean: an excessive harmonic must be fixed at the source, for example with a low-pass filter. Filtering every victim is not the answer, and the parts shop never promised anything about your design.'
+			'Home-built gear needs no CE mark, but it isn’t exempt from the emission limits. With no maker to vouch for it, you are responsible for keeping it clean: an excessive harmonic must be fixed at the source, for example with a suitable output filter. Filtering every victim is not the answer, and the parts shop never promised anything about your design.'
 	},
 	{
 		id: 'em-ie-spur-limits',

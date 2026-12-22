@@ -163,7 +163,7 @@
 		</svg>
 		</div>
 		<figcaption class="tiny muted">
-			<span class="swipe">Swipe the map sideways.</span> Simplified map: the Region borders are approximate. {current ? '? marks the place to sort. ' : ''}{revealed
+			<span class="swipe">Scroll or swipe the map sideways to see all of it.</span> Simplified map: the Region borders are approximate. {current ? '? marks the place to sort. ' : ''}{revealed
 				? 'Dashed lines: Region borders.'
 				: 'The Regions appear when the deck is finished.'}
 		</figcaption>
@@ -182,6 +182,10 @@
 		<span class="small mono">{placed.length} / {total} placed · {misses} miss{misses === 1 ? '' : 'es'} <span class="muted">(at most {MAX_MISSES})</span></span>
 		{#if !revealed}<button class="btn small ghost" onclick={() => (peeked = true)}>Peek at the Regions</button>{/if}
 		<button class="btn small" onclick={newDeck}>New deck</button>
+		<span class="small bad" aria-live="polite">
+			{#if !finished && (peeked || misses > MAX_MISSES)}This deck no longer counts for the challenge ({peeked ? 'you peeked' : 'too many misses'}). Deal a new one to try
+				again.{/if}
+		</span>
 	</div>
 </div>
 
@@ -239,6 +243,8 @@
 	}
 	figure {
 		margin: 0;
+		/* so the scroll hint can follow the figure's own width, not the window's */
+		container-type: inline-size;
 	}
 	.swipe {
 		display: none;
@@ -331,7 +337,8 @@
 		align-items: center;
 		flex-wrap: wrap;
 	}
-	@media (max-width: 600px) {
+	/* narrower than the map's smallest size (600px): it scrolls inside its box */
+	@container (max-width: 599px) {
 		.swipe {
 			display: inline;
 		}

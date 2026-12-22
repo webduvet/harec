@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { RCD_MA } from '#lib/content/data/safety-shock';
 	import { WIRE, wireVars } from '#lib/content/data/safety-fuses';
 
@@ -18,7 +20,7 @@
 		meter: string;
 		rcd: 'none' | 'on' | 'tripped';
 		fuse: 'ok' | 'blown';
-		person: 'none' | 'safe' | 'jolt' | 'danger';
+		person: 'none' | 'safe' | 'cut' | 'jolt' | 'danger';
 		caseLive: boolean;
 		faultToEarth: boolean;
 		leakCase: boolean;
@@ -45,12 +47,12 @@
 				meter: 'Live: hundreds of amps to earth for an instant, then 0 A (fuse blown)',
 				rcd: rcd ? 'tripped' : 'none',
 				fuse: 'blown',
-				person: person === 'none' ? 'none' : 'safe',
+				person: person === 'none' ? 'none' : person === 'ln' ? 'cut' : 'safe',
 				caseLive: false,
 				faultToEarth: true,
 				leakCase: false,
 				leakLN: false,
-				msg: `The earth wire gave the fault an easy path, so a huge current flowed and the fuse blew at once${rcd ? ' (the RCD tripped too)' : ''}. The case never became dangerous. This is the job of the earth wire and the fuse together.`
+				msg: `The earth wire gave the fault an easy path, so a huge current flowed and the fuse blew at once${rcd ? ' (the RCD tripped too)' : ''}. The case never became dangerous. This is the job of the earth wire and the fuse together.${person === 'ln' ? ' Hands on live and neutral could still get a shock in the instant before the power was cut: never touch live parts.' : ''}`
 			};
 		const leakEarth = fault && !earthOk && person === 'case' ? 50 : 0;
 		const leakLN = person === 'ln' ? 50 : 0;
@@ -104,9 +106,11 @@
 			leakLN: false,
 			msg: caseLive
 				? 'The case is now LIVE at 230 V, and nothing has noticed: no current is escaping yet. It is a trap waiting for the next person who touches it.'
-				: person === 'case'
-					? 'Nothing is wrong, so the case is at earth potential and safe to touch. The appliance just works.'
-					: 'Everything normal: 1 A goes out on live and the same 1 A comes back on neutral.'
+				: !earthOk
+					? `No fault yet, so the case is not live${person === 'case' ? ' and touching it does no harm, for now' : ' and the appliance works'}. But the earth wire is broken, and nothing tells you: the next fault would make the whole case live.`
+					: person === 'case'
+						? 'Nothing is wrong, so the case is at earth potential and safe to touch. The appliance just works.'
+						: 'Everything normal: 1 A goes out on live and the same 1 A comes back on neutral.'
 		};
 	}
 
@@ -162,7 +166,7 @@
 <div class="rl" style={wireVars}>
 	<div class="controls">
 		<fieldset>
-			<legend class="small">RCD in the fuse box</legend>
+			<legend class="small"><Abbr t="RCD" /> in the fuse box</legend>
 			<div class="opts">
 				<button class={['btn', 'small', rcd && 'primary']} aria-pressed={rcd} onclick={() => set(() => (rcd = true))}>Fitted</button>
 				<button class={['btn', 'small', !rcd && 'primary']} aria-pressed={!rcd} onclick={() => set(() => (rcd = false))}>None</button>
@@ -192,7 +196,7 @@
 		</fieldset>
 		<div class="row" style="--gap: 0.5rem">
 			<button class="btn primary" onclick={switchOn}>{on ? 'Switch on again' : 'Switch on'}</button>
-			{#if rcd}<button class="btn small" onclick={test} disabled={!powered} title={powered ? 'Press the RCD’s test button' : 'Needs the power on'}>Press TEST on the RCD</button>{/if}
+			{#if rcd}<button class="btn small" onclick={test} disabled={!powered} title={powered ? 'Press the RCD’s test button' : 'Needs the power on'}><span><AbbrText text="Press TEST on the RCD" interactive={false} /></span></button>{/if}
 		</div>
 	</div>
 
@@ -313,14 +317,14 @@
 	<div class="status" aria-live="polite">
 		{#if out}
 			<div class="chips">
-				<span class={['chip', out.rcd === 'tripped' ? 'accent' : '']}>RCD: {out.rcd === 'none' ? 'not fitted' : out.rcd === 'on' ? 'on' : 'TRIPPED in a fraction of a second'}</span>
+				<span class={['chip', out.rcd === 'tripped' ? 'accent' : '']}><Abbr t="RCD" />: {out.rcd === 'none' ? 'not fitted' : out.rcd === 'on' ? 'on' : 'TRIPPED in a fraction of a second'}</span>
 				<span class={['chip', out.fuse === 'blown' ? 'accent' : '']}>Fuse: {out.fuse === 'ok' ? 'OK' : 'BLOWN'}</span>
-				<span class={['chip', out.person === 'danger' ? 'bad' : out.person === 'jolt' ? 'accent' : 'ok']}>
-					Person: {out.person === 'none' ? 'nobody touching' : out.person === 'safe' ? '0 mA, safe' : out.person === 'jolt' ? '50 mA for a split second' : '50 mA and still flowing: DANGER'}
+				<span class={['chip', out.person === 'danger' ? 'bad' : out.person === 'jolt' || out.person === 'cut' ? 'accent' : 'ok']}>
+					Person: {out.person === 'none' ? 'nobody touching' : out.person === 'safe' ? '0 mA, safe' : out.person === 'cut' ? '0 mA now: the power is cut' : out.person === 'jolt' ? '50 mA for a split second' : '50 mA and still flowing: DANGER'}
 				</span>
 			</div>
 			<p class="mono small meter">{out.meter}</p>
-			<p class={['small', 'msg', out.person === 'danger' || out.caseLive ? 'bad' : 'good']}>{out.msg}</p>
+			<p class={['small', 'msg', out.person === 'danger' || out.caseLive ? 'bad' : (earthOk || !powered) && 'good']}><AbbrText text={out.msg} /></p>
 		{:else}
 			<p class="small muted msg">Set up the situation, then press <b>Switch on</b>.</p>
 		{/if}
@@ -328,7 +332,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

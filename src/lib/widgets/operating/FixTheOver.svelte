@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng } from '#lib/quiz/rng';
+	import Tagged from './Tagged.svelte';
 
 	const w = useWidget();
 	const MAX_SLIPS = 2;
@@ -196,33 +197,33 @@
 	<div class="tabs" role="group" aria-label="Rounds">
 		{#each ROUNDS as r, i (i)}
 			<button class={['tab', round === i && 'on', cleared[i] && 'done']} aria-pressed={round === i} disabled={i === 1 && !cleared[0]} onclick={() => round !== i && restart(i)}>
-				{cleared[i] ? '✓' : '○'} {r.title}
+				{cleared[i] ? '✓' : '○'} <Tagged text={r.title} interactive={false} />
 			</button>
 		{/each}
 	</div>
 
 	<div class="card-t">
-		<p class="speaker mono small">{R.speaker}</p>
-		<p class="small intro">{R.intro} Tap a line to judge it.</p>
+		<p class="speaker mono small"><Tagged text={R.speaker} /></p>
+		<p class="small intro"><Tagged text={R.intro} /> Tap a line to judge it.</p>
 		<ol class="lines">
 			{#each R.lines as l, li (li)}
 				{const mark = $derived(lineMark(li))}
 				<li class={['line', open === li && 'open', mark === '✓' && 'ok']}>
 					<button class="say" onclick={() => (open = open === li ? null : li)} aria-expanded={open === li}>
 						<span class={['st', mark === '✓' && 'good', mark === '✗' && 'bad']} aria-hidden="true">{mark}</span>
-						<span class="txt">“{l.text}”</span>
+						<span class="txt">“<Tagged text={l.text} interactive={false} />”</span>
 					</button>
 					{#if open === li || judged[li] !== undefined}
 						<div class="ops">
 							{#if judged[li] !== undefined}
-								<p class="small result">✓ {l.options[judged[li]].text}. <span class="muted">{l.options[judged[li]].why}</span></p>
+								<p class="small result">✓ <Tagged text={l.options[judged[li]].text} />. <span class="muted"><Tagged text={l.options[judged[li]].why} /></span></p>
 							{:else}
 								{#each l.options as o, oi (o.text)}
 									{const bad = $derived(missed[li]?.includes(oi))}
 									<button class={['op', bad && 'wrong']} disabled={bad || failed} onclick={() => choose(li, oi)}>
-										{bad ? '✗ ' : ''}{o.text}
+										{bad ? '✗ ' : ''}<Tagged text={o.text} interactive={false} />
 									</button>
-									{#if bad}<p class="tiny why">{o.why}</p>{/if}
+									{#if bad}<p class="tiny why"><Tagged text={o.why} /></p>{/if}
 								{/each}
 							{/if}
 						</div>

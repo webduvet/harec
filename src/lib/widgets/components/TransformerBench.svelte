@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { transformer } from '#lib/circuits/components-models';
-	import { si, sig } from '#lib/quiz/format';
+	import { plain, readNumber, si, sig } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const uid = $props.id();
@@ -34,8 +36,37 @@
 	const s = $derived(SCN[scn]);
 	const x = $derived(transformer(s.vp, np, ns, s.load, s.ac));
 	const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(Number.isFinite(v) ? v : lo)));
-	const setNp = (v: number) => (np = clamp(v, 10, 1000));
-	const setNs = (v: number) => (ns = clamp(v, 1, 3000));
+	type Side = 'p' | 's';
+	const LIMITS: Record<Side, [number, number]> = { p: [10, 1000], s: [1, 3000] };
+	/** what is being typed into a turns box; null means the box shows the turns in use */
+	let draft = $state<Record<Side, string | null>>({ p: null, s: null });
+	/** why the turns in use are not exactly what was typed */
+	let note = $state<Record<Side, string>>({ p: '', s: '' });
+
+	/** Set from a button or slider: the box goes back to showing the turns in use. */
+	function setTurns(side: Side, v: number) {
+		const n = clamp(v, ...LIMITS[side]);
+		if (side === 'p') np = n;
+		else ns = n;
+		draft[side] = null;
+		note[side] = '';
+	}
+
+	/** Enter, or leaving the box: use what was typed, or say why it can't be used. */
+	function commit(side: Side) {
+		const text = draft[side];
+		if (text === null) return;
+		const read = readNumber(text, 'turns');
+		const inUse = side === 'p' ? np : ns;
+		if (read.value === null) {
+			note[side] = read.problem ? `Still using ${inUse} turns.` : `Type a number of turns. Still using ${inUse}.`;
+			return;
+		}
+		setTurns(side, read.value);
+		const used = side === 'p' ? np : ns;
+		const [min, max] = LIMITS[side];
+		if (used !== read.value) note[side] = `You typed ${plain(read.value)}. This box takes whole turns from ${min} to ${max}, so it is using ${used}.`;
+	}
 
 	function pick(k: Scn) {
 		scn = k;
@@ -93,10 +124,13 @@
 			return { kind: 'info', text: `The secondary gives ${fmt(x.vs, 'V')}.${fuse} For 2300 V you need ${x.vs > 2300 ? 'fewer' : 'more'} secondary turns per primary turn.` };
 		}
 		if (Math.abs(x.zp - 50) <= 2)
-			return { kind: 'good', text: `Matched! A turns ratio of ${ratioText} gives an impedance ratio of ${sig((ns / np) ** 2, 3)} : 1 the other way: 450 Ω looks like ${x.zp.toFixed(1)} Ω.` };
+			return { kind: 'good', text: `Matched! A turns ratio of ${ratioText} gives an impedance ratio of 1 : ${sig((ns / np) ** 2, 3)}, so the 450 Ω antenna looks like ${x.zp.toFixed(1)} Ω to the transmitter.` };
 		if (Math.abs(ns / np - 9) < 0.3)
 			return { kind: 'bad', text: `Turns ratio 9 gives ${x.zp.toFixed(1)} Ω, not 50 Ω. Impedance follows the turns ratio squared, so a 9 : 1 change in impedance needs only √9 = 3 : 1 in turns.` };
-		return { kind: 'info', text: `To the transmitter, the antenna now looks like ${fmt(x.zp, 'Ω')}. It wants 50 Ω.${tooMuch ? ' (So low that the transmitter would have to push an impossible current.)' : ''}` };
+		return {
+			kind: 'info',
+			text: `To the transmitter, the antenna now looks like ${fmt(x.zp, 'Ω')}. It wants 50 Ω, so you need ${x.zp > 50 ? 'more' : 'fewer'} secondary turns per primary turn.${tooMuch ? ' (So low that the transmitter would have to push an impossible current.)' : ''}`
+		};
 	});
 
 	const MISSIONS = [
@@ -112,7 +146,7 @@
 	});
 
 	const aria = $derived(
-		`Transformer: ${np} primary turns, ${ns} secondary turns, ratio ${ratioText}, ${x.kind}. ${s.source} in; secondary gives ${s.ac ? fmt(x.vs, 'volts') : blip ? 'a brief blip' : '0 volts'}.`
+		`Transformer: ${np} primary turns, ${ns} secondary turns, ratio ${ratioText}, ${x.kind}. ${s.source} in; secondary gives ${s.ac ? fmt(x.vs, 'V') : blip ? 'a brief blip' : '0 V'}.`
 	);
 </script>
 
@@ -120,34 +154,40 @@
 	<div class="scn" role="group" aria-label="Job for the transformer">
 		{#each ORDER as k (k)}
 			<button class={['btn', 'small', scn === k && 'primary']} aria-pressed={scn === k} onclick={() => pick(k)}>
-				{#if achieved[k]}<span aria-hidden="true">✓ </span>{/if}{SCN[k].label}
+				{#if achieved[k]}<span aria-hidden="true">✓ </span>{/if}<span><AbbrText text={SCN[k].label} interactive={false} /></span>
 			</button>
 		{/each}
 	</div>
-	<p class="small goal"><b>Job:</b> {s.goal}</p>
+	<p class="small goal"><b>Job:</b> <AbbrText text={s.goal} /></p>
 
 	<div class="turns">
-		{#each [{ key: 'p', name: 'Primary turns', sym: 'p', v: np, min: 10, max: 1000, set: setNp }, { key: 's', name: 'Secondary turns', sym: 's', v: ns, min: 1, max: 3000, set: setNs }] as c (c.key)}
+		{#each [{ key: 'p' as const, name: 'Primary turns', v: np, min: LIMITS.p[0], max: LIMITS.p[1] }, { key: 's' as const, name: 'Secondary turns', v: ns, min: LIMITS.s[0], max: LIMITS.s[1] }] as c (c.key)}
 			<div class={['turn', c.key]}>
-				<label class="small" for="{uid}-{c.key}">{c.name} N<sub>{c.sym}</sub></label>
+				<label class="small" for="{uid}-{c.key}">{c.name} N<sub>{c.key}</sub></label>
 				<div class="row" style="--gap: 0.3rem">
-					<button class="btn small" onclick={() => c.set(c.v - 10)} aria-label="{c.name}: minus 10">−10</button>
-					<button class="btn small" onclick={() => c.set(c.v - 1)} aria-label="{c.name}: minus 1">−1</button>
+					<button class="btn small" onclick={() => setTurns(c.key, c.v - 10)} disabled={c.v <= c.min} aria-label="{c.name}: minus 10">−10</button>
+					<button class="btn small" onclick={() => setTurns(c.key, c.v - 1)} disabled={c.v <= c.min} aria-label="{c.name}: minus 1">−1</button>
 					<input
 						id="{uid}-{c.key}"
 						class="mono num"
-						type="number"
-						min={c.min}
-						max={c.max}
-						step="1"
-						value={c.v}
-						onchange={(e) => c.set(Number(e.currentTarget.value))}
+						type="text"
+						inputmode="numeric"
+						autocomplete="off"
+						value={draft[c.key] ?? String(c.v)}
+						oninput={(e) => {
+							draft[c.key] = e.currentTarget.value;
+							note[c.key] = '';
+						}}
+						onchange={() => commit(c.key)}
+						onkeydown={(e) => e.key === 'Enter' && commit(c.key)}
 						aria-label="{c.name}, {c.min} to {c.max}"
 					/>
-					<button class="btn small" onclick={() => c.set(c.v + 1)} aria-label="{c.name}: plus 1">+1</button>
-					<button class="btn small" onclick={() => c.set(c.v + 10)} aria-label="{c.name}: plus 10">+10</button>
+					<button class="btn small" onclick={() => setTurns(c.key, c.v + 1)} disabled={c.v >= c.max} aria-label="{c.name}: plus 1">+1</button>
+					<button class="btn small" onclick={() => setTurns(c.key, c.v + 10)} disabled={c.v >= c.max} aria-label="{c.name}: plus 10">+10</button>
 				</div>
-				<input type="range" min={c.min} max={c.max} step="1" value={c.v} oninput={(e) => c.set(Number(e.currentTarget.value))} aria-label="{c.name} slider" />
+				<NumberNote text={draft[c.key] ?? ''} unit="turns" />
+				<span class="tiny turns-note" aria-live="polite">{note[c.key]}</span>
+				<input type="range" min={c.min} max={c.max} step="1" value={c.v} oninput={(e) => setTurns(c.key, Number(e.currentTarget.value))} aria-label="{c.name} slider" />
 			</div>
 		{/each}
 	</div>
@@ -190,8 +230,8 @@
 
 	<div class="cols">
 		<div class="col">
-			<h4 class="small">Primary (in): {s.source}</h4>
-			<p class="small mono">V<sub>p</sub> = {fmt(s.vp, 'V')}{s.ac ? '' : ' DC'}</p>
+			<h4 class="small">Primary (in): <AbbrText text={s.source} /></h4>
+			<p class="small mono">V<sub>p</sub> = {fmt(s.vp, 'V')}<AbbrText text={s.ac ? '' : ' DC'} /></p>
 			<p class={['small', 'mono', s.ac && x.ip > TOO_MUCH && 'fuse']}>I<sub>p</sub> = {s.ac ? amps(x.ip) : 'large!'}</p>
 			<p class="small mono">Z<sub>p</sub> = {s.ac ? fmt(x.zp, 'Ω') : '—'} <span class="muted">(what the source sees)</span></p>
 		</div>
@@ -214,15 +254,15 @@
 	{:else}
 		<p class="small">
 			<button class="btn small" onclick={switchOn}>Switch on again</button>
-			<span class="muted">With steady DC the primary is just a coil of wire: only its resistance limits the current, so a real transformer would overheat.</span>
+			<span class="muted"><AbbrText text="With steady DC the primary is just a coil of wire: only its resistance limits the current, so a real transformer would overheat." /></span>
 		</p>
 	{/if}
 
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>
@@ -256,6 +296,13 @@
 	.num {
 		width: 5.5rem;
 		text-align: center;
+	}
+	.turns-note {
+		color: var(--bad);
+		font-weight: 600;
+	}
+	.turns-note:empty {
+		display: none;
 	}
 	svg {
 		width: 100%;

@@ -611,7 +611,7 @@ export default defineBank('feedlines', 'A6', [
 					`${z0 + load} Ω, the line and the load added together`
 				],
 				correct: 0,
-				explain: `With a mismatched load the forward and reflected waves add up differently at every point along the line, so the impedance at the transmitter end is neither Z₀ (${z0} Ω) nor the load (${load} Ω). It changes with the line’s length in wavelengths. Only a matched load makes the line look like Z₀ at any length, and impedances on a line never simply add up. That is why a tuner in the shack needs new settings if you change the length of the coax.`
+				explain: `With a mismatched load the forward and reflected waves add up differently at every point along the line, so the impedance at the transmitter end changes with the line’s length in wavelengths: in general it is neither Z₀ (${z0} Ω) nor the load (${load} Ω). Only a matched load makes the line look like Z₀ at any length, and impedances on a line never simply add up. That is why a tuner in the shack needs new settings if you change the length of the coax.`
 			};
 		}
 	},
@@ -843,11 +843,11 @@ export default defineBank('feedlines', 'A6', [
 			'It forces equal and opposite currents, so it chokes common-mode current',
 			'It forces equal and opposite voltages, so it chokes common-mode current',
 			'It steps the impedance up by 4:1, which a voltage balun cannot do',
-			'It works without a ferrite core, which a voltage balun needs'
+			'It cancels the antenna’s reactance, so no ATU is ever needed'
 		],
 		correct: 0,
 		explain:
-			'A current balun makes the two output currents equal and opposite, which is exactly what stops common-mode current (it is a choke). Equal and opposite voltages are what a voltage balun gives, and they don’t stop common-mode current. Either kind can be 1:1 or 4:1, and both are usually wound on a ferrite or dust-iron core.'
+			'A current balun makes the two output currents equal and opposite, which is exactly what stops common-mode current (it is a choke). Equal and opposite voltages are what a voltage balun gives, and they don’t stop common-mode current. Either kind can be 1:1 or 4:1, so the ratio is not the difference, and neither is there to cancel an antenna’s reactance.'
 	},
 	{
 		id: 'fl-balun-ratio',

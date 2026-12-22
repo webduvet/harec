@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import ShockPath from '#lib/widgets/safety/ShockPath.svelte';
 	import RcdLab from '#lib/widgets/safety/RcdLab.svelte';
 	import PlugBench from '#lib/widgets/safety/PlugBench.svelte';
@@ -104,7 +105,7 @@
 	<Drill title="AC or DC?" level="deeper">
 		<p>
 			The thresholds in the table are for mains <Abbr t="AC" />. <Abbr t="DC" /> needs somewhat more current for the same effect, but it is just
-			as able to kill. Never treat a DC supply as harmless because it isn’t the mains.
+			as able to kill. Never treat a <Abbr t="DC" /> supply as harmless because it isn’t the mains.
 		</p>
 	</Drill>
 	<Drill title="What fibrillation is" level="rabbit">
@@ -138,7 +139,7 @@
 		neutral, so nothing is left connected. Put it where it can be reached fast (by the door is ideal), label it, and make sure everyone in the
 		house knows what it is for. In an emergency, the person who needs it may not be you.
 	</p>
-	<h4>The RCD</h4>
+	<h4>The <Abbr t="RCD" /></h4>
 	<Callout kind="analogy">
 		<p>
 			Picture a doorman at a club with a clicker in each hand: one counts people going in, the other counts them coming back out the same way.
@@ -152,17 +153,17 @@
 	</p>
 	<Formula block tex={'I_{\\text{leak}} = I_{\\text{live}} - I_{\\text{neutral}}'} />
 	<p>
-		RCDs usually live in the fuse box, and each has a <b>TEST</b> button. Press it at least <b>twice a year</b>: it should trip at once.
+		<Abbr t="RCD" text="RCDs" /> usually live in the fuse box, and each has a <b>TEST</b> button. Press it at least <b>twice a year</b>: it should trip at once.
 	</p>
 	<p>
 		Why isn’t a fuse enough? A fuse, or the <b>miniature circuit breaker</b> (<Abbr t="MCB" />) that does the same job in a modern fuse box,
 		reacts to amps. It is there to stop the cables overheating. The 50 mA that can stop your heart is far too small to trouble a 13 A fuse.
-		Only an RCD notices it.
+		Only an <Abbr t="RCD" /> notices it.
 	</p>
 	<Callout kind="warn" title="What an RCD can’t see">
 		<p>
-			An RCD only notices current that goes missing. Touch live and neutral at the same time (one hand on each) and the current goes in on live,
-			through you, and back on neutral. Nothing goes missing, so the RCD can’t tell you from a lamp. It is a safety net, never a reason to work on
+			An <Abbr t="RCD" /> only notices current that goes missing. Touch live and neutral at the same time (one hand on each) and the current goes in on live,
+			through you, and back on neutral. Nothing goes missing, so the <Abbr t="RCD" /> can’t tell you from a lamp. It is a safety net, never a reason to work on
 			live equipment.
 		</p>
 	</Callout>
@@ -212,8 +213,8 @@
 	</Drill>
 	<Drill title="RF earth and protective earth" level="deeper">
 		<p>
-			Some antennas need an RF earth (a rod or a set of buried wires) to work well. That is a different job from the protective earth, which is
-			there to keep you alive, and the protective earth always comes first. An RF earth must never weaken it: bond the two together and have an
+			Some antennas need an <Abbr t="RF" /> earth (a rod or a set of buried wires) to work well. That is a different job from the protective earth, which is
+			there to keep you alive, and the protective earth always comes first. An <Abbr t="RF" /> earth must never weaken it: bond the two together and have an
 			electrician check it.
 		</p>
 	</Drill>
@@ -227,7 +228,7 @@
 	</Drill>
 	<Callout kind="exam">
 		<p>
-			An RCD trips when live and neutral differ by its rating, usually 30 mA: test it at least twice a year. Fuses and MCBs don’t protect people.
+			An <Abbr t="RCD" /> trips when live and neutral differ by its rating, usually 30 mA: test it at least twice a year. Fuses and <Abbr t="MCB" text="MCBs" /> don’t protect people.
 			Master switch: double-pole, and known to everyone. Brown live, blue neutral, green/yellow earth.
 		</p>
 	</Callout>
@@ -335,6 +336,12 @@
 		Then <b>measure</b>. But a meter with a flat battery, a blown fuse or a broken lead reads 0 V on everything, live or not. So first check it on
 		a source you know is live, then measure. It is like pressing a smoke alarm’s test button before trusting its silence.
 	</p>
+	<Callout kind="warn">
+		<p>
+			The meter and its leads must be rated for the voltage. An ordinary multimeter is built for no more than about 1000 V, so thousands of volts
+			need a probe made for high voltage. No suitable probe, or no experience with this? Leave the amplifier closed and ask someone who has both.
+		</p>
+	</Callout>
 	<Widget id="discharge-drill" title="Before you touch" challenge="Get safely inside the amplifier in all three rounds.">
 		<DischargeDrill />
 	</Widget>
@@ -351,11 +358,11 @@
 			you have just proved works.
 		</p>
 	</Callout>
-	<h4>One more safeguard: the RF choke</h4>
+	<h4>One more safeguard: the <Abbr t="RF" /> choke</h4>
 	<p>
 		The valve in an amplifier has thousands of volts of <Abbr t="DC" /> on it, and the radio signal is taken off through a
-		<b>capacitor</b>, which passes the signal but blocks the DC. If that capacitor ever fails short, the DC would go straight out to your coax
-		and antenna. So good amplifiers also fit an <b>RF choke</b> (a coil, which passes DC easily but blocks radio frequencies) from the output
+		<b>capacitor</b>, which passes the signal but blocks the <Abbr t="DC" />. If that capacitor ever fails short, the <Abbr t="DC" /> would go straight out to your coax
+		and antenna. So good amplifiers also fit an <b><Abbr t="RF" /> choke</b> (a coil, which passes <Abbr t="DC" /> easily but blocks radio frequencies) from the output
 		socket to ground. Normally it does nothing; after such a failure it shorts the high voltage to ground and blows a fuse, instead of putting
 		it on your antenna.
 	</p>
@@ -420,8 +427,8 @@
 
 <Block id="rf-burns" title="RF burns and hot antennas" gist="Touching a transmitting antenna can burn you. The RF voltage is highest at the ends of a dipole and the top of a vertical: keep them out of reach." ref="§19.3.2, 19.8.3">
 	<p>
-		<Abbr t="RF" /> current flowing into your skin heats it, fast. The result is an <b>RF burn</b>, the most immediate danger of RF. It can be
-		on the surface or surprisingly deep, and it is very painful. Where the RF voltage is high, a spark (an arc) can even jump across a small
+		<Abbr t="RF" /> current flowing into your skin heats it, fast. The result is an <b><Abbr t="RF" /> burn</b>, the most immediate danger of <Abbr t="RF" />. It can be
+		on the surface or surprisingly deep, and it is very painful. Where the <Abbr t="RF" /> voltage is high, a spark (an arc) can even jump across a small
 		gap to your finger, so you can be burned before you touch, and again when you do.
 	</p>
 	<h4>Where is the voltage?</h4>
@@ -446,9 +453,9 @@
 		Handheld radios are the exception: their short rubber antennas are designed to be touch-safe. Still, keep them away from your face while
 		you transmit; a separate speaker-microphone helps.
 	</p>
-	<h4>RF where you don’t expect it</h4>
+	<h4><Abbr t="RF" /> where you don’t expect it</h4>
 	<p>
-		RF can also turn up on metal that isn’t meant to carry it: the case of a badly earthed radio or amplifier, or the outside of a coax cable’s
+		<Abbr t="RF" /> can also turn up on metal that isn’t meant to carry it: the case of a badly earthed radio or amplifier, or the outside of a coax cable’s
 		braid (the common-mode current from <a href="/learn/feedlines#baluns">Baluns and chokes</a> and
 		<a href="/learn/emc#common-mode">Currents on the outside</a>). From there it reaches microphones and Morse keys, and you get a painful little bite on the lips or fingers every time you transmit.
 	</p>
@@ -457,13 +464,13 @@
 	</Callout>
 	<Drill title="The neon-bulb trick" level="deeper">
 		<p>
-			A small neon bulb glows when a high enough voltage is across it, even an RF voltage with no wires connected. Held on an insulated stick
+			A small neon bulb glows when a high enough voltage is across it, even an <Abbr t="RF" /> voltage with no wires connected. Held on an insulated stick
 			near a transmitting wire, it lights up near the ends and stays dark near the feed point. Never touch the wire, and never hold the bulb in
 			your fingers.
 		</p>
 	</Drill>
 	<Callout kind="exam">
-		<p>Highest RF voltage: the ends of a dipole, the top of a quarter-wave vertical. Keep antennas at least 2.4 m above where people stand. RF burn: tepid running water.</p>
+		<p>Highest <Abbr t="RF" /> voltage: the ends of a dipole, the top of a quarter-wave vertical. Keep antennas at least 2.4 m above where people stand. <Abbr t="RF" /> burn: tepid running water.</p>
 	</Callout>
 	<Check qid="sf-hot-spot" />
 </Block>
@@ -530,7 +537,7 @@
 		<b>non-ionising</b>.
 	</p>
 	<p>
-		The proven effect of strong RF on the body is <b>heating</b>, just as a microwave oven warms food. It becomes a risk when the body can’t get
+		The proven effect of strong <Abbr t="RF" /> on the body is <b>heating</b>, just as a microwave oven warms food. It becomes a risk when the body can’t get
 		rid of the heat fast enough.
 	</p>
 	<ul>
@@ -543,7 +550,7 @@
 			that is unlikely unless you touch something.
 		</li>
 		<li>
-			Inside a big amplifier the fields are very strong. Valve amplifiers make large electric fields; transistor amplifiers use huge RF currents
+			Inside a big amplifier the fields are very strong. Valve amplifiers make large electric fields; transistor amplifiers use huge <Abbr t="RF" /> currents
 			and make large magnetic fields. The earthed metal case keeps them in: don’t transmit with covers or shields off, and put every one back.
 		</li>
 	</ul>
@@ -565,7 +572,7 @@
 		<li><b>A big safety margin</b> is built in, so a brief, accidental overexposure is not a disaster.</li>
 		<li>
 			<b>Two sets of limits</b>: a lower, stricter one for the general public (which includes pregnant women), and a higher one for people who
-			knowingly work with strong RF.
+			knowingly work with strong <Abbr t="RF" />.
 		</li>
 	</ul>
 	<Callout kind="analogy">
@@ -581,32 +588,32 @@
 	</p>
 	<p>
 		If you run a field day or a public demonstration, you owe the public a duty of care: put the antennas where visitors can’t get close, make
-		sure any handheld you lend is safe to use, and be ready to answer questions about RF safety calmly and knowledgeably.
+		sure any handheld you lend is safe to use, and be ready to answer questions about <Abbr t="RF" /> safety calmly and knowledgeably.
 	</p>
 	<Callout kind="ireland">
 		<p>
-			Irish law requires you to keep your station’s non-ionising radiation within the ICNIRP limits (<Abbr t="ComReg" />’s licence guidelines name
-			ICNIRP specifically). The law doesn’t say which edition, 1998 or 2020, and the Irish rules don’t say whether amateurs count as the general
+			Irish law requires you to keep your station’s non-ionising radiation within the <Abbr t="ICNIRP" /> limits (<Abbr t="ComReg" />’s licence guidelines name
+			<Abbr t="ICNIRP" /> specifically). The law doesn’t say which edition, 1998 or 2020, and the Irish rules don’t say whether amateurs count as the general
 			public or as workers.
 		</p>
 	</Callout>
 	<Callout kind="exam">
 		<p>
-			You don’t need to memorise the ICNIRP limits. You do need to know that you must follow them, what the risks are (heating, RF burns, eyes,
+			You don’t need to memorise the <Abbr t="ICNIRP" /> limits. You do need to know that you must follow them, what the risks are (heating, <Abbr t="RF" /> burns, eyes,
 			nerves below about 10 MHz), what about your station affects them, and the basic precautions.
 		</p>
 	</Callout>
 	<Drill title="Reference levels and basic restrictions" level="rabbit">
 		<p>
-			ICNIRP actually sets two kinds of limit. <b>Basic restrictions</b> limit what happens inside the body, such as how much RF power each
-			kilogram of tissue absorbs. You can’t measure that with a meter, so ICNIRP also gives <b>reference levels</b>: field strengths you can
+			<Abbr t="ICNIRP" /> actually sets two kinds of limit. <b>Basic restrictions</b> limit what happens inside the body, such as how much <Abbr t="RF" /> power each
+			kilogram of tissue absorbs. You can’t measure that with a meter, so <Abbr t="ICNIRP" /> also gives <b>reference levels</b>: field strengths you can
 			measure outside the body, set so that meeting them means meeting the basic restrictions too. Both are usually just called exposure limits.
 		</p>
 	</Drill>
 	<Drill title="Other guidelines" level="deeper">
 		<p>
 			Other bodies, such as the World Health Organization and national regulators outside Europe, publish their own guidance, and the numbers
-			don’t always agree. Follow the law where you are: in Ireland and across Europe, that means ICNIRP-based limits.
+			don’t always agree. Follow the law where you are: in Ireland and across Europe, that means <Abbr t="ICNIRP" />-based limits.
 		</p>
 	</Drill>
 	<Check qid="sf-nir-effect" />
@@ -653,13 +660,13 @@
 	<ul>
 		<li>
 			<b>Average power reaching the antenna.</b> Licence limits are written as <Abbr t="PEP" /> (peak envelope power: the power at the
-			strongest moment, worked out properly in <a href="/learn/transmitters#power">PEP and average power</a>). Exposure limits are averaged over minutes, so the <b>average</b> power is what counts. Speech on <Abbr t="SSB" /> averages far
+			strongest moment, worked out properly in <a href="/learn/transmitters#power"><AbbrText text="PEP and average power" interactive={false} /></a>). Exposure limits are averaged over minutes, so the <b>average</b> power is what counts. Speech on <Abbr t="SSB" /> averages far
 			below its peaks; <Abbr t="FM" /> and data modes run close to full power all the time. Loss in the feeder trims what reaches the antenna.
 			Staying within your licence power does <i>not</i> on its own mean you meet the exposure limits.
 		</li>
 		<li>
 			<b>Gain and direction.</b> A torch with a reflector makes a far brighter spot than the bare bulb, with the same battery. A Yagi or a dish
-			does the same with RF: an 8-element Yagi concentrates the power about 16 times in its beam, while a dipole spreads it out. Make sure
+			does the same with <Abbr t="RF" />: an 8-element Yagi concentrates the power about 16 times in its beam, while a dipole spreads it out. Make sure
 			nobody can be in front of a beam, especially a low one.
 		</li>
 		<li><b>Height and distance.</b> Put antennas as high and as far from people as you practically can.</li>
@@ -669,7 +676,7 @@
 		<ExposurePlanner />
 	</Widget>
 	<p>
-		National radio societies publish ready-made assessments for common set-ups. One example: an <Abbr t="HF" /> dipole (including an
+		National radio societies publish ready-made assessments for common set-ups. One example: a half-wave dipole (including an
 		inverted-V) on the 160–40 m bands is likely to comply with up to <b>100 W average</b> if it is at least <b>3.7 m</b> up and nobody can get
 		closer to any part of it than <b>1.2 m</b>; at up to <b>400 W average</b>, at least <b>6.4 m</b> up and nobody closer than <b>2.2 m</b>.
 		Attic, indoor and small antennas may need much more distance.
@@ -693,38 +700,38 @@
 	</Callout>
 	<Callout kind="ireland">
 		<p>
-			Your Irish licence entitles you to its full power, and there is no reason not to use it, as long as nobody is exposed above the ICNIRP
+			Your Irish licence entitles you to its full power, and there is no reason not to use it, as long as nobody is exposed above the <Abbr t="ICNIRP" />
 			limits. Until you have experience, start with a proven set-up, such as a simple dipole high enough above the ground, and keep the power as
 			low as is practical.
 		</p>
 	</Callout>
 	<Drill title="Estimating the field in the far field" level="deeper">
 		<p>
-			If you know the <Abbr t="EIRP" /> (see <a href="/learn/antennas#eirp">EIRP and ERP</a>), you can estimate the field strength at a distance
+			If you know the <Abbr t="EIRP" /> (see <a href="/learn/antennas#eirp"><AbbrText text="EIRP and ERP" interactive={false} /></a>), you can estimate the field strength at a distance
 			d in the far field. It is the same estimate as in <a href="/learn/emc#field-strength">Power, distance and the near field</a>, with the
 			power and gain rolled into one number:
 		</p>
 		<Formula block tex={'E = \\frac{\\sqrt{30 \\times \\text{EIRP}}}{d}'} symbols={ESTIMATE} />
-		<p class="small">Example: 100 W EIRP at 10 m gives √3000 ÷ 10 ≈ 55 ÷ 10 = 5.5 V/m. Double the distance to 20 m: 2.7 V/m, half as much.</p>
+		<p class="small">Example: 100 W <Abbr t="EIRP" /> at 10 m gives √3000 ÷ 10 ≈ 55 ÷ 10 = 5.5 V/m. Double the distance to 20 m: 2.7 V/m, half as much.</p>
 	</Drill>
 	<Drill title="Average power by mode" level="deeper">
 		<p>
-			For a 100 W PEP transmitter that is on the air for half of the averaging time, typical averages are (the duty cycles come from
+			For a 100 W <Abbr t="PEP" /> transmitter that is on the air for half of the averaging time, typical averages are (the duty cycles come from
 			<a href="/learn/transmitters#duty-cycle">Duty cycle</a>):
 		</p>
 		<table class="mini">
 			<thead><tr><th>Mode</th><th>Average power</th></tr></thead>
 			<tbody>
-				<tr><td>SSB voice, no speech processing</td><td class="mono">10 W</td></tr>
-				<tr><td>SSB voice, heavily processed</td><td class="mono">20 W</td></tr>
+				<tr><td><Abbr t="SSB" /> voice, no speech processing</td><td class="mono">10 W</td></tr>
+				<tr><td><Abbr t="SSB" /> voice, heavily processed</td><td class="mono">20 W</td></tr>
 				<tr><td><Abbr t="CW" /> (Morse)</td><td class="mono">20 W</td></tr>
-				<tr><td>FM or <Abbr t="AM" /></td><td class="mono">50 W</td></tr>
+				<tr><td><Abbr t="FM" /> or <Abbr t="AM" /></td><td class="mono">50 W</td></tr>
 				<tr><td><Abbr t="RTTY" /></td><td class="mono">50 W</td></tr>
 				<tr><td><Abbr t="FT8" /> (its timing is fixed)</td><td class="mono">42 W</td></tr>
 			</tbody>
 		</table>
 		<p class="small">
-			The peak power is 100 W in every case. Same PEP, very different exposure. (Some online calculators assume about 50 % for heavily processed
+			The peak power is 100 W in every case. Same <Abbr t="PEP" />, very different exposure. (Some online calculators assume about 50 % for heavily processed
 			speech, which gives 25 W; the duty-cycle table’s 40 % gives 20 W.)
 		</p>
 	</Drill>
@@ -737,7 +744,7 @@
 	</Drill>
 	<Drill title="Radios without a CE mark" level="rabbit">
 		<p>
-			A <Abbr t="CE" /> mark is the maker’s declaration that a product meets EU rules. A cheap handheld without one may never have been tested,
+			A <Abbr t="CE" /> mark is the maker’s declaration that a product meets <Abbr t="EU" /> rules. A cheap handheld without one may never have been tested,
 			or may have failed: its power and fields could be well above what is safe. As a licensed amateur you may use such equipment, but the
 			responsibility for everyone’s safety is then entirely yours.
 		</p>
@@ -745,7 +752,7 @@
 	<Callout kind="exam">
 		<p>
 			Far field: double the distance, half the field strength, a quarter of the power density. So a power density 4 times over the limit needs
-			only twice the distance. Keep people out of the reactive near field. Exposure depends on average power, not PEP. Handhelds above 5 W: keep
+			only twice the distance. Keep people out of the reactive near field. Exposure depends on average power, not <Abbr t="PEP" />. Handhelds above 5 W: keep
 			the antenna away from your head and body.
 		</p>
 	</Callout>
@@ -766,7 +773,7 @@
 			<b>Not endanger people or property.</b> Install, maintain and operate your station so that nobody and nothing is put at risk.
 		</li>
 		<li>
-			<b>Keep RF exposure within the limits</b>, from each transmitter and antenna and from all of them working together.
+			<b>Keep <Abbr t="RF" /> exposure within the limits</b>, from each transmitter and antenna and from all of them working together.
 		</li>
 		<li><b>Follow good engineering practice</b> in everything you build: masts and antennas as well as wiring.</li>
 	</ol>
@@ -782,8 +789,8 @@
 	<Callout kind="ireland">
 		<p>
 			In Ireland these duties are law, set out in the Wireless Telegraphy (Amateur Station Licence) Regulations 2009: the three duties above
-			are licence conditions, with ICNIRP named as the exposure limit and <Abbr t="ComReg" />’s guidelines as the yardstick for good site
-			engineering. ComReg’s guidelines also cover the tidy-station points: label everything you touch or read, mark the supply, lock away
+			are licence conditions, with <Abbr t="ICNIRP" /> named as the exposure limit and <Abbr t="ComReg" />’s guidelines as the yardstick for good site
+			engineering. <Abbr t="ComReg" />’s guidelines also cover the tidy-station points: label everything you touch or read, mark the supply, lock away
 			settings that matter, and keep the maker’s identification on every box.
 		</p>
 	</Callout>

@@ -164,8 +164,6 @@
 	.cap {
 		font-size: 0.7rem;
 		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
 		color: var(--muted);
 	}
 	svg {

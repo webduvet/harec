@@ -36,6 +36,22 @@ export default defineBank('ac-signals', 'A3', [
 		explain: 'Batteries and power banks give DC. The mains is AC: in Europe it reverses direction 100 times a second (50 full cycles).'
 	},
 
+	{
+		id: 'ac-electrons',
+		type: 'mc',
+		difficulty: 2,
+		block: 'ac-dc',
+		prompt: 'A wire carries alternating current (AC). What do the electrons in it do?',
+		choices: [
+			'Move back and forth over a tiny distance, delivering energy all the time',
+			'Travel steadily from one end of the wire to the other',
+			'Stand still: only the voltage changes, so no current flows',
+			'Move one way, delivering energy, then stop until the next cycle'
+		],
+		correct: 0,
+		explain: 'Think of a saw: the blade ends up where it started, but it cuts on every stroke. With AC the electrons shuffle to and fro and deliver energy in both directions.'
+	},
+
 	// ── the sine wave ────────────────────────────────────────────────────
 	{
 		id: 'ac-peak-angle',
@@ -66,11 +82,11 @@ export default defineBank('ac-signals', 'A3', [
 			const ans = peak * s;
 			return {
 				type: 'numeric',
-				prompt: `A sine wave has a peak of ${peak} V and starts at 0 V at 0°. What is its instantaneous voltage at ${angle}°? Answer in V.`,
+				prompt: `A sine wave has a peak of ${peak} V. It starts at 0 V at 0° and rises. What is its instantaneous voltage at ${angle}°? Answer in V.`,
 				answer: ans,
 				unit: 'V',
-				distractors: [peak, -ans || -peak, sig((peak * angle) / 90, 3), peak / 2].filter((x) => x !== ans),
-				explain: `v = peak × sin(angle) = ${peak} × sin ${angle}° = ${peak} × ${s} = ${num(ans)} V. Handy values: sin 30° = 0.5, sin 90° = 1, sin 180° = 0, sin 270° = −1. ${s < 0 ? 'Negative means the current is flowing the other way.' : ''}`
+				distractors: [peak, -ans || -peak, sig((peak * angle) / 90, 3), peak / 2, sig(peak * 0.707, 3)].filter((x) => x !== ans),
+				explain: `v = peak × sin(angle) = ${peak} × sin ${angle}° = ${peak} × ${num(s)} = ${num(ans)} V. Handy values: sin 30° = 0.5, sin 90° = 1, sin 180° = 0, sin 270° = −1. ${s < 0 ? 'Negative means the current is flowing the other way.' : ''}`
 			};
 		}
 	},
@@ -122,7 +138,7 @@ export default defineBank('ac-signals', 'A3', [
 				answer: ans,
 				unit: u.unit,
 				distractors: [sig(ans * 1000, 4), sig(ans / 1000, 4), sig(ans * 2, 4), sig(scaled(T, 's').value, 4)],
-				explain: `Convert the period to seconds first: ${scaledText(T, 's')} = ${plain(T)} s. Then f = 1 ÷ ${plain(T)} = ${plain(f)} Hz = ${ans} ${u.unit}.`
+				explain: `Convert the period to seconds first: ${scaledText(T, 's')} = ${plain(T)} s. Then f = 1 ÷ ${plain(T)} = ${plain(f)} Hz${u.unit === 'Hz' ? '' : ` = ${ans} ${u.unit}`}.`
 			};
 		}
 	},
@@ -310,7 +326,7 @@ export default defineBank('ac-signals', 'A3', [
 				prompt: `A station is transmitting on <b>${f} MHz</b>. Which amateur band is that?`,
 				choices,
 				correct,
-				explain: `λ = 300 ÷ ${f} ≈ ${num(300 / f, 2)} m, so it is in the band named after that wavelength: the ${b.name} band (${b.lo}–${b.hi} MHz).`
+				explain: `λ = 300 ÷ ${f} ≈ ${num(300 / f, 2)} m. Band names are round nicknames for the wavelength, not exact values: this is the ${b.name} band (${b.lo}–${b.hi} MHz).`
 			};
 		}
 	},
@@ -322,7 +338,7 @@ export default defineBank('ac-signals', 'A3', [
 		prompt: 'How fast do radio waves travel through space?',
 		choices: ['About 300 000 km per second, the speed of light', 'About 340 metres per second, the speed of sound', 'About 300 km per second', 'It depends on the frequency'],
 		correct: 0,
-		explain: 'Radio waves are light you cannot see. They all travel at about 300 000 000 m/s in space, whatever their frequency, and slightly slower in air and cables.'
+		explain: 'Radio waves are light you cannot see. They all travel at about 300 000 000 m/s in space, whatever their frequency: almost as fast in air, and somewhat slower inside cables.'
 	},
 
 	// ── peak, peak-to-peak, rms ──────────────────────────────────────────
@@ -551,7 +567,7 @@ export default defineBank('ac-signals', 'A3', [
 				correct,
 				explain:
 					deg === 180
-						? 'When A is at its highest, B is at its lowest: they are exactly opposite, 180° out of phase (antiphase). Added together they would cancel.'
+						? 'When A is at its highest, B is at its lowest: they are exactly opposite, 180° out of phase (antiphase). If they were the same size, adding them would cancel them completely.'
 						: `Look at the first peaks. B peaks a quarter of a cycle ${deg > 0 ? 'before' : 'after'} A, so B ${deg > 0 ? 'leads' : 'lags'} A by 90°. Earlier means leading.`,
 				figure: wavesSvg(
 					[
@@ -569,7 +585,8 @@ export default defineBank('ac-signals', 'A3', [
 		difficulty: 3,
 		block: 'phase',
 		generate: (r) => {
-			const deg = r.pick([45, 90, 180, 270]);
+			// nothing above 180°: a 270° shift is also a 90° shift the other way, so it would have two answers
+			const deg = r.pick([36, 45, 90, 180]);
 			const fkHz = r.pick([1, 2, 5, 10]);
 			const Tus = 1000 / fkHz;
 			const ans = sig((Tus * deg) / 360, 3);
@@ -603,7 +620,7 @@ export default defineBank('ac-signals', 'A3', [
 				['a quarter of a cycle', 90],
 				['half a cycle', 180],
 				['an eighth of a cycle', 45],
-				['three quarters of a cycle', 270]
+				['a sixth of a cycle', 60]
 			]);
 			const early = r.chance(0.5);
 			const ans = deg;
@@ -762,10 +779,25 @@ export default defineBank('ac-signals', 'A3', [
 		explain: 'Modulating means changing the carrier, its strength (AM), its frequency (FM) or simply switching it on and off (CW), in step with the information.'
 	},
 	{
+		id: 'ac-carrier-dial',
+		type: 'mc',
+		difficulty: 1,
+		block: 'carrier',
+		prompt: 'You turn the tuning dial of a transmitter. What are you choosing?',
+		choices: [
+			'The frequency of the carrier wave',
+			'The peak voltage of your speech',
+			'The period of the sounds you speak',
+			'The phase difference between you and the listener'
+		],
+		correct: 0,
+		explain: 'The dial sets the carrier frequency: the pure sine wave that your voice or data is then impressed on by modulation.'
+	},
+	{
 		id: 'ac-match-terms',
 		type: 'match',
 		difficulty: 1,
-		block: 'carrier',
+		block: 'wavelength',
 		prompt: 'Match each word with what it describes.',
 		pairs: [
 			['Amplitude', 'How high the wave goes (its peak)'],
@@ -779,7 +811,7 @@ export default defineBank('ac-signals', 'A3', [
 		id: 'ac-order-freq',
 		type: 'order',
 		difficulty: 2,
-		block: 'carrier',
+		block: 'wavelength',
 		prompt: 'Put these signals in order of frequency, lowest first.',
 		items: ['Mains electricity (50 Hz)', 'A whistle (about 2 kHz)', 'The 80 m band (3.6 MHz)', 'The 2 m band (145 MHz)', 'The 70 cm band (435 MHz)'],
 		explain: 'Hz, then kHz (thousands), then MHz (millions). Longer wavelength means lower frequency: 80 m is lower than 2 m, which is lower than 70 cm.'

@@ -107,7 +107,7 @@ export function detect(mode: Mode, det: Detector | null, offset = 0): Detected {
 						ok: false,
 						text: 'Clean, but only while the oscillator sits exactly on the carrier (zero beat): the slightest drift gives a whistle. The simple, drift-proof answer for AM is the diode.'
 					}
-				: { sound: 'whistle', ok: false, pitch: off, text: `A ${off} Hz whistle over the voice: the carrier beats with an oscillator ${off} Hz away.` };
+				: { sound: 'whistle', ok: false, pitch: off, text: `A ${off} Hz ${off < 200 ? 'hum' : 'whistle'} over the voice: the carrier beats with an oscillator ${off} Hz away.` };
 		return { sound: 'nothing', ok: false, text: 'Almost nothing: the limiter flattens the amplitude changes, and in AM those changes are the sound.' };
 	}
 	if (mode === 'cw') {
@@ -119,7 +119,7 @@ export function detect(mode: Mode, det: Detector | null, offset = 0): Detected {
 				? `A very low ${off} Hz note while the key is down: hard to hear. Move the oscillator further from the IF.`
 				: off > 1000
 					? `A shrill ${off} Hz note while the key is down. Tiring to listen to: bring the oscillator closer.`
-					: `A ${off} Hz note while the key is down, silence while it is up.${off >= 600 && off <= 800 ? ' A comfortable pitch.' : ''}`;
+					: `A ${off} Hz note while the key is down, silence while it is up. ${off < 600 ? 'Readable, but a little low: aim for 600 to 800 Hz.' : off > 800 ? 'Readable, but a little high: aim for 600 to 800 Hz.' : 'A comfortable pitch.'}`;
 		return { sound: 'note', ok: off >= 600 && off <= 800, pitch: off, text };
 	}
 	if (mode === 'ssb') {

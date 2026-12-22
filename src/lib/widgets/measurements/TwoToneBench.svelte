@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { twoTone, isOverdriven, isSneaky, isLoudAndClean, TWO_TONE_LIMIT, TONE1, TONE2 } from '#lib/waves/measurements-envelope';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	let drive = $state(60);
@@ -53,6 +55,8 @@
 	const ABASE = 166;
 	const AY = (db: number) => ATOP + (Math.min(0, Math.max(-60, db)) / -60) * (ABASE - ATOP);
 	const HZ = (k: number) => Math.round(k * 1000);
+	/** a whole number of decibels with a proper minus sign */
+	const dB = (x: number) => String(Math.round(x)).replace('-', '−');
 	const explain = (f: number, order: number) => {
 		if (order === 0) return `${HZ(f)} Hz: one of the two test tones`;
 		const a = order === 3 ? 2 : 3;
@@ -90,7 +94,7 @@
 				? { kind: 'good', text: 'Loud and clean: high output, and every product is well below the −35\u00a0dB line. This is the drive level you want.' }
 				: {
 						kind: 'good',
-						text: `Loud and clean, just: high output, and the worst product (${Math.round(r.worst)}\u00a0dB) is only just under the −35\u00a0dB line. This is about the most drive you can use.`
+						text: `Loud and clean, just: high output, and the worst product (${dB(r.worst)}\u00a0dB) is only just under the −35\u00a0dB line. This is about the most drive you can use.`
 					};
 		return { kind: 'info', text: 'Clean, but quiet: the output peaks are well below the amplifier’s maximum. You could turn the drive up.' };
 	});
@@ -101,7 +105,7 @@
 	<div class="chain small" aria-label="Test set-up">
 		<span class="blk">Signal generator<br /><b class="mono">{HZ(TONE1)} Hz + {HZ(TONE2)} Hz</b></span>
 		<span class="arr" aria-hidden="true">→</span>
-		<span class="blk hl">SSB transmitter<br /><b>under test</b></span>
+		<span class="blk hl"><Abbr t="SSB" /> transmitter<br /><b>under test</b></span>
 		<span class="arr" aria-hidden="true">→</span>
 		<span class="blk">Dummy load<br /><b class="mono">50 Ω</b></span>
 		<span class="arr" aria-hidden="true">→</span>
@@ -133,14 +137,14 @@
 				<text x={SX0 + SWD - 4} y={SY(1) - 5} text-anchor="end" class="max-t">amplifier maximum</text>
 			</svg>
 			<p class="tiny legend">
-				<span class="key"><span class="sw env-k"></span> output envelope</span>
-				<span class="key"><span class="sw ideal-k"></span> what a perfect amplifier would give</span>
+				<span class="lg"><span class="sw env-k"></span> output envelope</span>
+				<span class="lg"><span class="sw ideal-k"></span> what a perfect amplifier would give</span>
 			</p>
 			<p class="small readout">Tops squashed by <b class="mono">{pct(r.squash)}</b> · output peak <b class="mono">{pct(r.peak)}</b> of maximum</p>
 		</figure>
 		<figure class="an">
 			<figcaption class="cap">Spectrum analyser (frequency domain)</figcaption>
-			<svg viewBox="0 0 {AW} {AH}" role="img" aria-label="Analyser: tones at {HZ(TONE1)} and {HZ(TONE2)} hertz; worst distortion product {Math.round(r.worst)} decibels.">
+			<svg viewBox="0 0 {AW} {AH}" role="img" aria-label="Analyser: tones at {HZ(TONE1)} and {HZ(TONE2)} hertz; worst distortion product {dB(r.worst)} decibels.">
 				<rect x={AX(0.3)} y={ATOP} width={AX(2.7) - AX(0.3)} height={ABASE - ATOP} class="chan" />
 				<text x={(AX(0.3) + AX(2.7)) / 2} y="11" text-anchor="middle" class="chan-t">your SSB channel</text>
 				{#each [0, -10, -20, -30, -40, -50, -60] as d (d)}
@@ -165,7 +169,7 @@
 					{/if}
 				{/each}
 			</svg>
-			<p class="small readout">Worst product: <b class="mono">{r.worst > -60 ? `${Math.round(r.worst)}\u00a0dB` : 'below −60 dB'}</b> <span class="muted">(every 10 dB down = 10 × less power)</span></p>
+			<p class="small readout">Worst product: <b class="mono">{r.worst > -60 ? `${dB(r.worst)}\u00a0dB` : 'below −60 dB'}</b> <span class="muted"><AbbrText text="(every 10 dB down = 10 × less power)" /></span></p>
 		</figure>
 	</div>
 	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
@@ -284,7 +288,7 @@
 		margin: 0.3rem 0 0;
 		color: var(--muted);
 	}
-	.key {
+	.lg {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;

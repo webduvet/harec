@@ -365,6 +365,12 @@ export default defineBank('antennas', 'A6', [
 			const choices = ['About 15° above the horizon', 'About 30° above the horizon', 'About 45° above the horizon', 'Straight up (90°)'];
 			const correct = h === 1 ? 0 : h === 0.5 ? 1 : 3;
 			const height = h === 1 ? 'one wavelength (λ)' : h === 0.5 ? 'half a wavelength (λ/2)' : 'a quarter wavelength (λ/4)';
+			const shows =
+				h === 1
+					? 'On each side of the wire it has two lobes, and the lower one, at 15°, is the one that reaches furthest.'
+					: h === 0.5
+						? 'It has a single lobe on each side of the wire, at about 30°, and almost nothing goes straight up.'
+						: 'Its single big lobe points straight up, which suits nearby stations rather than distant ones.';
 			return {
 				type: 'mc',
 				prompt:
@@ -373,7 +379,7 @@ export default defineBank('antennas', 'A6', [
 				correct,
 				keepOrder: true,
 				figure: dipoleElevationSvg(h),
-				explain: `This dipole is ${height} high. At λ/4 almost everything goes straight up; at λ/2 the main lobe is about 30° up; at λ there is a low lobe near 15° and a higher one about 45–50° up, with a gap at 30°. The low 15° lobe is the one that reaches furthest.`
+				explain: `This dipole is ${height} high. ${shows} In general: at λ/4 almost everything goes straight up; at λ/2 the main lobe is about 30° up; at λ there is a low lobe near 15° and a higher one about 45–50° up, with a gap at 30°.`
 			};
 		}
 	},
@@ -582,7 +588,7 @@ export default defineBank('antennas', 'A6', [
 			const POOL = [
 				{ name: 'A doublet: a non-resonant dipole', text: 'one long wire, centre-fed with ladder line into an ATU, used on many bands' },
 				{ name: 'A trap dipole', text: 'a dipole with a coil-and-capacitor unit in each leg, resonant on two bands without an ATU' },
-				{ name: 'A G5RV-type antenna', text: 'a dipole fed through a section of parallel line that acts as an impedance transformer, then coax; a usable match on a handful of bands' },
+				{ name: 'A G5RV-type antenna', text: 'a dipole fed through a section of parallel line that acts as an impedance transformer, then coax; a moderate SWR on several HF bands' },
 				{ name: 'An end-fed half-wave', text: 'a half-wave wire fed at one end through a 49:1 transformer, with an RF earth' }
 			];
 			const c = r.pick(POOL);

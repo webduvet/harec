@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { lookupAbbr, splitAbbr } from '#lib/content/glossary';
+	import { abbrTitle, splitAbbr } from '#lib/content/glossary';
 	import Abbr from './Abbr.svelte';
 
 	/**
@@ -9,10 +9,6 @@
 	 */
 	let { text, interactive = true }: { text: string; interactive?: boolean } = $props();
 	const runs = $derived(splitAbbr(text));
-	const title = (t: string) => {
-		const e = lookupAbbr(t);
-		return e ? `${e.full}${e.note ? `: ${e.note}` : ''}` : undefined;
-	};
 </script>
 
-{#each runs as r, i (i)}{#if r.abbr && interactive}<Abbr t={r.abbr} />{:else if r.abbr}<abbr title={title(r.abbr)}>{r.text}</abbr>{:else}{r.text}{/if}{/each}
+{#each runs as r, i (i)}{#if r.abbr && interactive}<Abbr t={r.abbr} text={r.text} />{:else if r.abbr}<abbr title={abbrTitle(r.abbr)}>{r.text}</abbr>{:else}{r.text}{/if}{/each}

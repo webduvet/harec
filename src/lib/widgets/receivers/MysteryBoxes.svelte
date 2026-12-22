@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { plotPath } from '#lib/waves/wave';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -160,7 +161,7 @@
 		aria-label="Box {i + 1}{named[i] ? `, named ${named[i]}` : ''}. Probe it."
 	>
 		<span class="qn mono">?{i + 1}</span>
-		<span class="nm">{named[i] ?? (probed[i] ? 'probed' : 'probe me')}</span>
+		<span class="nm"><AbbrText text={named[i] ?? (probed[i] ? 'probed' : 'probe me')} interactive={false} /></span>
 	</button>
 {/snippet}
 
@@ -242,7 +243,7 @@
 			<div class="names" role="group" aria-label="Name box {current + 1}">
 				<span class="small">This box is the…</span>
 				{#each NAMES as n (n)}
-					<button class={['chipb', named[current] === n && 'on']} onclick={() => assign(n)} aria-pressed={named[current] === n}>{n}</button>
+					<button class={['chipb', named[current] === n && 'on']} onclick={() => assign(n)} aria-pressed={named[current] === n}><span><AbbrText text={n} interactive={false} /></span></button>
 				{/each}
 			</div>
 		</div>
@@ -257,7 +258,7 @@
 	{#if checked}
 		<p class={['small', 'verdict', allRight ? 'good' : 'bad']} aria-live="polite">
 			{#if allRight}
-				✓ All seven right. That is a superhet: RF amplifier, mixer with its local oscillator, IF filter, IF amplifier, detector, AF amplifier.
+				✓ All seven right. That is a superhet: <AbbrText text="RF amplifier, mixer with its local oscillator, IF filter, IF amplifier, detector, AF amplifier." />
 			{:else}
 				{right.filter((r) => !r).length} not right yet (marked in red). Probe each one again: what changed between In and Out?
 			{/if}

@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { CORE_QCODES, type QCode } from '#lib/content/data/qcodes';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 
 	const w = useWidget();
 	const GOAL = 10;
 	const ROUND_S = 60;
+	/** long enough that clicking at random does not reach the goal */
+	const PENALTY_S = 5;
 	const rng = makeRng(randomSeed());
 	const pool = CORE_QCODES.filter((q) => q.group !== 'distress');
 
@@ -17,7 +20,11 @@
 	let target = $state<QCode>(pool[0]);
 	let options = $state<string[]>([]);
 	let flash = $state<'ok' | 'bad' | null>(null);
+	let ended = $state(false);
+	/** what the last pick did */
+	let said = $state('');
 	let timer: ReturnType<typeof setInterval> | undefined;
+	let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
 	function next() {
 		target = rng.pick(pool);
@@ -28,18 +35,21 @@
 	function start() {
 		score = 0;
 		left = ROUND_S;
+		said = '';
+		ended = false;
 		playing = true;
 		next();
 		clearInterval(timer);
 		timer = setInterval(() => {
-			left--;
-			if (left <= 0) stop();
+			left = Math.max(0, left - 1);
+			if (left === 0) stop();
 		}, 1000);
 	}
 
 	function stop() {
 		clearInterval(timer);
 		playing = false;
+		ended = true;
 		best = Math.max(best, score);
 		if (score >= GOAL) w.complete();
 	}
@@ -49,15 +59,22 @@
 		if (code === target.code) {
 			score++;
 			flash = 'ok';
+			said = `✓ Yes, ${code}.`;
 		} else {
-			left = Math.max(0, left - 3);
+			left = Math.max(0, left - PENALTY_S);
 			flash = 'bad';
+			said = `✗ Not ${code}: that was ${target.code}. −${PENALTY_S} s`;
 		}
-		setTimeout(() => (flash = null), 250);
-		next();
+		clearTimeout(flashTimer);
+		flashTimer = setTimeout(() => (flash = null), 250);
+		if (left === 0) stop();
+		else next();
 	}
 
-	onDestroy(() => clearInterval(timer));
+	onDestroy(() => {
+		clearInterval(timer);
+		clearTimeout(flashTimer);
+	});
 </script>
 
 <div class={['sm', { ok: flash === 'ok', bad: flash === 'bad' }]}>
@@ -72,14 +89,19 @@
 				<button class="btn opt mono" onclick={() => pick(o)}>{o}</button>
 			{/each}
 		</div>
-		<p class="tiny muted center">A wrong answer costs 3 seconds.</p>
+		<p class="tiny muted center">A wrong answer costs {PENALTY_S} seconds.</p>
 	{:else}
 		<p class="center">
-			{#if best > 0}Round over: <b>{score}</b> correct.{/if}
-			Match as many meanings to Q-codes as you can in {ROUND_S} seconds.
+			{#if ended}
+				Round over: <b>{score}</b> correct.
+				{score >= GOAL ? 'You beat the challenge!' : `The challenge needs ${GOAL}: have another go.`}
+			{:else}
+				Match as many meanings to Q-codes as you can in {ROUND_S} seconds.
+			{/if}
 		</p>
-		<div class="center"><button class="btn primary" onclick={start}>{best ? 'Play again' : 'Start'}</button></div>
+		<div class="center"><button class="btn primary" onclick={start}>{ended ? 'Play again' : 'Start'}</button></div>
 	{/if}
+	<p class={['said small center', { good: said.startsWith('✓') }]} aria-live="polite"><AbbrText text={said} /></p>
 </div>
 
 <style>
@@ -93,6 +115,15 @@
 	}
 	.sm.bad {
 		background: var(--bad-soft);
+	}
+	.said {
+		min-height: 1.6em;
+		font-weight: 600;
+		color: var(--bad);
+		margin: 0.5rem 0 0;
+	}
+	.said.good {
+		color: var(--ok);
 	}
 	.time {
 		font-weight: 800;

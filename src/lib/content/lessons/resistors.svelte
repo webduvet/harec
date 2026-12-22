@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import ColourCode from '#lib/widgets/ColourCode.svelte';
 	import SeriesParallel from '#lib/widgets/SeriesParallel.svelte';
 	import NetworkCollapse from '#lib/widgets/NetworkCollapse.svelte';
@@ -16,9 +17,11 @@
 	const EACH = { R: { sym: 'R', name: 'Value of each one of the identical resistors', unit: 'ohms (Ω)' } };
 	const SYMBOLS = [
 		{ svg: symbolSvg('resistor'), name: 'Resistor', note: 'IEC: Ireland, Europe, most of the world' },
-		{ svg: symbolSvg('resistor-ansi'), name: 'Resistor', note: 'ANSI: USA, older diagrams' },
-		{ svg: symbolSvg('pot'), name: 'Potentiometer', note: 'three terminals: the arrow is the wiper' },
+		{ svg: symbolSvg('resistor-ansi'), name: 'Resistor', note: 'ANSI: American, older diagrams' },
+		{ svg: symbolSvg('pot'), name: 'Potentiometer', note: 'IEC: three terminals, the arrow is the wiper' },
+		{ svg: symbolSvg('pot-ansi'), name: 'Potentiometer', note: 'ANSI: the same part, zig-zag style' },
 		{ svg: symbolSvg('variable'), name: 'Variable resistor', note: 'adjustable; with two terminals, a rheostat' },
+		{ svg: symbolSvg('cell'), name: 'Cell', note: 'longer thin line is +; several cells make a battery' },
 		{ svg: symbolSvg('junction'), name: 'Wires joined', note: 'a dot means connected' },
 		{ svg: symbolSvg('crossing'), name: 'Wires crossing', note: 'no dot: not connected' }
 	];
@@ -32,6 +35,9 @@
 		In the electricity module you met resistance as a property of a wire. A <b>resistor</b> is a part made to have a particular resistance on
 		purpose. It has two ends, called <span class="key">terminals</span>, and turns some electrical energy into heat as current flows through
 		it. Radios are full of them: they limit currents, set voltages, and make up a lot of the circuitry in receivers and transmitters.
+	</p>
+	<p>
+		A resistor obeys <a href="/learn/electricity#ohms-law">Ohm’s law</a>: double the voltage across it and twice the current flows through it.
 	</p>
 	<p>Every resistor is described by three numbers:</p>
 	<ul>
@@ -52,9 +58,9 @@
 		<p>
 			Resistors come in standard <b>preferred values</b>. The most common set, the <Abbr t="E12" /> series, has twelve values in each decade:
 			<span class="mono">1.0 1.2 1.5 1.8 2.2 2.7 3.3 3.9 4.7 5.6 6.8 8.2</span> (then 10, 12, 15… and so on). Each is about 20 % bigger than the
-			last, so with ±10 % tolerance the ranges just touch. Whatever value you calculate, there is always a standard part close to it.
+			last, so with ±10 % tolerance the ranges just about touch. Whatever value you calculate, there is always a standard part close to it.
 		</p>
-		<p class="small muted">The steps are the 12th root of 10 (≈ 1.21), rounded to two digits (a few, such as 2.7 and 4.7, were nudged a little by history). Twelve steps of ×1.21 take you up exactly ×10.</p>
+		<p class="small muted">The steps are the 12th root of 10 (≈ 1.21), rounded to two digits (a few, such as 2.7 and 4.7, were nudged a little by history). Twelve of those unrounded steps take you up exactly ×10.</p>
 	</Drill>
 	<Drill title="Kinds of resistor" level="deeper">
 		<ul>
@@ -69,8 +75,8 @@
 				followed by 2 zeros = 4.7 kΩ.
 			</li>
 			<li>
-				<b>Dummy load:</b> a big, non-inductive 50 Ω resistor that soaks up a transmitter’s full power as heat, so you can test without
-				radiating a signal.
+				<b>Dummy load:</b> a big 50 Ω resistor, built so that it does <i>not</i> act like a coil (“non-inductive”). It soaks up a transmitter’s
+				full power as heat, so you can test without radiating a signal.
 			</li>
 		</ul>
 	</Drill>
@@ -95,7 +101,7 @@
 		{#each SYMBOLS as s (s.note)}
 			<figure>
 				{@html s.svg}
-				<figcaption><b>{s.name}</b><span>{s.note}</span></figcaption>
+				<figcaption><b>{s.name}</b><span><AbbrText text={s.note} /></span></figcaption>
 			</figure>
 		{/each}
 	</div>
@@ -212,10 +218,10 @@
 		<div class="card flat">
 			<p class="eyebrow">Two resistors: product over sum</p>
 			<Formula tex={'R_{\\text{eq}} = \\frac{R_1 \\times R_2}{R_1 + R_2}'} />
-			<p class="small">12 Ω ∥ 24 Ω = 288 ÷ 36 = 8 Ω</p>
+			<p class="small">12 Ω ∥ 24 Ω = 288 ÷ 36 = 8 Ω<br /><span class="muted">(∥ is shorthand for “in parallel with”)</span></p>
 		</div>
 		<div class="card flat">
-			<p class="eyebrow">n identical resistors</p>
+			<p class="eyebrow">Identical resistors</p>
 			<Formula tex={'R_{\\text{eq}} = \\frac{R}{n}'} symbols={EACH} />
 			<p class="small">four 100 Ω in parallel = 25 Ω</p>
 		</div>
@@ -262,7 +268,8 @@
 	<Formula block tex={'V_{\\text{out}} = V_{\\text{in}} \\times \\frac{R_2}{R_1 + R_2}'} />
 	<p>
 		Two equal resistors give half the input. Make R2 bigger and it gets a bigger share. A <b>potentiometer</b> is a divider whose split point
-		slides along as you turn the knob. That is exactly how a volume control works, and the RF gain and squelch knobs on a radio too.
+		slides along as you turn the knob. That is exactly how a volume control works. Many radios use the same trick for the <Abbr t="RF" /> gain knob (how strongly the receiver
+		amplifies) and the squelch knob (which mutes the hiss when nobody is transmitting).
 	</p>
 	<Widget id="voltage-divider" title="Divide and rule" challenge="Get 5.0 V (±0.1 V) out of 12 V using two fixed resistors.">
 		<VoltageDivider />
@@ -308,7 +315,7 @@
 <style>
 	.symbols {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(4, 1fr);
 		gap: 0.75rem;
 		margin: 0.75rem 0 1rem;
 	}

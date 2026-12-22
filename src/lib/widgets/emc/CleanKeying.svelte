@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { plotPath } from '#lib/waves/wave';
 	import { signalWidth, reaches, NEIGHBOURS, VIEW_HALF, FAIR, RISES, type WideMode } from '#lib/waves/emc-models';
 	import { useNarrow } from './narrow.svelte';
@@ -239,7 +240,10 @@
 		const heard = who.length ? ` ${cap(who.join(' and '))} ${who.length > 1 ? 'hear' : 'hears'} you on their frequency.` : ' Your neighbours hear nothing of you.';
 		if (mode === 'cw') {
 			const base = `Your CW is ${wText} wide.`;
-			if (overdriven) return { kind: 'bad', text: `${base} The overdriven amplifier squares off the keying edges again and spreads the signal out.${heard}` };
+			if (overdriven) {
+				const edges = rise === 0 ? 'On top of switching instantly, the overdriven amplifier' : `The overdriven amplifier squares off your ${rise} ms keying edges and`;
+				return { kind: 'bad', text: `${base} ${edges} spreads the signal out.${heard}` };
+			}
 			if (width <= 200) return { kind: 'good', text: `${base} Inside the 200 Hz guideline: smooth ${rise} ms edges, no clicks.${heard}` };
 			return { kind: 'bad', text: `${base} That’s wider than the 200 Hz guideline: ${rise === 0 ? 'switching instantly' : `${rise} ms edges`} make${rise === 0 ? 's' : ''} a click at every key press and release.${heard}` };
 		}
@@ -251,7 +255,8 @@
 				};
 			return { kind: 'good', text: `A clean voice signal, ${wText} wide: a fair share of the band.${heard}` };
 		}
-		if (overdriven) return { kind: 'bad', text: `Overdriven: even well-shaped data spreads to ${wText}.${heard}` };
+		if (overdriven)
+			return { kind: 'bad', text: shaped ? `Overdriven: even well-shaped data spreads to ${wText}.${heard}` : `Overdriven and not shaped at all: the signal is ${wText} wide.${heard}` };
 		if (!shaped) return { kind: 'bad', text: `Every sudden jump between the two tones sprays clicks: the signal is ${wText} wide.${heard}` };
 		return { kind: 'good', text: `Smooth changes between the tones: ${wText} wide, as it should be.${heard}` };
 	});
@@ -261,7 +266,7 @@
 <div class="ck">
 	<div class="row" style="--gap: 0.4rem" role="group" aria-label="Mode">
 		{#each MODES as m (m.id)}
-			<button class={['btn', 'small', mode === m.id && 'primary']} aria-pressed={mode === m.id} onclick={() => (mode = m.id)}>{m.label}</button>
+			<button class={['btn', 'small', mode === m.id && 'primary']} aria-pressed={mode === m.id} onclick={() => (mode = m.id)}><span><AbbrText text={m.label} interactive={false} /></span></button>
 		{/each}
 	</div>
 	<div class="controls">
@@ -356,12 +361,12 @@
 		<p class="tiny muted unit">{unit}. The waterfall scrolls down: each new line is the newest moment.</p>
 	</div>
 
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 	<p class="tiny muted">Widths are rounded teaching values built from typical figures; “overdriven” is shown as about four times wider.</p>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

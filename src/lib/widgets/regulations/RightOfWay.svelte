@@ -143,7 +143,8 @@
 	const narrow = new MediaQuery('max-width: 560px', false);
 	const W = $derived(narrow.current ? 340 : 600);
 	const X0 = 30;
-	const X1 = $derived(W - 20);
+	// room on the right for half of the last frequency label
+	const X1 = $derived(W - 24);
 	const AXIS = 148;
 	const X = $derived((f: number) => X0 + ((f - sc.lo) / (sc.hi - sc.lo)) * (X1 - X0));
 	const ticks = $derived(sc.step ? Array.from({ length: Math.round((sc.hi - sc.lo) / sc.step) + 1 }, (_, i) => sc.lo + i * sc.step) : []);
@@ -161,6 +162,14 @@
 	const midOf = (b: Blk) => X(b.from) + widthOf(b) / 2;
 	// the stretch covered by all the blocks together
 	const span = $derived({ from: Math.min(...blocks.map((b) => b.from)), to: Math.max(...blocks.map((b) => b.to)) });
+	// where "harmful interference" fits without being cut off (it is about 140 units wide)
+	const clashLabel = $derived.by(() => {
+		if (!clash) return null;
+		if (X(span.to) + 150 < W) return { x: X(span.to) + 6, anchor: 'start', text: '← harmful interference' };
+		// no room on the right: left of everything, or else just left of the clash, on the other station's block
+		const x = X(span.from) > 150 ? X(span.from) - 6 : X(clash.from) - 8;
+		return { x, anchor: 'end', text: 'harmful interference →' };
+	});
 </script>
 
 <div class="rw">
@@ -232,16 +241,11 @@
 					<!-- your label sits up top, joined to your block by the leader line -->
 					<text x={midOf(b)} y="24" text-anchor={midOf(b) > W - 130 ? 'end' : midOf(b) < 130 ? 'start' : 'middle'} class="lbl you-t">{b.label}</text>
 				{:else}
-					<text x={X(b.from) + 4} y={topOf(b) - 8} class="lbl knock">{b.label}</text>
+					<text x={X(b.from) + 4} y={topOf(b) - 10} class="lbl knock">{b.label}</text>
 				{/if}
 			{/each}
-			{#if clash}
-				<!-- beside both blocks, never on top of either -->
-				{#if X(span.to) + 150 < W}
-					<text x={X(span.to) + 6} y="104" class="lbl bad-t">← harmful interference</text>
-				{:else}
-					<text x={X(span.from) - 6} y="104" text-anchor="end" class="lbl bad-t">harmful interference →</text>
-				{/if}
+			{#if clashLabel}
+				<text x={clashLabel.x} y="104" text-anchor={clashLabel.anchor} class="lbl bad-t">{clashLabel.text}</text>
 			{/if}
 			<line x1={X0} y1={AXIS} x2={X1} y2={AXIS} class="axis" />
 			{#each ticks as t (t)}

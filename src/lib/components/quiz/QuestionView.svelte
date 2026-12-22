@@ -2,6 +2,8 @@
 	import { untrack } from 'svelte';
 	import type { PublicQuestion, Response, Graded } from '#lib/quiz/types';
 	import { parseNumber } from '#lib/quiz/format';
+	import { annotateAbbrHtml } from '#lib/content/glossary';
+	import NumberNote from '../NumberNote.svelte';
 	import { MODULE_BY_SLUG } from '#lib/content/modules';
 
 	let {
@@ -47,7 +49,7 @@
 
 	function setNumeric(v: string) {
 		text = v;
-		response = parseNumber(v);
+		response = parseNumber(v, question.type === 'numeric' ? question.unit : '');
 	}
 
 	function move(pos: number, dir: -1 | 1) {
@@ -77,6 +79,10 @@
 	}
 
 	const correctAnswer = $derived(feedback?.solution.answer);
+	/** <select> options and aria labels cannot hold markup */
+	const plainText = (html: string) => html.replace(/<[^>]*>/g, '');
+	/** Abbreviation tooltips appear once answered: before that they could give the answer away. */
+	const tip = (html: string) => (feedback ? annotateAbbrHtml(html) : html);
 	const meta = $derived(MODULE_BY_SLUG.get(question.module));
 </script>
 
@@ -90,7 +96,7 @@
 			<span class="tiny muted diff" title="Difficulty">{'●'.repeat(question.difficulty)}{'○'.repeat(3 - question.difficulty)}</span>
 		</div>
 	{/if}
-	<div class="prompt">{@html question.prompt}</div>
+	<div class="prompt">{@html tip(question.prompt)}</div>
 	{#if 'figure' in question && question.figure}<div class="figure">{@html question.figure}</div>{/if}
 
 	{#if question.type === 'mc'}
@@ -109,7 +115,7 @@
 					onclick={() => (response = i)}
 				>
 					<span class="letter mono">{LETTERS[i]}</span>
-					<span class="text">{@html choice}</span>
+					<span class="text">{@html tip(choice)}</span>
 					{#if isCorrect}<span class="mark">✓</span>{:else if isWrongPick}<span class="mark">✕</span>{/if}
 				</button>
 			{/each}
@@ -124,7 +130,7 @@
 		>
 			<input
 				type="text"
-				inputmode="decimal"
+				inputmode="text"
 				autocomplete="off"
 				aria-label="Your answer"
 				placeholder="Your answer"
@@ -135,9 +141,10 @@
 				class:wrong={feedback && !feedback.correct}
 			/>
 			{#if question.unit}<span class="unit mono">{question.unit}</span>{/if}
+			{#if !locked}<NumberNote {text} unit={question.unit} />{/if}
 		</form>
 		{#if feedback && !feedback.correct}
-			<p class="small">Correct answer: <b>{feedback.solution.display}</b></p>
+			<p class="small">Correct answer: <b>{@html tip(feedback.solution.display)}</b></p>
 		{/if}
 	{:else if question.type === 'order'}
 		<ol class="order">
@@ -145,7 +152,7 @@
 				{@const ok = feedback && Array.isArray(correctAnswer) && correctAnswer[pos] === itemIdx}
 				<li class:correct={feedback && ok} class:wrong={feedback && !ok}>
 					<span class="pos mono">{pos + 1}</span>
-					<span class="text">{@html question.items[itemIdx]}</span>
+					<span class="text">{@html tip(question.items[itemIdx])}</span>
 					{#if !locked}
 						<span class="moves">
 							<button class="btn ghost small" aria-label="Move up" disabled={pos === 0} onclick={() => move(pos, -1)}>↑</button>
@@ -156,27 +163,27 @@
 			{/each}
 		</ol>
 		{#if feedback && !feedback.correct}
-			<p class="small">Correct order: <b>{feedback.solution.display}</b></p>
+			<p class="small">Correct order: <b>{@html tip(feedback.solution.display)}</b></p>
 		{/if}
 	{:else if question.type === 'match'}
 		<div class="match">
 			{#each question.left as left, li (li)}
 				{@const ok = feedback && Array.isArray(correctAnswer) && correctAnswer[li] === picks[li]}
 				<div class="pair" class:correct={feedback && ok} class:wrong={feedback && !ok}>
-					<span class="left">{@html left}</span>
+					<span class="left">{@html tip(left)}</span>
 					<select
-						aria-label="Match for {left}"
+						aria-label="Match for {plainText(left)}"
 						disabled={locked}
 						value={picks[li]}
 						onchange={(e) => pickMatch(li, Number(e.currentTarget.value))}
 					>
 						<option value={-1}>Choose…</option>
 						{#each question.right as right, ri (ri)}
-							<option value={ri}>{right}</option>
+							<option value={ri}>{plainText(right)}</option>
 						{/each}
 					</select>
 					{#if feedback && !ok && Array.isArray(correctAnswer)}
-						<span class="fix small">→ {question.right[correctAnswer[li]]}</span>
+						<span class="fix small">→ {@html tip(question.right[correctAnswer[li]])}</span>
 					{/if}
 				</div>
 			{/each}
@@ -186,7 +193,7 @@
 	{#if feedback}
 		<div class="feedback" class:good={feedback.correct}>
 			<div class="verdict">{feedback.correct ? 'Correct!' : 'Not quite.'}</div>
-			<div class="explain">{@html feedback.explain}</div>
+			<div class="explain">{@html annotateAbbrHtml(feedback.explain)}</div>
 			{#if feedback.block && meta?.ready}
 				<a class="small" href="/learn/{question.module}#{feedback.block}">Review this topic →</a>
 			{/if}
@@ -287,11 +294,14 @@
 	}
 	.numeric {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.6rem;
 		max-width: 22rem;
 	}
 	.numeric input {
+		flex: 1;
+		min-width: 0;
 		font-size: 1.15rem;
 		font-family: var(--font-mono);
 	}

@@ -2,13 +2,19 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { parseNumber } from '#lib/quiz/format';
 	import { BAND_HI, BAND_LO, SWEEP_TOP, dipoleZ, edges2to1, legToF0, sweepRuns, sweepSwr } from '#lib/waves/measurements-meters';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	let leg = $state(19.95);
 	let f = $state(3650);
 	let loIn = $state('');
 	let hiIn = $state('');
-	let bwResult = $state<'ok' | 'bad' | 'out' | 'empty' | null>(null);
+	let bwResult = $state<'ok' | 'bad' | 'out' | 'empty' | 'unread' | 'mhz' | 'swapped' | null>(null);
+	// the trimming buttons stop here: far enough to push the dip off either end of the band, but never a silly length
+	const LEG_MIN = 18.75;
+	const LEG_MAX = 20.65;
 
 	const f0 = $derived(legToF0(leg));
 	const z = $derived(dipoleZ(f, f0));
@@ -26,22 +32,29 @@
 	const swrShown = (s: number) => (s >= 9.95 ? 'above 10' : s.toFixed(1));
 
 	function trim(dm: number) {
-		leg = Math.round((leg + dm) * 100) / 100;
+		leg = Math.min(LEG_MAX, Math.max(LEG_MIN, Math.round((leg + dm) * 100) / 100));
 		bwResult = null;
 	}
 	function checkBw(e: Event) {
 		e.preventDefault();
-		const lo = parseNumber(loIn);
-		const hi = parseNumber(hiIn);
+		const lo = parseNumber(loIn, 'kHz');
+		const hi = parseNumber(hiIn, 'kHz');
 		if (lo === null || hi === null) {
-			bwResult = 'empty';
+			const unreadable = (lo === null && loIn.trim()) || (hi === null && hiIn.trim());
+			bwResult = unreadable ? 'unread' : 'empty';
+			return;
+		}
+		// an 80 m frequency typed in MHz (3.6 instead of 3600)
+		if (lo < 10 && hi < 10) {
+			bwResult = 'mhz';
 			return;
 		}
 		if (!edgesIn) {
 			bwResult = 'out';
 			return;
 		}
-		bwResult = Math.abs(lo - edges.lo) <= 10 && Math.abs(hi - edges.hi) <= 10 ? 'ok' : 'bad';
+		const near = (a: number, b: number) => Math.abs(a - edges.lo) <= 10 && Math.abs(b - edges.hi) <= 10;
+		bwResult = near(lo, hi) ? 'ok' : near(hi, lo) ? 'swapped' : 'bad';
 		if (bwResult === 'ok') achieved.bw = true;
 	}
 
@@ -95,7 +108,7 @@
 				<circle cx={X(f)} cy={Y(swr)} r="6" class="dot" />
 			</svg>
 			{#if runs.off.length}
-				<p class="tiny muted key"><span class="off-k" aria-hidden="true"></span> Dotted along the top: the SWR there is above 5, off the scale.</p>
+				<p class="tiny muted off-note"><span class="off-k" aria-hidden="true"></span> <span><AbbrText text="Dotted along the top: the SWR there is above 5, off the scale." /></span></p>
 			{/if}
 		</div>
 
@@ -103,8 +116,8 @@
 			<div class="readout card flat">
 				<span class="eyebrow">Analyser reading</span>
 				<span class="mono big">{f} kHz</span>
-				<span class="mono">SWR <b>{swrShown(swr)}</b></span>
-				<span class="mono">R <b>{Math.round(z.R)} Ω</b> · X <b>{fmtX(z.X)}</b></span>
+				<span class="mono"><Abbr t="SWR" /> <b>{swrShown(swr)}</b></span>
+				<span class="mono"><abbr title="Resistance">R</abbr> <b>{Math.round(z.R)} Ω</b> · <abbr title="Reactance">X</abbr> <b>{fmtX(z.X)}</b></span>
 				<span class="tiny muted">{note}</span>
 			</div>
 			<label class="small">
@@ -115,31 +128,43 @@
 				<span class="eyebrow">The antenna: a dipole</span>
 				<span class="small">Each leg <b class="mono">{leg.toFixed(2)} m</b></span>
 				<div class="row" style="--gap: 0.3rem">
-					<button type="button" class="btn small" onclick={() => trim(-0.1)}>Shorten each leg 10 cm</button>
-					<button type="button" class="btn small" onclick={() => trim(0.1)}>Lengthen each leg 10 cm</button>
+					<button type="button" class="btn small" disabled={leg <= LEG_MIN} onclick={() => trim(-0.1)}>Shorten each leg 10 cm</button>
+					<button type="button" class="btn small" disabled={leg >= LEG_MAX} onclick={() => trim(0.1)}>Lengthen each leg 10 cm</button>
 				</div>
+				{#if leg <= LEG_MIN || leg >= LEG_MAX}
+					<span class="tiny muted" aria-live="polite">That is as {leg <= LEG_MIN ? 'short' : 'long'} as this antenna goes: trim the other way.</span>
+				{/if}
 			</div>
 		</div>
 	</div>
 
 	<form class="bw" onsubmit={checkBw}>
-		<span class="small"><b>2:1 bandwidth:</b> the SWR is below 2 from</span>
-		<input class="mono" bind:value={loIn} inputmode="decimal" autocomplete="off" aria-label="Lower 2 to 1 frequency in kilohertz" />
+		<span class="small"><b>2:1 bandwidth:</b> the <Abbr t="SWR" /> is below 2 from</span>
+		<span class="num">
+			<input class="mono" bind:value={loIn} inputmode="decimal" autocomplete="off" aria-label="Lower 2 to 1 frequency in kilohertz" />
+			<NumberNote text={loIn} unit="kHz" />
+		</span>
 		<span class="small">to</span>
-		<input class="mono" bind:value={hiIn} inputmode="decimal" autocomplete="off" aria-label="Upper 2 to 1 frequency in kilohertz" />
+		<span class="num">
+			<input class="mono" bind:value={hiIn} inputmode="decimal" autocomplete="off" aria-label="Upper 2 to 1 frequency in kilohertz" />
+			<NumberNote text={hiIn} unit="kHz" />
+		</span>
 		<span class="small">kHz</span>
 		<button class="btn small primary">Check</button>
 	</form>
 	<p class="small" aria-live="polite">
-		{#if bwResult === 'empty'}<span class="bad">Type both frequencies first: where the SWR crosses 2 below the dip, and where it crosses 2 above it.</span>
+		{#if bwResult === 'empty'}<span class="bad"><AbbrText text="Type both frequencies first: where the SWR crosses 2 below the dip, and where it crosses 2 above it." /></span>
+		{:else if bwResult === 'unread'}<span class="bad">I couldn’t read one of those frequencies: see the note under the box.</span>
+		{:else if bwResult === 'mhz'}<span class="bad">Those look like MHz. This box wants kHz: 1 MHz = 1000 kHz, so 3.5 MHz is 3500 kHz.</span>
+		{:else if bwResult === 'swapped'}<span class="bad">Both numbers are right, but the wrong way round: the lower frequency goes in the first box.</span>
 		{:else if bwResult === 'ok'}<span class="good">✓ Right: about {Math.round(edges.lo)} to {Math.round(edges.hi)} kHz, a bandwidth of about {Math.round(edges.hi - edges.lo)} kHz.</span>
-		{:else if bwResult === 'bad'}<span class="bad">Not quite. Slide the cursor until the SWR reads 2.0, on each side of the dip.</span>
+		{:else if bwResult === 'bad'}<span class="bad"><AbbrText text="Not quite. Slide the cursor until the SWR reads 2.0, on each side of the dip." /></span>
 		{:else if bwResult === 'out'}<span class="bad">At the moment one edge is outside the band, so the analyser can’t show it. Trim the antenna until both crossings are on the screen.</span>{/if}
 	</p>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>
@@ -201,7 +226,7 @@
 		stroke-dasharray: 2 5;
 		stroke-opacity: 0.6;
 	}
-	.key {
+	.off-note {
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;
@@ -246,12 +271,19 @@
 	.bw {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: baseline;
 		gap: 0.4rem;
 		margin-top: 0.8rem;
 	}
 	.bw input {
 		width: 5.5rem;
+	}
+	.num {
+		display: inline-block;
+		max-width: 16rem;
+	}
+	.num input {
+		display: block;
 	}
 	.good {
 		color: var(--ok);

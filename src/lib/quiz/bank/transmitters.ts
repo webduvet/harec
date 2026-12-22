@@ -192,7 +192,7 @@ export default defineBank('transmitters', 'A5', [
 				};
 			}
 			const [mode, d] = r.pick<[string, number]>([
-				['SSB voice', 0.2],
+				['SSB voice (no speech processor)', 0.2],
 				['CW', 0.4],
 				['FM', 1]
 			]);
@@ -314,7 +314,7 @@ export default defineBank('transmitters', 'A5', [
 				answer: ans,
 				unit: 'A',
 				tolerance: 0.03,
-				distractors: [sig(p / 13.8, 3), sig((p * eta) / 100 / 13.8, 3), sig(2 * ans, 3)],
+				distractors: [sig(p / 13.8, 3), sig((p * eta) / 100 / 13.8, 3), sig((2 * pin) / 13.8, 3)],
 				explain: `First the supply power: P<sub>DC</sub> = ${p} W ÷ ${eta / 100} = ${w(pin)} W. Then I = P<sub>DC</sub> ÷ V = ${w(pin)} W ÷ 13.8 V ≈ <b>${num(ans)} A</b>. Dividing ${p} W straight by 13.8 V (${num(sig(p / 13.8, 3))} A) forgets the ${w(pin - p)} W that turns into heat.`
 			};
 		}
@@ -401,7 +401,8 @@ export default defineBank('transmitters', 'A5', [
 				['CW', 40],
 				['RTTY', 100]
 			]);
-			const eta = r.pick([40, 80]);
+			// SSB needs a linear amplifier, so it never gets the class C figure of 80 %
+			const eta = r.pick(dPct === 20 ? [40, 50] : [40, 80]);
 			const avg = (pep * dPct) / 100;
 			const pin = (avg * 100) / eta;
 			const heat = pin - avg;
@@ -543,7 +544,7 @@ export default defineBank('transmitters', 'A5', [
 				const vfo = r.pick([4.8, 5.0, 5.2, 5.25, 5.35, 5.5]);
 				return {
 					type: 'mc',
-					prompt: `An SSB signal made at 9.000 MHz goes into a mixer, together with a VFO at ${mhz(vfo)} MHz. Which two main frequencies come out of the mixer?`,
+					prompt: `An SSB signal made at 9.000 MHz goes into a mixer, together with a VFO at ${mhz(vfo)} MHz. Which two main frequencies does the mixing produce, before the mixer stage’s own filter picks one?`,
 					choices: [
 						`${mhz(9 + vfo)} MHz and ${mhz(9 - vfo)} MHz`,
 						`${mhz(9 + vfo)} MHz only`,

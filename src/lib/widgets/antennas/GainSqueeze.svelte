@@ -2,6 +2,8 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { yagiDb, dipoleElement, fromDb, toDb, DIPOLE_DBI } from '#lib/antennas/antennas-model';
 	import { azPoint } from '#lib/antennas/antennas-draw';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const P_IN = 100;
@@ -13,7 +15,8 @@
 		dipole: {
 			name: 'Half-wave dipole',
 			dbi: DIPOLE_DBI,
-			eff: 0.99,
+			// the yardstick of dBd: taken as lossless, so its gain reads exactly 2.15 dBi = 0 dBd
+			eff: 1,
 			shape: (b) => dipoleElement(Math.cos((b - 90) * RAD)) ** 2,
 			note: 'Wire running east–west: strongest north and south, almost nothing off the ends. Good copper wastes almost nothing.'
 		},
@@ -23,7 +26,7 @@
 			dbi: 1.76,
 			eff: 0.4,
 			shape: (b) => Math.cos(b * RAD) ** 2,
-			note: 'A loop about a metre across, used on a low HF band. It aims its power almost like a dipole (directivity 1.8 dBi against the dipole’s 2.15 dBi), but most of the power turns into heat.'
+			note: 'A loop about a metre across, used on a low HF band. It aims its power almost like a dipole (directivity 1.76 dBi against the dipole’s 2.15 dBi), but most of the power turns into heat.'
 		}
 	};
 	const ORDER: Ant[] = ['iso', 'dipole', 'yagi', 'loop'];
@@ -43,8 +46,11 @@
 	const backW = $derived(P_IN * gLin(ant, 180));
 
 	const fmt = (v: number) => {
-		const r = Math.round(v * 10) / 10;
-		return `${r < 0 ? '−' : r > 0 && ref === 'dBd' ? '+' : ''}${Math.abs(r).toFixed(1)}`;
+		// exact figures such as 2.15 are shown in full; worked-out ones get one decimal place
+		const hundredths = Math.round(v * 100);
+		const places = Math.abs(v * 100 - hundredths) < 1e-6 && hundredths % 10 !== 0 ? 2 : 1;
+		const r = Number(v.toFixed(places));
+		return `${r < 0 ? '−' : r > 0 && ref === 'dBd' ? '+' : ''}${Math.abs(r).toFixed(places)}`;
 	};
 	const watts = (v: number) => (v < 0.005 ? '0' : v >= 100 ? `${Math.round(v / 10) * 10}` : v >= 10 ? `${Math.round(v)}` : v >= 1 ? v.toFixed(1) : v.toFixed(2));
 
@@ -92,8 +98,8 @@
 			{/each}
 		</div>
 		<div class="seg" role="group" aria-label="Gain compared with">
-			<button class={{ on: ref === 'dBi' }} aria-pressed={ref === 'dBi'} onclick={() => (ref = 'dBi')}>dBi</button>
-			<button class={{ on: ref === 'dBd' }} aria-pressed={ref === 'dBd'} onclick={() => (ref = 'dBd')}>dBd</button>
+			<button class={{ on: ref === 'dBi' }} aria-pressed={ref === 'dBi'} onclick={() => (ref = 'dBi')}><AbbrText text="dBi" interactive={false} /></button>
+			<button class={{ on: ref === 'dBd' }} aria-pressed={ref === 'dBd'} onclick={() => (ref = 'dBd')}><AbbrText text="dBd" interactive={false} /></button>
 		</div>
 	</div>
 
@@ -115,11 +121,11 @@
 		</figure>
 
 		<div class="side" aria-live="polite">
-			<p class="small note">{a.note}</p>
+			<p class="small note"><AbbrText text={a.note} /></p>
 			<div class="nums">
-				<div><span class="k">Directivity</span><span class="v mono">{fmt(dirShown)} {ref}</span><span class="tiny muted">how tightly it aims</span></div>
+				<div><span class="k">Directivity</span><span class="v mono">{fmt(dirShown)} <Abbr t={ref} /></span><span class="tiny muted">how tightly it aims</span></div>
 				<div><span class="k">Efficiency</span><span class="v mono">{Math.round(a.eff * 100)} %</span><span class="tiny muted">share radiated</span></div>
-				<div><span class="k">Gain</span><span class="v mono">{fmt(gainShown)} {ref}</span><span class="tiny muted">directivity minus losses</span></div>
+				<div><span class="k">Gain</span><span class="v mono">{fmt(gainShown)} <Abbr t={ref} /></span><span class="tiny muted">directivity minus losses</span></div>
 			</div>
 			<div class="budget">
 				<p class="small"><b>Where the 100 W goes</b></p>
@@ -142,7 +148,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 	{#if ant === 'loop'}

@@ -11,7 +11,7 @@
 	import BatteryBuilder from '#lib/widgets/BatteryBuilder.svelte';
 	import FieldDayPlanner from '#lib/widgets/FieldDayPlanner.svelte';
 
-	const ENERGY = { E: { sym: 'E', name: 'Energy', unit: 'joules (J), or watt-hours (Wh)' } };
+	const ENERGY = { W: { sym: 'W', name: 'Energy (some books write E)', unit: 'watt-hours (Wh), kilowatt-hours (kWh) or joules (J)' } };
 </script>
 
 <Block id="atoms" title="What electricity actually is" gist="Electricity is electric charge on the move. In metal wires the charge carriers are electrons." ref="§3.1">
@@ -22,6 +22,7 @@
 	<p>
 		In a metal such as copper, the outermost electrons are only loosely held. They can hop from atom to atom. Give them a push and
 		they drift along the wire together. That drift of charge is an <span class="key">electric current</span>.
+		Particles that carry charge, such as electrons and protons, are called <b>charge carriers</b>. In a metal it is the electrons that move.
 	</p>
 	<Callout kind="analogy">
 		<p>
@@ -42,32 +43,45 @@
 			The Greeks noticed this over 2 500 years ago, long before anyone knew what was going on.
 		</p>
 	</Drill>
+	<Check qid="el-conventional-current" />
 </Block>
 
 <Block id="units" title="Units and metric prefixes" gist="Every quantity has a unit (V, A, Ω, W, Hz…). Prefixes such as k, M, m and µ scale it in steps of 1000." ref="§3.2">
 	<p>
-		Radio uses a small set of <Abbr t="SI" /> units again and again. Don’t worry if some are new: each one gets its own topic below. For now, just
-		get to know the names:
+		Radio uses the same few units again and again: mostly <Abbr t="SI" /> units, plus two handy battery and electricity-bill units,
+		<Abbr t="kWh" /> and <Abbr t="Ah" />. Don’t worry if some are new: each gets explained later, here or in a later module. For now, just get to
+		know the names, the letters used for them in formulas, and the unit symbols:
 	</p>
-	<table>
+	<table class="units">
 		<thead><tr><th>Quantity</th><th>Symbol</th><th>Unit</th><th>In one line</th></tr></thead>
 		<tbody>
-			<tr><td>Charge</td><td><i>Q</i></td><td>coulomb (C)</td><td>an amount of electricity</td></tr>
+			<tr><td>Charge</td><td><i>Q</i></td><td>ampere-hour <span class="nw">(<Abbr t="Ah" />)</span>; <Abbr t="SI" />: coulomb (C)</td><td>an amount of electricity</td></tr>
 			<tr><td>Current</td><td><i>I</i></td><td>ampere (A)</td><td>how much charge flows per second</td></tr>
 			<tr><td>Voltage / <Abbr t="emf" /></td><td><i>V</i>, <i>E</i></td><td>volt (V)</td><td>the push behind the current</td></tr>
 			<tr><td>Resistance</td><td><i>R</i></td><td>ohm (Ω)</td><td>how hard it is for current to flow</td></tr>
-			<tr><td>Energy</td><td><i>W</i>, <i>E</i></td><td>joule (J)</td><td>what it takes to make something happen</td></tr>
+			<tr><td>Energy</td><td><i>W</i>, <i>E</i></td><td>kilowatt-hour <span class="nw">(<Abbr t="kWh" />)</span>; <Abbr t="SI" />: joule (J)</td><td>what it takes to make something happen</td></tr>
 			<tr><td>Power</td><td><i>P</i></td><td>watt (W)</td><td>how fast energy is used</td></tr>
 			<tr><td>Frequency</td><td><i>f</i></td><td>hertz (Hz)</td><td>how many times per second something repeats</td></tr>
+			<tr><td>Time</td><td><i>t</i></td><td>second (s)</td><td>how long something takes</td></tr>
+			<tr><td>Length</td><td><i>l</i></td><td>metre (m)</td><td>how long a wire or antenna is</td></tr>
+			<tr><td>Wavelength</td><td><i>λ</i> (lambda)</td><td>metre (m)</td><td>the length of one wave</td></tr>
+			<tr><td>Capacitance</td><td><i>C</i></td><td>farad (F)</td><td>how much charge a capacitor stores per volt</td></tr>
+			<tr><td>Inductance</td><td><i>L</i></td><td>henry (H)</td><td>how strongly a coil resists a change of current</td></tr>
+			<tr><td>Reactance</td><td><i>X</i>, <i>X<sub>C</sub></i>, <i>X<sub>L</sub></i></td><td>ohm (Ω)</td><td>how capacitors and coils oppose <Abbr t="AC" /></td></tr>
+			<tr><td>Impedance</td><td><i>Z</i></td><td>ohm (Ω)</td><td>resistance and reactance combined</td></tr>
 		</tbody>
 	</table>
 	<p>
 		Real values range from picofarads to gigahertz, so we use <span class="key">prefixes</span>. Each is a power of ten, and the common ones
-		are 1000 apart: <b>p</b> (10⁻¹²) · <b>n</b> (10⁻⁹) · <b>µ</b> (10⁻⁶) · <b>m</b> (10⁻³) · <b>k</b> (10³) · <b>M</b> (10⁶) ·
-		<b>G</b> (10⁹).
+		are 1000 apart: <b>p</b> pico (10⁻¹²) · <b>n</b> nano (10⁻⁹) · <b>µ</b> micro (10⁻⁶) · <b>m</b> milli (10⁻³) · <b>k</b> kilo (10³) ·
+		<b>M</b> mega (10⁶) · <b>G</b> giga (10⁹). Two smaller steps turn up too: <b>d</b> deci (10⁻¹, a tenth) and <b>c</b> centi (10⁻²,
+		a hundredth), as in the 70 cm band.
 	</p>
 	<Callout kind="warn">
-		<p>Case matters: <b>m</b> (milli, one thousandth) and <b>M</b> (mega, one million) differ by a factor of a billion!</p>
+		<p>
+			Case matters: <b>m</b> (milli, one thousandth) and <b>M</b> (mega, one million) differ by a factor of a billion! Kilo is a small
+			<b>k</b> (kHz, not KHz), hertz has a capital <b>H</b> (Hz), and the second is a small <b>s</b> (a capital S is a different unit, the siemens).
+		</p>
 	</Callout>
 	<Widget id="prefix-ladder" title="The prefix ladder" challenge="Get 5 conversions right in a row in the drill.">
 		<PrefixLadder />
@@ -81,26 +95,32 @@
 		draws around 0.1 A. A 100 W transceiver on transmit draws about 20 A.
 	</p>
 	<ul>
-		<li><b>Conductors</b> (silver, copper, aluminium, gold) have plenty of free electrons. We make wires and antennas from them.</li>
 		<li>
-			<b>Insulators</b> (glass, ceramic, <Abbr t="PVC" />, <Abbr t="PTFE" />, dry wood, air) hold their electrons tightly. We use them for cable
-			jackets and antenna insulators.
+			<b>Conductors</b> let current through easily: most metals (silver, copper, aluminium, gold, iron), and also carbon and salty or acidic water.
+			Metals have plenty of free electrons, so we make wires and antennas from them.
+		</li>
+		<li>
+			<b>Insulators</b> (glass, ceramic, rubber, mica, <Abbr t="PVC" />, <Abbr t="PTFE" />, oil, dry wood, air, pure distilled water) hold their
+			electrons tightly. We use them for cable jackets and antenna insulators.
 		</li>
 		<li>
 			<b>Semiconductors</b> (silicon, germanium) sit in between. Adding tiny amounts of impurities controls how they conduct. That is what makes
-			diodes and transistors possible.
+			diodes and transistors possible. A diode, for instance, joins two differently treated pieces (n-type and p-type) and lets current through much
+			more easily one way than the other. Electronics built this way is called <b>solid-state</b>; before it came valves (vacuum tubes).
 		</li>
 	</ul>
 	<p>
-		<Abbr t="DC" /> (direct current) always flows the same way, as from a battery. <Abbr t="AC" /> (alternating current) keeps reversing, as from
-		the mains or any radio-frequency signal. AC gets its own module later.
+		<Abbr t="DC" /> (direct current) always flows the same way, as from a battery, although its strength may change. <Abbr t="AC" /> (alternating
+		current) keeps reversing, as from the mains or any radio-frequency signal. Irish (and European) mains goes forwards and back 50 times a
+		second: 50 Hz. <Abbr t="AC" /> gets its own module later.
 	</p>
+	<Check qid="el-conductor" />
 </Block>
 
 <Block id="emf" title="Sources of emf: cells and batteries" gist="A source pushes charge round the circuit. In series the voltages add; in parallel the capacities add." ref="§3.4">
 	<p>
 		Something has to push the electrons. That push is the <span class="key">electromotive force</span> (<Abbr t="emf" />), measured in volts. It is written in small letters on purpose:
-		in capitals, EMF means electromagnetic fields, which you’ll meet in <a href="/learn/radio-waves#fields">Radio Waves</a>.
+		in capitals, <Abbr t="EMF" /> means electromagnetic fields, which you’ll meet in <a href="/learn/radio-waves#fields">Radio Waves</a>.
 		Sources include chemical cells, generators, solar panels and thermocouples.
 	</p>
 	<p>
@@ -126,12 +146,13 @@
 <Block id="voltage" title="Voltage, and why it sags under load" gist="Voltage is the electrical pressure difference between two points. Every real source loses a little of it inside itself." ref="§3.5–3.6">
 	<p>
 		<b>Voltage</b> (potential difference) is always measured <i>between two points</i>. It tells you how much energy each bit of charge gains or loses
-		between them: <b>1 volt = 1 joule for every coulomb</b>. That is why a voltmeter has two leads.
+		between them: <b>1 volt = 1 joule for every coulomb</b>. That is why a voltmeter has two leads: you connect it across the two points. A good
+		voltmeter has a <b>very high resistance</b>, so it takes almost no current and does not disturb what it is measuring.
 	</p>
 	<p>
-		<b><Abbr t="emf" /> vs. voltage:</b> the emf is what the source produces internally. You can measure it at the terminals only when no current is
-		flowing. Real sources have a small <span class="key">internal resistance</span> <i>r</i>. When current flows, part of the emf is used up pushing
-		current through <i>r</i>:
+		<b><Abbr t="emf" /> vs. voltage:</b> the <Abbr t="emf" /> is what the source produces internally. You can measure it at the terminals only when no current is
+		flowing. Real sources have a small <span class="key">internal resistance</span> <i>r</i>. When current flows, part of the <Abbr t="emf" /> is used up pushing
+		current through <i>r</i>, and the voltage left at the terminals is:
 	</p>
 	<Formula block tex={'V_{\\text{terminal}} = E - I\\,r'} />
 	<p class="small muted">Tip: hover over (or tap) any letter in a formula to see what it stands for and its unit.</p>
@@ -139,9 +160,14 @@
 		That is why a car battery’s voltage dips when the starter motor cranks. It is also why your transceiver may complain of low voltage on
 		transmit even though the meter read 12.8 V a moment earlier.
 	</p>
+	<p>
+		Join the two terminals with just a wire and you have a <span class="key">short circuit</span>. Now almost nothing limits the current except
+		<i>r</i>, so it shoots up to the <b>short-circuit current</b>, <i>E</i> / <i>r</i>. A 12.6 V car battery with 0.01 Ω inside could push
+		1260 A: enough to melt a spanner and burn you badly. That is why the leads from a battery need a fuse.
+	</p>
 	<Drill title="Worked example: a tired battery">
 		<p>
-			A battery has an emf of 12.6 V and an internal resistance of 0.05 Ω. Your rig draws 20 A on transmit. Lost inside the battery:
+			A battery has an <Abbr t="emf" /> of 12.6 V and an internal resistance of 0.05 Ω. Your rig draws 20 A on transmit. Lost inside the battery:
 			20 × 0.05 = 1 V, so the radio sees only 11.6 V. If it shuts down below 11.7 V, it will reset every time you press the <Abbr t="PTT" />.
 			Short, thick supply leads help, because their resistance adds to the problem in exactly the same way.
 		</p>
@@ -150,7 +176,11 @@
 </Block>
 
 <Block id="circuits" title="Series and parallel circuits" gist="Series: one path, the same current everywhere. Parallel: the same voltage across every branch." ref="§3.7">
-	<p>A <b>circuit</b> is a closed loop: source → conductor → load → back to the source. Break it anywhere and the current stops everywhere.</p>
+	<p>
+		A <b>circuit</b> is a closed loop: source → conductor → <b>load</b> (whatever uses the electricity, such as a lamp or a radio) → back to the
+		source. Break a single loop anywhere and the current stops everywhere. Where the loop splits into several paths, each path is a <b>branch</b>
+		and the points where they split and join are <b>junctions</b>.
+	</p>
 	<div class="two">
 		<div>
 			<h4>Series</h4>
@@ -174,6 +204,7 @@
 	<Callout kind="memory">
 		<p>“<b>S</b>eries shares <b>S</b>ame current; <b>P</b>arallel shares <b>P</b>otential (voltage).”</p>
 	</Callout>
+	<p class="small muted">The two “add up” rules have a grown-up name: Kirchhoff’s voltage law and Kirchhoff’s current law.</p>
 	<Check qid="el-series-current" />
 </Block>
 
@@ -190,22 +221,28 @@
 	</ul>
 	<Formula block tex={'R = \\rho\\,\\frac{\\ell}{A}'} />
 	<p>
+		In words: resistance = resistivity × length ÷ cross-sectional area. <b>Resistivity</b> (the Greek letter ρ, “rho”) is a number that says how
+		strongly the material itself resists.
+	</p>
+	<p>
 		Resistance is often a nuisance (it wastes energy in feed cables and supply leads). Sometimes we add it on purpose with a <b>resistor</b>, to
 		limit current or set a voltage. Resistor networks get their own module.
 	</p>
 	<Drill title="Why does copper resist more when hot?" level="rabbit">
 		<p>
 			Heat makes the copper atoms vibrate harder. The drifting electrons scatter off them more often, so it takes more push to keep the
-			same current flowing. Some materials, carbon and semiconductors among them, do the opposite. Superconductors cooled close to
-			absolute zero have no resistance at all.
+			same current flowing. Some materials, carbon and semiconductors among them, do the opposite. And some materials, cooled to
+			extremely low temperatures, become superconductors with no resistance at all.
 		</p>
 	</Drill>
+	<Check qid="el-wire-length" />
 </Block>
 
 <Block id="ohms-law" title="Ohm’s law" gist="V = I × R. Know any two of voltage, current and resistance, and you can work out the third." ref="§3.9">
 	<p>
 		Georg Ohm found that, for a resistor at constant temperature, current is <b>proportional</b> to voltage. Double the voltage and the
-		current doubles. The constant of proportionality is the resistance:
+		current doubles. Keep the voltage and double the resistance, and the current halves: it is <b>inversely proportional</b> to resistance.
+		The resistance is what links the other two:
 	</p>
 	<Formula block tex={'V = I \\times R \\qquad I = \\frac{V}{R} \\qquad R = \\frac{V}{I}'} />
 	<Callout kind="memory">
@@ -279,7 +316,8 @@
 	</p>
 	<Formula block tex={'P = I^2 R \\qquad\\qquad P = \\frac{V^2}{R}'} />
 	<p>
-		A resistor turns all the power it receives into <b>heat</b>. Notice the <b>squares</b>: double the current and it gets <b>four times</b> as hot.
+		A resistor turns all the power it receives into <b>heat</b>. Notice the <b>squares</b>: double the current and it makes <b>four times</b> as
+		much heat.
 		Every resistor has a <span class="key">power rating</span>, the most heat it can get rid of without cooking. A typical small resistor is rated
 		0.25 W. Go past that and… try it.
 	</p>
@@ -298,7 +336,11 @@
 
 <Block id="energy" title="Energy over time, and battery capacity" gist="Energy = power × time. Watt-hours and kilowatt-hours are energy; ampere-hours tell you how long a battery can supply a current." ref="§3.10.3">
 	<p>If power is how fast energy flows, then the total energy is power multiplied by how long it flows:</p>
-	<Formula block tex={'E = P \\times t'} symbols={ENERGY} label="energy = power × time" />
+	<Formula block tex={'W = P \\times t'} symbols={ENERGY} label="energy = power × time" />
+	<p>
+		The letter for energy is <i>W</i> (you may also see <i>E</i>). Don’t mix it up with W, the watt: <i>W</i> = <i>P</i> × <i>t</i> says
+		“energy equals power times time”.
+	</p>
 	<p>
 		A joule is small, so for batteries and electricity bills we use bigger units of energy:
 	</p>
@@ -312,7 +354,13 @@
 	</ul>
 	<p>
 		Batteries are usually rated in <b>ampere-hours</b> (<Abbr t="Ah" />): current × time. A 10 Ah battery can ideally supply 1 A for 10 h, or 2 A for
-		5 h. Multiply the Ah by the voltage and you get the stored energy in watt-hours: a 12 V, 7 Ah battery holds 84 Wh.
+		5 h. Multiply the <Abbr t="Ah" /> by the voltage and you get the stored energy in watt-hours: a 12 V, 7 <Abbr t="Ah" /> battery holds
+		84 <Abbr t="Wh" />, which is 0.084 <Abbr t="kWh" />.
+	</p>
+	<p>
+		A radio does not draw the same current all the time, so work out the <b>average</b>. If it takes 1 A while listening and 20 A while
+		transmitting, and you transmit 10 % of the time, the average is 1 × 0.9 + 20 × 0.1 = <b>2.9 A</b>. A 29 <Abbr t="Ah" /> battery would
+		ideally last 29 / 2.9 = 10 hours.
 	</p>
 	<Callout kind="analogy">
 		<p>
@@ -320,7 +368,7 @@
 			carry a 60 kg person about <b>90 metres</b> up: higher than most church spires.
 		</p>
 	</Callout>
-	<Widget id="field-day" title="Portable operation planner" challenge="Plan a 6-hour park activation on a battery of 18 Ah or less.">
+	<Widget id="field-day" title="Portable operation planner" challenge="Plan a 6-hour park activation, transmitting at least 10 % of the time, on a battery of 18 Ah or less.">
 		<FieldDayPlanner />
 	</Widget>
 	<Callout kind="tip">
@@ -340,6 +388,9 @@
 	}
 	h4 {
 		margin: 1.1rem 0 0.35rem;
+	}
+	.nw {
+		white-space: nowrap;
 	}
 	.feel {
 		list-style: none;
@@ -361,6 +412,31 @@
 	@media (max-width: 640px) {
 		.two {
 			grid-template-columns: 1fr;
+		}
+		/* four columns do not fit a phone: the description moves under its row */
+		.units,
+		.units thead,
+		.units tbody {
+			display: block;
+		}
+		.units tr {
+			display: grid;
+			grid-template-columns: 1.2fr 0.9fr 1.5fr;
+			border-bottom: 1px solid var(--line);
+		}
+		.units th,
+		.units td {
+			border-bottom: 0;
+			padding: 0.3rem 0.25rem;
+			font-size: 0.85rem;
+		}
+		.units th:last-child {
+			display: none;
+		}
+		.units td:last-child {
+			grid-column: 1 / -1;
+			padding-top: 0;
+			color: var(--muted);
 		}
 	}
 </style>

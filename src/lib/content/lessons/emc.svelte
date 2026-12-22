@@ -6,6 +6,7 @@
 	import Callout from '#lib/components/lesson/Callout.svelte';
 	import Formula from '#lib/components/lesson/Formula.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import StationPlanner from '#lib/widgets/emc/StationPlanner.svelte';
 	import CommonModeLab from '#lib/widgets/emc/CommonModeLab.svelte';
 	import OverdriveLab from '#lib/widgets/emc/OverdriveLab.svelte';
@@ -21,7 +22,7 @@
 	};
 	const ESTIMATE = {
 		...FIELD,
-		G: { sym: 'G', name: 'Antenna gain in that direction, as a plain ratio (a dipole is about 1.64)', unit: 'a plain number' }
+		G: { sym: 'G', name: 'Antenna gain in that direction compared with an isotropic antenna, as a plain ratio (a dipole is about 1.64)', unit: 'a plain number' }
 	};
 	const HARM = {
 		f_n: { sym: 'f n', name: 'Frequency of the nth harmonic', unit: 'MHz' },
@@ -49,7 +50,7 @@
 		without upsetting each other. When they don’t, you get <b>interference</b>: an unwanted, sometimes harmful effect of a signal that wasn’t
 		meant for that equipment. It might work badly, or stop working altogether.
 	</p>
-	<p>EMC trouble runs both ways, and a radio station sits right in the middle:</p>
+	<p><Abbr t="EMC" /> trouble runs both ways, and a radio station sits right in the middle:</p>
 	<ul>
 		<li>
 			<b>You as the source.</b> Your transmissions switch on a security light, set off an alarm, or make a neighbour’s speakers crackle in time
@@ -68,14 +69,14 @@
 		</p>
 	</Callout>
 	<p>
-		A lot of trouble never happens at all if equipment is built to the EMC rules: in Europe, look for the <Abbr t="CE" /> mark when you buy
+		A lot of trouble never happens at all if equipment is built to the <Abbr t="EMC" /> rules: in Europe, look for the <Abbr t="CE" /> mark when you buy
 		(more on that in <a href="#spurious">Spurious emissions</a>). The rest takes some prevention, or a few simple fixes. This module shows you
 		how interference travels, how to tell the kinds of cause apart, and how to cure each one at the right end.
 	</p>
 	<Callout kind="tip">
 		<p>
 			On the air, interference from man-made sources is <Abbr t="QRM" /> (see <a href="/learn/qcodes#signal-codes">Q-codes for signals</a>).
-			“Lots of QRM tonight” often means someone’s gadget is spraying noise.
+			“Lots of <Abbr t="QRM" /> tonight” often means someone’s gadget is spraying noise.
 		</p>
 	</Callout>
 	<Check qid="em-emc-meaning" />
@@ -117,7 +118,7 @@
 	<p>When your transmitter is behind the trouble, it is one of two very different things.</p>
 	<p>
 		<b>1. Breakthrough.</b> Your signal is legal and clean, on your own frequency. The victim simply can’t cope with it. A device’s ability to
-		ignore strong signals it isn’t meant to use is its <b>immunity</b>. Electronics sold in the <Abbr t="EU" /> must follow the EMC rules, which
+		ignore strong signals it isn’t meant to use is its <b>immunity</b>. Electronics sold in the <Abbr t="EU" /> must follow the <Abbr t="EMC" /> rules, which
 		ask for a reasonable level of immunity to legitimate radio signals. Older equipment, made before those rules, may have very little. When a
 		device misbehaves because it can’t cope with a legitimate signal, that is <b>breakthrough</b>.
 	</p>
@@ -131,12 +132,12 @@
 	<ul>
 		<li>
 			<b>Audio detection.</b> A hi-fi has no radio inside, so how does your voice come out of it? Transistors are not perfectly linear, so strong
-			RF on an audio amplifier’s leads gets <b>detected</b>, just as the diode in a simple <Abbr t="AM" /> radio does it: the ups and downs of your
-			signal’s strength come out as sound. <Abbr t="SSB" /> and AM turn into garbled speech, <Abbr t="CW" /> into thumps in time with your
+			<Abbr t="RF" /> on an audio amplifier’s leads gets <b>detected</b>, just as the diode in a simple <Abbr t="AM" /> radio does it: the ups and downs of your
+			signal’s strength come out as sound. <Abbr t="AM" /> comes through as speech you can follow, <Abbr t="SSB" /> as garbled mumbling, and <Abbr t="CW" /> as thumps in time with your
 			keying. <Abbr t="FM" /> keeps a steady strength, so it often makes only a click as you start and stop.
 		</li>
 		<li>
-			<b>Blocking.</b> A receiver tuned somewhere else, a neighbour’s FM radio or TV, gets swamped by your strong signal at its input. Its first
+			<b>Blocking.</b> A receiver tuned somewhere else, a neighbour’s <Abbr t="FM" /> radio or <Abbr t="TV" />, gets swamped by your strong signal at its input. Its first
 			stage overloads and the station it wants fades or vanishes while you transmit. You met this, also called desensitisation, in
 			<a href="/learn/receivers#strong-signals">Strong signals</a>. The same overloaded stage can also mix two strong signals into phantom ones
 			(intermodulation), or stamp your modulation onto the station they are listening to (cross-modulation).
@@ -144,8 +145,8 @@
 	</ul>
 	<p>Either way your transmitter is innocent, and the cure is at the victim’s end or in a weaker field: more on that in the toolbox below.</p>
 	<p>
-		<b>2. Spurious emissions.</b> Your transmitter really is sending something where it shouldn’t: a harmonic on the FM radio band, splatter on
-		the next channel. That junk is a genuine radio signal. It can travel as far as your wanted one and reach hundreds of receivers, so chasing
+		<b>2. Spurious emissions.</b> Your transmitter really is sending something where it shouldn’t: a harmonic on the <Abbr t="FM" /> radio band, splatter on
+		the next channel. That junk is a genuine radio signal. It can travel a long way and reach hundreds of receivers, so chasing
 		it round the town with filters is hopeless: <b>spurious emissions must be cured at the transmitter</b>.
 	</p>
 	<p>
@@ -168,7 +169,7 @@
 	</Callout>
 	<Callout kind="exam">
 		<p>
-			A low-pass filter at your transmitter removes harmonics. It can’t cure breakthrough or blocking: your wanted signal passes straight
+			A low-pass filter at your transmitter removes harmonics above its cut-off frequency. It can’t cure breakthrough or blocking: your wanted signal passes straight
 			through it, as it must.
 		</p>
 	</Callout>
@@ -199,7 +200,7 @@
 		<p class="eyebrow">Worked example</p>
 		<p>
 			On the 20 m band (one wavelength is about 21 m), a neighbour’s hi-fi 25 m from your antenna, beyond about one wavelength and so in the far
-			field where the rule works, sees 3 V/m. Move the antenna so it is 50 m away: 3 ÷ 2 = <b>1.5 V/m</b>.
+			field where the rule works, sees 3 V/m when you run 100 W. Move the antenna so it is 50 m away: 3 ÷ 2 = <b>1.5 V/m</b>.
 		</p>
 		<p>Keep the antenna where it was and go from 100 W to 25 W instead: a quarter of the power, so the field halves to <b>1.5 V/m</b> again.</p>
 	</div>
@@ -211,7 +212,7 @@
 		it.
 	</p>
 	<p>
-		Anything metal parked in that zone joins in. A gutter, a washing line, the house wiring, a TV aerial cable or a garden fence picks up
+		Anything metal parked in that zone joins in. A gutter, a washing line, the house wiring, a <Abbr t="TV" /> aerial cable or a garden fence picks up
 		energy and throws it back out: a second antenna you never asked for, often right beside someone’s electronics.
 	</p>
 	<h3>The antenna matters most</h3>
@@ -220,7 +221,7 @@
 		<li>Symmetrical antennas, such as a <b>half-wave dipole</b> up in the garden, cause the least trouble.</li>
 		<li>
 			An <b>end-fed half-wave</b> (<Abbr t="EFHW" />) is lopsided, and its feed point often sits right by the shack window. It also needs a good
-			RF earth (next topic).
+			<Abbr t="RF" /> earth (next topic).
 		</li>
 		<li>
 			A small <b>magnetic loop</b> is tiny, but the zone of strong field around it is not. Because it fits on a balcony or a windowsill, it tends to
@@ -250,14 +251,14 @@
 	<p>
 		Remember from <a href="/learn/feedlines#baluns">Common-mode current, baluns and chokes</a>: the signal currents inside coax are equal and
 		opposite, so they don’t radiate, but <b>common-mode current</b> flows the same way on the outside of the braid (or on both ladder-line wires at
-		once). Your own antenna puts it there: its field, or a feed point with no balun, pushes RF onto the outside of the feeder, and from there it
-		rides the cable all the way indoors. A lot of EMC trouble starts right here:
+		once). Your own antenna puts it there: its field, or a feed point with no balun, pushes <Abbr t="RF" /> onto the outside of the feeder, and from there it
+		rides the cable all the way indoors. A lot of <Abbr t="EMC" /> trouble starts right here:
 	</p>
 	<ul>
 		<li>the feeder turns into an extra antenna running through your house;</li>
-		<li>your PC, mouse or keyboard play up, and it may be worse on one band than another;</li>
+		<li>your <Abbr t="PC" />, mouse or keyboard play up, and it may be worse on one band than another;</li>
 		<li>
-			strong common-mode current gives <b>RF burns</b>: a small, sharp burn where the RF flows into your skin, for example your lip on a metal
+			strong common-mode current gives <b><Abbr t="RF" /> burns</b>: a small, sharp burn where the <Abbr t="RF" /> flows into your skin, for example your lip on a metal
 			microphone.
 		</li>
 	</ul>
@@ -270,27 +271,27 @@
 	<h3>Chokes</h3>
 	<p>
 		The cure is the choke: one of the three styles from <a href="/learn/feedlines#baluns">Baluns and chokes</a> (coax wound on a ferrite ring,
-		ferrite beads, or an ugly balun), rated for your bands and your power, on the feeder before it comes indoors. For EMC, the same trick also
-		works on the victim’s side: a few turns of a speaker, mains or computer lead through a ferrite ring keep RF out of the equipment.
+		ferrite beads, or an ugly balun), rated for your bands and your power, on the feeder before it comes indoors. For <Abbr t="EMC" />, the same trick also
+		works on the victim’s side: a few turns of a speaker, mains or computer lead through a ferrite ring keep <Abbr t="RF" /> out of the equipment.
 	</p>
 	<p>
-		An end-fed wire needs a good <b>RF earth</b> (a counterpoise) to push against. Without one, the coax braid becomes part of the antenna and
-		carries RF into the shack.
+		An end-fed wire needs a good <b><Abbr t="RF" /> earth</b> (a ground rod or a counterpoise wire) to push against. Without one, the coax braid becomes part of the antenna and
+		carries <Abbr t="RF" /> into the shack.
 	</p>
 	<Widget id="common-mode-lab" title="Keep RF off the outside" challenge="Quiet the shack and stop the feeder radiating in all three setups.">
 		<CommonModeLab />
 	</Widget>
 	<Drill title="Why ferrite works" level="deeper">
 		<p>
-			Ferrite turns the <i>outside</i> of the cable into a coil that resists RF, and soaks some of it up as a little heat. The signal inside
+			Ferrite turns the <i>outside</i> of the cable into a coil that resists <Abbr t="RF" />, and soaks some of it up as a little heat. The signal inside
 			doesn’t notice, because its two currents cancel inside the ring. A few turns through one ring work far better than one pass through a
-			clip-on (a long row of clip-ons on the cable works too). Choose the ferrite mix for the band: type 31 is a common pick for HF.
+			clip-on (a long row of clip-ons on the cable works too). Choose the ferrite mix for the band: type 31 is a common pick for <Abbr t="HF" />.
 		</p>
 	</Drill>
 	<Callout kind="warn">
 		<p>
 			If a microphone or key “bites”, you have common-mode current. Fix it; don’t put up with it. The
-			<a href="/learn/safety#rf-burns">Safety</a> module covers RF burns properly.
+			<a href="/learn/safety#rf-burns">Safety</a> module covers <Abbr t="RF" /> burns properly.
 		</p>
 	</Callout>
 	<Check qid="em-cm-what" />
@@ -306,8 +307,9 @@
 	<p>A filter passes some frequencies and blocks others (see <a href="/learn/resonance#filters">Filters</a>).</p>
 	<ul>
 		<li>
-			An HF station has a <b>low-pass filter</b> after the transmitter, with its cut-off at <b>30 MHz</b>. Every HF band passes; harmonics above
-			30 MHz, which would land on FM radio, TV and aircraft bands, are blocked.
+			An <Abbr t="HF" /> station has a <b>low-pass filter</b> after the transmitter, with its cut-off at <b>30 MHz</b>. Every <Abbr t="HF" /> band passes; harmonics above
+			30 MHz, which would land on <Abbr t="FM" /> radio, <Abbr t="TV" /> and aircraft bands, are blocked. A harmonic that falls below 30 MHz (7 MHz from a 3.5 MHz
+			signal, say) goes straight through, so the transmitter’s own output filters and sensible drive have to deal with that one.
 		</li>
 		<li>
 			A <Abbr t="VHF" /> or <Abbr t="UHF" /> station uses a <b>band-pass filter</b> for its band instead: it lets only that slice through. (A 30
@@ -330,17 +332,17 @@
 	</p>
 	<p>
 		<b>Decoupling</b> does the same job from inside the box: a small capacitor from a lead to the metal case, right where the lead goes in.
-		It offers RF an easy short cut to the case, so the RF never reaches the circuit, while the audio or <Abbr t="DC" /> on the lead carries on as
+		It offers <Abbr t="RF" /> an easy short cut to the case, so the <Abbr t="RF" /> never reaches the circuit, while the audio or <Abbr t="DC" /> on the lead carries on as
 		normal. Decoupling and ferrite are often used together.
 	</p>
 	<h3>Shielding</h3>
 	<p>
-		Metal is a wall for RF. A closed, earthed metal case stops RF getting out of a transmitter and stops it getting into sensitive equipment.
+		Metal is a wall for <Abbr t="RF" />. A closed, earthed metal case stops <Abbr t="RF" /> getting out of a transmitter and stops it getting into sensitive equipment.
 		Keep the lids on, and connect each box’s earth terminal to a good earth.
 	</p>
 	<Callout kind="warn">
 		<p>
-			Never run a transmitter or amplifier with its covers or shields off. RF leaks out, and you are exposed to dangerous voltages and fields
+			Never run a transmitter or amplifier with its covers or shields off. <Abbr t="RF" /> leaks out, and you are exposed to dangerous voltages and fields
 			too.
 		</p>
 	</Callout>
@@ -348,22 +350,22 @@
 	<ul>
 		<li>
 			Your station’s mains supply must have a sound <b>protective earth</b>: the green-and-yellow mains earth that carries fault current away and
-			blows the fuse (more in <a href="/learn/safety#mains">Mains: master switch, RCD and earth</a>).
+			blows the fuse (more in <a href="/learn/safety#mains"><AbbrText text="Mains: master switch, RCD and earth" interactive={false} /></a>).
 		</li>
 		<li>
 			Bond the coax braid to earth where it comes into the building. That is a safety measure, and it also gives common-mode current somewhere
 			to go other than your shack.
 		</li>
 		<li>
-			A good <b>RF earth</b> is a different thing from the mains earth. It has to offer RF a very easy path, carry big RF currents without fuss,
-			and not turn into an antenna itself. Done well, it heads off many EMC problems and can help some antennas work better. It is also easy to
+			A good <b><Abbr t="RF" /> earth</b> is a different thing from the mains earth. It has to offer <Abbr t="RF" /> a very easy path, carry big <Abbr t="RF" /> currents without fuss,
+			and not turn into an antenna itself. Done well, it heads off many <Abbr t="EMC" /> problems and can help some antennas work better. It is also easy to
 			get wrong, so ask experienced people before you build one.
 		</li>
 	</ul>
 	<Callout kind="ireland">
 		<p>
-			Treat an RF earth like every other earth in a house: it has to be tied into the protective earth, and checked and certified by a
-			qualified electrician. No RF earth is worth an unsafe electrical installation.
+			Treat an <Abbr t="RF" /> earth like every other earth in a house: it has to be tied into the protective earth, and checked and certified by a
+			qualified electrician. No <Abbr t="RF" /> earth is worth an unsafe electrical installation.
 		</p>
 	</Callout>
 	<Drill title="Why earthing isn’t magic" level="deeper">
@@ -373,7 +375,7 @@
 		</p>
 	</Drill>
 	<Callout kind="exam">
-		<p>HF: a low-pass filter with a 30 MHz cut-off. VHF and UHF: a band-pass filter for the band. Less power first, to test.</p>
+		<p><Abbr t="HF" />: a low-pass filter with a 30 MHz cut-off. <Abbr t="VHF" /> and <Abbr t="UHF" />: a band-pass filter for the band. Less power first, to test.</p>
 	</Callout>
 	<Check qid="em-vhf-filter" />
 	<Check qid="em-lpf-least" label="What won’t help?" />
@@ -388,24 +390,24 @@
 	<p>
 		You first met this in <a href="/learn/components#distortion">Overdrive and distortion</a>: an <b>overdriven</b> amplifier flattens the peaks,
 		and a flattened wave is made of new frequencies that were never in your signal, harmonics and intermodulation. In a transmitter that is an
-		EMC problem, because those new frequencies go out on the air. Here is where they land.
+		<Abbr t="EMC" /> problem, because those new frequencies go out on the air. Here is where they land.
 	</p>
 	<p><b>Harmonics</b> (from <a href="/learn/ac-signals#harmonics">Harmonics</a>): exact multiples of your frequency.</p>
 	<Formula block tex={'f_n = n \\times f'} symbols={HARM} />
 	<p>
-		3.55 MHz doubles to 7.10 MHz, in the 40 m band: one amateur band can interfere with another. And 21.2 MHz × 5 = 106.0 MHz, right in the FM
+		3.55 MHz doubles to 7.10 MHz, in the 40 m band: one amateur band can interfere with another. And 21.2 MHz × 5 = 106.0 MHz, right in the <Abbr t="FM" />
 		broadcast band. These are the neighbours harmonics most often land on:
 	</p>
 	<table class="mini">
 		<thead><tr><th>Who uses it</th><th>Range</th><th>Hit by, for example</th></tr></thead>
 		<tbody>
-			<tr><td>FM broadcast radio</td><td>87.5–108 MHz</td><td>5 × 21.2 = 106.0 MHz</td></tr>
+			<tr><td><Abbr t="FM" /> broadcast radio</td><td>87.5–108 MHz</td><td>5 × 21.2 = 106.0 MHz</td></tr>
 			<tr><td>Aircraft: navigation beacons, then pilots’ voice channels</td><td>108–137 MHz</td><td>4 × 28.2 = 112.8 MHz</td></tr>
 			<tr><td>Short-range gadgets: car key fobs, wireless doorbells</td><td>433.05–434.79 MHz</td><td>3 × 144.4 = 433.2 MHz</td></tr>
-			<tr><td>UHF television</td><td>470–694 MHz</td><td>4 × 145.5 = 582.0 MHz</td></tr>
+			<tr><td><Abbr t="UHF" /> television</td><td>470–694 MHz</td><td>4 × 145.5 = 582.0 MHz</td></tr>
 		</tbody>
 	</table>
-	<p class="small muted">Approximate European allocations. A 2 m station’s 3rd harmonic lands among the 433 MHz gadgets; HF and 6 m harmonics hit FM radio and aircraft.</p>
+	<p class="small muted">Approximate European allocations. A 2 m station’s 3rd harmonic lands among the 433 MHz gadgets; <Abbr t="HF" /> and 6 m harmonics can hit <Abbr t="FM" /> radio and aircraft.</p>
 	<p>
 		<b>Intermodulation</b> (<Abbr t="IMD" />): remember the <b>third-order</b> products from
 		<a href="/learn/components#distortion">Overdrive and distortion</a>:
@@ -435,7 +437,7 @@
 	</Widget>
 	<Callout kind="exam">
 		<p>
-			Harmonic: n × f. Third-order IMD: 2f₁ − f₂ and 2f₂ − f₁. A 30 MHz low-pass filter removes HF harmonics, but not the products beside your
+			Harmonic: n × f. Third-order <Abbr t="IMD" />: 2f₁ − f₂ and 2f₂ − f₁. A 30 MHz low-pass filter removes harmonics above 30 MHz, but not the products beside your
 			signal. Overdrive is the main cause of most distortion: never overdrive any amplifier, inside the radio or outside it.
 		</p>
 	</Callout>
@@ -454,20 +456,21 @@
 		</tbody>
 	</table>
 	<p>
-		<b>Splatter.</b> To someone tuned a few kHz away, an overdriven SSB or <Abbr t="AM" /> voice arrives as harsh, choppy noise that rises and
+		<b>Splatter.</b> To someone tuned a few kHz away, an overdriven <Abbr t="SSB" /> or <Abbr t="AM" /> voice arrives as harsh, choppy noise that rises and
 		falls with the speech: clearly a person talking, loud enough to wreck their contact, impossible to follow. An over-deviated <Abbr t="FM" />
 		signal pushes into the next channel and leaves the speech there warbled or unreadable. The cause is overdrive: too much mic gain,
 		processing or computer audio.
 	</p>
 	<p>
-		<b>Key clicks.</b> CW switches the carrier on and off. The <b>rise time</b> (and fall time) is how long the carrier takes to go from nothing
+		<b>Key clicks.</b> <Abbr t="CW" /> switches the carrier on and off. The <b>rise time</b> (and fall time) is how long the carrier takes to go from nothing
 		to full strength. Switch it too abruptly and every key-down and key-up throws out a sharp tick that neighbours hear up and down the band, in
-		time with your sending. About <b>4–6 ms</b> is a good choice (from <a href="/learn/modulation#cw">CW</a> and
-		<a href="/learn/transmitters#cw-tx">The CW transmitter</a>). Overdrive and high power make clicks worse.
+		time with your sending. About <b>4–6 ms</b> is a good choice (from <a href="/learn/modulation#cw"><AbbrText text="CW" interactive={false} /></a> and
+		<a href="/learn/transmitters#cw-tx"><AbbrText text="The CW transmitter" interactive={false} /></a>). Overdrive and high power make clicks worse.
 	</p>
 	<p>
-		The same goes for every digital mode, such as FSK and <Abbr t="PSK" />: each switch between states needs rounding off. That is called
-		<b>pulse shaping</b>. Without it, or with an overdriven amplifier, a data signal spreads over kilohertz.
+		The same goes for every digital mode, such as <Abbr t="FSK" /> and <Abbr t="PSK" />: each switch between states needs rounding off. That is called
+		<b>pulse shaping</b>. Without it, or with an overdriven amplifier, a data signal spreads over kilohertz. Older <Abbr t="CW" /> transmitters do the rounding
+		with a <b>key-click filter</b>: a low-pass filter on the keying itself, which softens each edge before the radio signal is made.
 	</p>
 	<Callout kind="analogy">
 		<p>
@@ -480,8 +483,8 @@
 	</Widget>
 	<Callout kind="exam">
 		<p>
-			Key clicks: keying edges too fast. Splatter: overdrive or too much mic gain. Neither is cured by the antenna, and a low-pass filter can’t
-			remove them, because they sit right beside your signal.
+			Key clicks: keying edges too fast. Splatter: overdrive or too much mic gain. Neither is cured by the antenna, and a low-pass filter after the
+			transmitter can’t remove them, because they sit right beside your signal.
 		</p>
 	</Callout>
 	<Check qid="em-key-click-cause" />
@@ -504,7 +507,7 @@
 		<li>amplifiers: none is perfectly linear, so a trace of harmonics is always there;</li>
 		<li>filters: none removes everything it should, so a little of the unwanted stuff still gets out;</li>
 		<li>
-			pushing the modulation too far: <b>overmodulation</b> on AM or SSB, or <b>over-deviation</b> on FM (loud, high-pitched audio swinging the
+			pushing the modulation too far: <b>overmodulation</b> on <Abbr t="AM" /> or <Abbr t="SSB" />, or <b>over-deviation</b> on <Abbr t="FM" /> (loud, high-pitched audio swinging the
 			frequency further than the deviation it is set for).
 		</li>
 	</ul>
@@ -522,13 +525,13 @@
 			harmful interference to other licensed services.
 		</p>
 	</Callout>
-	<h3>The CE mark, and building your own</h3>
+	<h3>The <Abbr t="CE" /> mark, and building your own</h3>
 	<p>
-		Radio equipment sold to the public in the EU carries the <b>CE mark</b>: the maker declares it meets the Radio Equipment Directive
-		(<Abbr t="RED" />), the EMC Directive and the safety rules (see <a href="/learn/licence#ce-marking">CE marking</a>).
+		Radio equipment sold to the public in the <Abbr t="EU" /> carries the <b><Abbr t="CE" /> mark</b>: the maker declares it meets the Radio Equipment Directive
+		(<Abbr t="RED" />), the <Abbr t="EMC" /> Directive and the safety rules (see <a href="/learn/licence#ce-marking"><AbbrText text="CE marking" interactive={false} /></a>).
 	</p>
 	<p>
-		Licensed amateurs may build, assemble and modify their own equipment and use it without the CE mark: home-made gear, kits they put together,
+		Licensed amateurs may build, assemble and modify their own equipment and use it without the <Abbr t="CE" /> mark: home-made gear, kits they put together,
 		and gear they have changed. That freedom comes with a duty: with no maker to vouch for it, <b>you</b> are responsible for its safety and
 		for keeping its emissions within the limits.
 	</p>
@@ -544,8 +547,8 @@
 
 <Block id="detective" title="Interference detective" gist="Work a complaint like a detective: is it linked to your transmissions, is it your wanted signal or junk, and which end needs the fix?" ref="§18">
 	<p>
-		One day a neighbour may knock on your door. Stay calm and friendly: most neighbours just want their TV back. Check your own house first.
-		Does your own TV or hi-fi do the same thing? Then work through it step by step:
+		One day a neighbour may knock on your door. Stay calm and friendly: most neighbours just want their <Abbr t="TV" /> back. Check your own house first.
+		Does your own <Abbr t="TV" /> or hi-fi do the same thing? Then work through it step by step:
 	</p>
 	<ol>
 		<li>Make sure it only happens when you transmit. Note the band, mode, power and time.</li>
@@ -558,7 +561,7 @@
 		<li>Go back to normal power and check it’s really fixed.</li>
 	</ol>
 	<p>
-		If <i>you</i> are the victim, of LED lighting or a solar inverter for example, the same calm approach works. Identify the source politely.
+		If <i>you</i> are the victim, of <Abbr t="LED" /> lighting or a solar inverter for example, the same calm approach works. Identify the source politely.
 		Nothing on your transmitter can fix somebody else’s noise.
 	</p>
 	<Widget id="interference-detective" title="Interference detective" challenge="Solve four cases.">
@@ -567,7 +570,7 @@
 	<Drill title="The dummy-load test" level="deeper">
 		<p>
 			Transmit into a <a href="/learn/measurements#dummy-load">dummy load</a> instead of the antenna. If the trouble stops, it was coming from
-			the antenna’s signal. If it carries on, RF is escaping from the rig itself, its cables or the mains.
+			the antenna’s signal. If it carries on, <Abbr t="RF" /> is escaping from the rig itself, its cables or the mains.
 		</p>
 	</Drill>
 	<Callout kind="tip">

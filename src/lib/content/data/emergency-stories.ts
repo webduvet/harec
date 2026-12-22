@@ -103,13 +103,14 @@ export const DISTRESS_CARDS: DistressCard[] = [
 
 /** Feedback for a wrong pick on a card. */
 export function signalHint(card: DistressCard, pick: SignalPick): string {
-	if (pick === 'voice-sos')
-		return card.answer === 'none'
+	if (card.answer === 'none')
+		return pick === 'voice-sos'
 			? 'Nobody’s life is in danger here, so no distress signal at all. And on voice the signal is MAYDAY anyway: SOS is only for CW.'
-			: 'On voice the distress signal is MAYDAY. SOS is only sent by telegraphy (CW).';
-	if (card.answer === 'none') return 'Nobody’s life is in danger. A distress signal is only for grave and imminent danger to life.';
-	if (pick === 'none') return 'Someone’s life is in danger right now, and there’s no phone. This is exactly what a distress signal is for.';
-	if (pick === 'mayday') return 'Your microphone is gone: you can only send CW. On CW the distress signal is SOS.';
+			: 'Nobody’s life is in danger. A distress signal is only for grave and imminent danger to life.';
+	if (pick === 'none') return 'Someone’s life is in danger right now. This is exactly what a distress signal is for.';
+	// with no microphone nothing can be said on voice, so never point that student towards MAYDAY
+	if (card.answer === 'sos') return 'Your microphone is gone: you can only send CW. On CW the distress signal is SOS.';
+	if (pick === 'voice-sos') return 'On voice the distress signal is MAYDAY. SOS is only sent by telegraphy (CW).';
 	return 'You can only talk on this radio. On voice the distress signal is MAYDAY.';
 }
 
@@ -131,7 +132,7 @@ export type Step =
 	| { kind: 'line'; who: Speaker; call?: string; text: string; t: string; faint?: boolean }
 	/** something that happens off the air */
 	| { kind: 'narr'; text: string; t?: string }
-	| { kind: 'decide'; prompt: string; topic: string; options: Option[]; rules?: RuleId[] }
+	| { kind: 'decide'; prompt: string; topic: string; options: Option[]; rules?: RuleId[]; /** the term being asked about: no tooltip for it until answered */ asks?: string }
 	| { kind: 'capture'; prompt: string; slots: string[]; rules?: RuleId[] };
 export interface Slot {
 	id: string;
@@ -349,6 +350,7 @@ export const STORM_SHIFT: Story = {
 				{
 					kind: 'decide',
 					topic: 'QUF on screen',
+					asks: 'QUF',
 					prompt: 'What does QUF mean for you?',
 					options: [
 						{ text: 'Ignore it: Q-codes are just chat shorthand', ok: false, why: 'QUF is the distress Q-code. It’s on the list of things that mean “stop and listen”.' },
@@ -464,7 +466,7 @@ export const DUTY_CARDS: DutyCard[] = [
 		text: 'Floodwater is rising in the next street, and the rescue crew is short of hands. You’ve no water-rescue training, but you’re keen to help.',
 		badge: 'all',
 		options: [
-			{ text: 'Stay at your radio post: that gap isn’t yours to fill', ok: true, why: 'Right. You can’t do it all. A job you aren’t trained for isn’t yours to take on, and the centre still needs its radio.' },
+			{ text: 'Stay at your radio post: that gap isn’t yours to fill', ok: true, why: 'Right. You can’t do it all. A job you aren’t trained for isn’t yours to take on, and your radio post still needs you.' },
 			{ text: 'Grab some boots and wade in: any help is good help', ok: false, why: 'An untrained helper in floodwater can become one more person to rescue, and your radio post would be empty.' },
 			{ text: 'Leave to round up more helpers in town', ok: false, why: 'Your post would be empty, and finding staff isn’t your job.' }
 		]

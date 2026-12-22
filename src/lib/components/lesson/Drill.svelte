@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import AbbrText from './AbbrText.svelte';
 
 	/** Optional extra depth inside a block. Closed by default so students choose their own depth. */
 	let {
@@ -12,7 +13,7 @@
 <details class="drill {level}">
 	<summary>
 		<span class="tag">{level === 'deeper' ? 'Dig deeper' : 'Rabbit hole · optional'}</span>
-		<span class="t">{title}</span>
+		<span class="t"><AbbrText text={title} interactive={false} /></span>
 	</summary>
 	<div class="inner">
 		{@render children()}

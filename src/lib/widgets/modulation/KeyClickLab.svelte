@@ -2,6 +2,8 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { plotPath } from '#lib/waves/wave';
 	import { cwBandwidthHz, cwMaxWpm, cwSpectrumDb, ditMs, keyedEnvelope } from '#lib/waves/modulation-math';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -123,13 +125,13 @@
 					<button class={['btn', 'small', wpm === s && 'primary']} aria-pressed={wpm === s} onclick={() => (wpm = s)}>{s}</button>
 				{/each}
 			</div>
-			<span class="tiny muted">words per minute (WPM)</span>
+			<span class="tiny muted">words per minute (<Abbr t="WPM" />)</span>
 		</div>
 		<button class="btn small listen" onclick={listen}>▶ Listen</button>
 	</div>
 
 	<figure>
-		<figcaption class="cap">One dit at {wpm} WPM ({Math.round(dit)} ms), then the space after it · time in ms</figcaption>
+		<figcaption class="cap">One dit at {wpm} <Abbr t="WPM" /> ({Math.round(dit)} ms), then the space after it · time in ms</figcaption>
 		<svg viewBox="0 0 560 150" role="img" aria-label="Keying envelope: {rise} millisecond edges on a {Math.round(dit)} millisecond dit{mushy ? ', too soft: it barely reaches full power' : ''}">
 			<line x1={EX0} y1={EB} x2={EX1} y2={EB} class="axis" />
 			<line x1={EX0} y1={YE(1)} x2={EX1} y2={YE(1)} class="full" />
@@ -172,17 +174,17 @@
 			{/each}
 			<text x="4" y="12" class="tick">dB</text>
 		</svg>
-		<p class="tiny muted">Up the side: dB below the peak (−20 dB is 100 times less power). Dashed line: −30 dB, where we measure the edge of the signal. Green: the 200 Hz a CW signal may use.</p>
+		<p class="tiny muted">Up the side: <Abbr t="dB" /> below the peak (−20 dB is 100 times less power). Dashed line: −30 dB, where we measure the edge of the signal. Green: the 200 Hz a <Abbr t="CW" /> signal may use.</p>
 	</figure>
 
 	<p class="small mono readout">
-		rise/fall {rise} ms · bandwidth ≈ {bwText} · {cwMaxWpm(rise) > 60 ? 'fine at any speed you can send' : `comfortable up to ≈ ${Math.round(cwMaxWpm(rise))} WPM`}
+		rise/fall {rise} ms · bandwidth ≈ {bwText} · <AbbrText text={cwMaxWpm(rise) > 60 ? 'fine at any speed you can send' : `comfortable up to ≈ ${Math.round(cwMaxWpm(rise))} WPM`} />
 	</p>
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<ul class="missions">
 		{#each MISSIONS as ms (ms.id)}
-			<li class={{ done: achieved[ms.id] }}><span aria-hidden="true">{achieved[ms.id] ? '✓' : '○'}</span> {ms.text}</li>
+			<li class={{ done: achieved[ms.id] }}><span aria-hidden="true">{achieved[ms.id] ? '✓' : '○'}</span> <AbbrText text={ms.text} /></li>
 		{/each}
 	</ul>
 </div>
@@ -218,8 +220,6 @@
 	.cap {
 		font-size: 0.7rem;
 		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
 		color: var(--muted);
 	}
 	svg {

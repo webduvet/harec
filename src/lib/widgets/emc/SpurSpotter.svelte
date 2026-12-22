@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 	import { spurs, TX_FREQS, SPUR_LIMIT_DB, SPUR_LETTER, type Spur, type SpurKind } from '#lib/waves/emc-models';
 	import { useNarrow } from './narrow.svelte';
 
@@ -242,7 +243,7 @@
 	{#if pickedSpur}
 		<div class="chooser">
 			<p class="small">
-				<b>Spur {SPUR_LETTER[pickedSpur.id]}</b>: {where(pickedSpur)}, {-pickedSpur.db} dB below your signal.
+				<b>Spur {SPUR_LETTER[pickedSpur.id]}</b>: {where(pickedSpur)}, {-pickedSpur.db} <Abbr t="dB" /> below your signal.
 				{#if !named[pickedSpur.id]}What is it?{/if}
 			</p>
 			{#if !named[pickedSpur.id]}

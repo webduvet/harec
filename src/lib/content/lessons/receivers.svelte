@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import MixerLab from '#lib/widgets/receivers/MixerLab.svelte';
 	import MysteryBoxes from '#lib/widgets/receivers/MysteryBoxes.svelte';
 	import ImageHunter from '#lib/widgets/receivers/ImageHunter.svelte';
@@ -214,7 +215,7 @@
 
 <Block id="mixing" title="Mixing: sums and differences" gist="Feed two frequencies into a mixer and out come their sum and their difference. Set the oscillator right and any station lands on one fixed IF." ref="§13.1, 13.3.2–13.3.3">
 	<p>
-		You met the <b>mixer</b> in <a href="/learn/transmitters#ssb-tx">The SSB transmitter</a>: two frequencies in, their sum and difference out.
+		You met the <b>mixer</b> in <a href="/learn/transmitters#ssb-tx">The <AbbrText text="SSB" interactive={false} /> transmitter</a>: two frequencies in, their sum and difference out.
 		It manages that by being deliberately <i>non-linear</i>: instead of adding its two inputs, it multiplies them, and that creates brand-new
 		frequencies. In a receiver its inputs are the signal from the antenna and a steady signal made inside the receiver by its
 		<b>local oscillator</b> (<Abbr t="LO" />). Out come:
@@ -226,34 +227,34 @@
 	</ul>
 	<p>
 		The receiver keeps one of these, usually the difference, and calls it the <b>intermediate frequency</b> (<Abbr t="IF" />): “intermediate”
-		because it lies between the radio frequency and the audio.
+		because it is an in-between step on the way from the radio signal to the audio.
 	</p>
 	<Formula block tex={'f_{\\text{IF}} = |f_{\\text{LO}} - f_{\\text{sig}}|'} />
 	<p class="small">The two bars mean: ignore any minus sign. Just take the bigger frequency minus the smaller one.</p>
 	<div class="card flat example">
 		<p class="eyebrow">Example</p>
 		<p>
-			A station on <b>3.650 MHz</b>, LO at <b>4.105 MHz</b>: the difference is 4.105 − 3.650 = 0.455 MHz = <b>455 kHz</b>, a very common IF.
-			The mixer also makes the sum, 4.105 + 3.650 = 7.755 MHz, but the IF filter that follows throws it away.
+			A station on <b>3.650 MHz</b>, LO at <b>4.105 MHz</b>: the difference is 4.105 − 3.650 = 0.455 MHz = <b>455 kHz</b>, a very common <Abbr t="IF" />.
+			The mixer also makes the sum, 4.105 + 3.650 = 7.755 MHz, but the <Abbr t="IF" /> filter that follows throws it away.
 		</p>
 	</div>
 	<Callout kind="analogy">
 		<p>
 			A museum owns one superb magnifying glass, bolted to a table. Instead of carrying it from exhibit to exhibit, the staff slide each exhibit
-			under it. In a receiver, the IF filter and amplifier are the bolted-down glass, built to work perfectly at one frequency. The local
-			oscillator does the sliding: change it, and a different station lands on the IF.
+			under it. In a receiver, the <Abbr t="IF" /> filter and amplifier are the bolted-down glass, built to work perfectly at one frequency. The local
+			oscillator does the sliding: change it, and a different station lands on the <Abbr t="IF" />.
 		</p>
 	</Callout>
 	<p>
-		That is what the tuning knob really does: it changes the <b>LO frequency</b>. The IF never moves. The LO can sit above the station or below
-		it, as long as the difference is the IF.
+		That is what the tuning knob really does: it changes the <b>LO frequency</b>. The <Abbr t="IF" /> never moves. The LO can sit above the station or below
+		it, as long as the difference is the <Abbr t="IF" />.
 	</p>
 	<Widget id="mixer-lab" title="Tune with the oscillator" challenge="Complete all four missions.">
 		<MixerLab />
 	</Widget>
 	<Callout kind="exam">
 		<p>
-			The IF is the <b>difference</b>: |LO − signal|. To find the LO, add the IF to the signal or subtract it. And do not use 2 × IF here: that
+			The <Abbr t="IF" /> is the <b>difference</b>: |<Abbr t="LO" /> − signal|. To find the LO, add the <Abbr t="IF" /> to the signal or subtract it. And do not use 2 × <Abbr t="IF" /> here: that
 			distance belongs to the image, a later block.
 		</p>
 	</Callout>
@@ -278,29 +279,29 @@
 		<li>
 			<b><Abbr t="RF" /> amplifier.</b> A first, modest boost for the faint antenna signal. It must be <i>low-noise</i>: any hiss it adds
 			gets amplified by everything after it. In front of it sits a band-pass filter (fixed for each band, or tuned) that lets only the band you are
-			on through. Its <b>RF gain</b> knob, and often a switchable <b>attenuator</b>, keep very strong signals from overloading the stages after it.
+			on through. Its <b><Abbr t="RF" /> gain</b> knob, and often a switchable <b>attenuator</b>, keep very strong signals from overloading the stages after it.
 			Overload makes the audio distort, and software radios light an overload warning.
 		</li>
 		<li>
 			<b>Local oscillator.</b> Makes the steady signal for the mixer, and the tuning knob sets its frequency. Older radios used a coil and a
 			variable capacitor; modern ones build it digitally, with <Abbr t="DDS" /> (see <a href="/learn/dsp-sdr#dac">Back to analogue</a>). If
-			the LO drifts, the station drifts out of the filter, so a receiver’s <b>stability</b> (how well it stays where you tuned it) depends mostly
+			the <Abbr t="LO" /> drifts, the station drifts out of the filter, so a receiver’s <b>stability</b> (how well it stays where you tuned it) depends mostly
 			on this oscillator. Heat is the enemy: valve receivers drifted as they warmed up, transistor sets far less, and synthesised and software
 			radios hardly at all. Unlike a drifting transmitter, a drifting receiver only bothers you.
 		</li>
 		<li><b>Mixer.</b> Combines the signal with the LO and makes the sum and difference, as in the last block.</li>
 		<li>
-			<b><Abbr t="IF" /> filter.</b> A band-pass filter at the IF. It keeps the IF, throws away the sum and the other by-products, and lets
+			<b><Abbr t="IF" /> filter.</b> A band-pass filter at the <Abbr t="IF" />. It keeps the <Abbr t="IF" />, throws away the sum and the other by-products, and lets
 			through only as wide a slice as the mode needs (next block).
 		</li>
 		<li>
-			<b>IF amplifier.</b> Provides most of the receiver’s gain. Because it always works at the same fixed frequency, it can be built for lots of
+			<b><Abbr t="IF" /> amplifier.</b> Provides most of the receiver’s gain. Because it always works at the same fixed frequency, it can be built for lots of
 			gain and sharp selectivity, and it only amplifies what the filter has already cleaned up.
 		</li>
-		<li><b>Detector</b> (demodulator). Turns the IF signal back into audio. Different modes need different detectors, explained later.</li>
+		<li><b>Detector</b> (demodulator). Turns the <Abbr t="IF" /> signal back into audio. Different modes need different detectors, explained later.</li>
 		<li>
 			<b><Abbr t="AF" /> amplifier.</b> Raises the weak audio until it can drive a loudspeaker. Its knob is the volume, often labelled
-			<b>AF gain</b>. For data modes its output may go to a computer instead: keep the level modest, so the sound card does not distort.
+			<b><Abbr t="AF" /> gain</b>. For data modes its output may go to a computer instead: keep the level modest, so the sound card does not distort.
 		</li>
 	</ol>
 	<Widget id="mystery-boxes" title="Name the boxes" challenge="Probe every box, then name all seven.">
@@ -314,14 +315,14 @@
 			volume down when you play it back cannot undo it. Set the input sensibly, and you can still play the recording as loud as you like.
 		</p>
 		<p>
-			A receiver works the same way. <b>RF gain</b> is the input level: how hard the first stages are driven. <b>AF gain</b> is the playback
-			volume. If strong signals are pushing the front end too hard, turn the RF gain back first, then make up the loudness with the AF gain.
+			A receiver works the same way. <b><Abbr t="RF" /> gain</b> is the input level: how hard the first stages are driven. <b><Abbr t="AF" /> gain</b> is the playback
+			volume. If strong signals are pushing the front end too hard, turn the <Abbr t="RF" /> gain back first, then make up the loudness with the <Abbr t="AF" /> gain.
 		</p>
 	</Drill>
 	<Callout kind="exam">
 		<p>
-			Expect a block diagram with one box marked “?”. Learn the order: RF amplifier → mixer (with the LO feeding it from the side) → IF filter → IF
-			amplifier → detector → AF amplifier. RF before the mixer, IF between mixer and detector, AF after the detector.
+			Expect a block diagram with one box marked “?”. Learn the order: <Abbr t="RF" /> amplifier → mixer (with the <Abbr t="LO" /> feeding it from the side) → <Abbr t="IF" /> filter → <Abbr t="IF" />
+			amplifier → detector → <Abbr t="AF" /> amplifier. <Abbr t="RF" /> before the mixer, <Abbr t="IF" /> between mixer and detector, <Abbr t="AF" /> after the detector.
 		</p>
 	</Callout>
 	<Check qid="rx-superhet-order" />
@@ -340,7 +341,7 @@
 		</p>
 	</Callout>
 	<p>
-		The main tool is the <b>IF filter</b>, a band-pass filter at the IF. The first one after the mixer is often called the <b>roofing filter</b>.
+		The main tool is the <b><Abbr t="IF" /> filter</b>, a band-pass filter at the <Abbr t="IF" />. The first one after the mixer is often called the <b>roofing filter</b>.
 		It has a tough job: strong signals sit just outside its passband almost all the time, and it must keep them out. The right width depends on
 		how wide the signal itself is (see <a href="/learn/modulation#sidebands">Sidebands and bandwidth</a>):
 	</p>
@@ -369,7 +370,7 @@
 		<li><b>Too narrow</b>: part of your own signal is cut off. Voices sound muffled, and very sharp filters can make a “ringing” sound.</li>
 	</ul>
 	<p>
-		The crowded <Abbr t="MF" /> and HF bands are the hardest. On <Abbr t="VHF" /> and <Abbr t="UHF" />, FM stations usually sit on fixed channels,
+		The crowded <Abbr t="MF" /> and <Abbr t="HF" /> bands are the hardest. On <Abbr t="VHF" /> and <Abbr t="UHF" />, <Abbr t="FM" /> stations usually sit on fixed channels,
 		so the filter mainly has to reject the next channel along: <b>adjacent-channel selectivity</b>.
 	</p>
 	<p>
@@ -387,52 +388,52 @@
 		broadcaster on <b>6.190 MHz</b>, in the 49 m broadcast band. Your dial is nowhere near it. What is going on?
 	</p>
 	<p>
-		Your receiver has a 455 kHz IF, and this time its LO sits <i>below</i> the signal, at 6.645 MHz. The mixer gives the IF for any input that
+		Your receiver has a 455 kHz <Abbr t="IF" />, and this time its <Abbr t="LO" /> sits <i>below</i> the signal, at 6.645 MHz. The mixer gives the <Abbr t="IF" /> for any input that
 		is 455 kHz from the LO, and there are <b>two</b> of those: 6.645 + 0.455 = 7.100 MHz (your station) and 6.645 − 0.455 =
 		<b>6.190 MHz</b>. That second one is the <b>image</b>.
 	</p>
 	<Callout kind="analogy">
 		<p>
-			The LO is a mirror. Stand 455 kHz in front of it and your reflection appears 455 kHz behind it. The image is the reflection of your station:
-			2 × IF away from it, on the LO’s side.
+			The <Abbr t="LO" /> is a mirror. Stand 455 kHz in front of it and your reflection appears 455 kHz behind it. The image is the reflection of your station:
+			2 × <Abbr t="IF" /> away from it, on the LO’s side.
 		</p>
 	</Callout>
 	<Formula block tex={'f_{\\text{image}} = f_{\\text{sig}} \\pm 2 \\times f_{\\text{IF}}'} label="+ when the LO is above the signal, − when it is below" />
 	<p>
-		Once the mixer has turned both into 455 kHz, they are on <i>exactly</i> the same frequency, and no IF filter can separate them. The image has
+		Once the mixer has turned both into 455 kHz, they are on <i>exactly</i> the same frequency, and no <Abbr t="IF" /> filter can separate them. The image has
 		to be stopped <b>before the mixer</b>, by the filter in front of it. That is called <b>image rejection</b>.
 	</p>
 	<p>
-		The front-end filter has an easier job when the image is far away. With a 455 kHz IF the image is only 910 kHz from your station, which is
-		hard to filter out. With a higher IF, say 10.7 MHz, the image is 21.4 MHz away and easy to stop. But there is a catch: sharp, narrow filters
-		are much harder to build at 10.7 MHz than at 455 kHz, so a high IF costs selectivity.
+		The front-end filter has an easier job when the image is far away. With a 455 kHz <Abbr t="IF" /> the image is only 910 kHz from your station, which is
+		hard to filter out. With a higher <Abbr t="IF" />, say 10.7 MHz, the image is 21.4 MHz away and easy to stop. But there is a catch: sharp, narrow filters
+		are much harder to build at 10.7 MHz than at 455 kHz, so a high <Abbr t="IF" /> costs selectivity.
 	</p>
 	<Widget id="image-hunter" title="Hunt the image" challenge="Complete all three missions.">
 		<ImageHunter />
 	</Widget>
 	<h3>Double conversion: the best of both</h3>
 	<p>
-		A <b>double-conversion</b> superhet uses two mixers. The first converts the signal to a <b>high first IF</b> (10.7 MHz, for example), which
-		puts the image far away where the front-end filter stops it easily. A second mixer then converts to a <b>low second IF</b> (455 kHz, for
+		A <b>double-conversion</b> superhet uses two mixers. The first converts the signal to a <b>high first <Abbr t="IF" /></b> (10.7 MHz, for example), which
+		puts the image far away where the front-end filter stops it easily. A second mixer then converts to a <b>low second <Abbr t="IF" /></b> (455 kHz, for
 		example), where sharp filters give good selectivity against the stations next door.
 	</p>
 	<div class="fig">{@html DOUBLE}</div>
 	<p>
-		Only the first oscillator is <b>variable</b>: it does the tuning. The second one is <b>fixed</b>, because the first IF never changes. A
-		<b>triple-conversion</b> receiver adds a third mixer and an even lower IF, handy for feeding a software radio, as you will see.
+		Only the first oscillator is <b>variable</b>: it does the tuning. The second one is <b>fixed</b>, because the first <Abbr t="IF" /> never changes. A
+		<b>triple-conversion</b> receiver adds a third mixer and an even lower <Abbr t="IF" />, handy for feeding a software radio, as you will see.
 	</p>
 	<Callout kind="exam">
 		<p>
-			The image is <b>2 × IF</b> away from the wanted signal, on the <b>same side as the LO</b>. One IF away is the LO itself, a favourite wrong
-			answer. And remember the double-conversion roles: high first IF for image rejection, low second IF for selectivity.
+			The image is <b>2 × <Abbr t="IF" /></b> away from the wanted signal, on the <b>same side as the <Abbr t="LO" /></b>. One <Abbr t="IF" /> away is the LO itself, a favourite wrong
+			answer. And remember the double-conversion roles: high first <Abbr t="IF" /> for image rejection, low second <Abbr t="IF" /> for selectivity.
 		</p>
 	</Callout>
 	<Drill title="Why a kitchen radio gets away with 455 kHz">
 		<p>
 			What matters to a filter is not how many kilohertz away the image is, but how far that is <i>compared with the frequency</i>. A
-			medium-wave radio tuned to 1 MHz with a 455 kHz IF has its image at 1.91 MHz: nearly double the frequency, so even one simple tuned
+			medium-wave radio tuned to 1 MHz with a 455 kHz <Abbr t="IF" /> has its image at 1.91 MHz: nearly double the frequency, so even one simple tuned
 			circuit stops it. On 14 MHz the same 910 kHz gap is only about 6 % of the frequency (you saw in the widget how little the filter could do).
-			At 145 MHz it would be well under 1 %. The higher the band, the higher the first IF has to be.
+			At 145 MHz it would be well under 1 %. The higher the band, the higher the first <Abbr t="IF" /> has to be.
 		</p>
 	</Drill>
 	<Check qid="rx-image-calc" />
@@ -441,58 +442,58 @@
 
 <Block id="detectors" title="Detectors: getting the message back" gist="The detector recovers the voice or data. A diode handles AM; a product detector with a BFO or CIO handles CW and SSB; FM needs a limiter and an FM detector." ref="§13.3.6–13.3.8">
 	<p>
-		The <b>detector</b>, also called the <b>demodulator</b>, takes the information back off the IF signal. Each mode hides it differently (see
+		The <b>detector</b>, also called the <b>demodulator</b>, takes the information back off the <Abbr t="IF" /> signal. Each mode hides it differently (see
 		<a href="/learn/modulation">Modulation and modes</a>), so each needs its own detector. Modern radios do all of this in software, as the
 		next blocks show, but the exam asks about these classic circuits, and they are what you would build yourself.
 	</p>
 	<h3><Abbr t="AM" />: the envelope detector</h3>
 	<p>
-		In AM the <i>strength</i> of the carrier follows the sound, so the outline of the signal (its <b>envelope</b>) already has the shape of the
+		In <Abbr t="AM" /> the <i>strength</i> of the carrier follows the sound, so the outline of the signal (its <b>envelope</b>) already has the shape of the
 		audio. Three parts recover it: a <b>diode</b>, which lets current through one way only (see <a href="/learn/components#diode">Diodes</a>), so only the top half
-		of every cycle gets through; then a <b>capacitor and a resistor</b>, which smooth away the fast RF wiggles and leave the outline.
+		of every cycle gets through; then a <b>capacitor and a resistor</b>, which smooth away the fast <Abbr t="RF" /> wiggles and leave the outline.
 	</p>
 	<div class="fig">{@html envFig}</div>
 	<Callout kind="analogy">
 		<p>
 			Trace the skyline of a mountain range from an aeroplane. You ignore every single tree and just follow the ridge. The capacitor ignores every
-			single RF cycle and follows the envelope.
+			single <Abbr t="RF" /> cycle and follows the envelope.
 		</p>
 	</Callout>
 	<p>
-		An <b>AM receiver</b> is the superhet you know, with this diode as its detector. The transmitter sends its carrier along with the sound, so
+		An <b><Abbr t="AM" /> receiver</b> is the superhet you know, with this diode as its detector. The transmitter sends its carrier along with the sound, so
 		nothing else is needed: no extra oscillator to tune.
 	</p>
 	<div class="fig">{@html AM_RX}</div>
-	<h3>CW and SSB: the product detector</h3>
+	<h3><Abbr t="CW" /> and <Abbr t="SSB" />: the product detector</h3>
 	<p>
-		A <b>product detector</b> is a mixer. Its two inputs are the IF signal and a second oscillator inside the receiver, set close to the IF. What
+		A <b>product detector</b> is a mixer. Its two inputs are the <Abbr t="IF" /> signal and a second oscillator inside the receiver, set close to the <Abbr t="IF" />. What
 		that oscillator is called depends on its job:
 	</p>
 	<ul>
 		<li>
-			<b>CW</b>: a CW signal is a carrier switched on and off. Through a diode it would only make thumps. So the <b>beat frequency oscillator</b>
-			(<Abbr t="BFO" />) is set a little off the IF, say 700 Hz. While the key is down, the mixer makes the difference: a 700 Hz <b>note</b>.
+			<b><Abbr t="CW" /></b>: a <Abbr t="CW" /> signal is a carrier switched on and off. Through a diode it would only make thumps. So the <b>beat frequency oscillator</b>
+			(<Abbr t="BFO" />) is set a little off the <Abbr t="IF" />, say 700 Hz. While the key is down, the mixer makes the difference: a 700 Hz <b>note</b>.
 			While the key is up, there is no carrier, so there is silence.
 		</li>
 		<li>
-			<b>SSB</b>: the transmitter left the carrier out to save power (see <a href="/learn/modulation#ssb">SSB: one sideband, no carrier</a>). The <b>carrier insertion oscillator</b> (<Abbr t="CIO" />) puts it back
-			exactly where it was, at the IF. A little off, and voices sound squeaky or growly.
+			<b><Abbr t="SSB" /></b>: the transmitter left the carrier out to save power (see <a href="/learn/modulation#ssb">SSB: one sideband, no carrier</a>). The <b>carrier insertion oscillator</b> (<Abbr t="CIO" />) puts it back
+			exactly where it was, at the <Abbr t="IF" />. A little off, and voices sound squeaky or growly.
 		</li>
 	</ul>
 	<Formula block tex={'f_{\\text{tone}} = |f_{\\text{BFO}} - f_{\\text{IF}}|'} />
-	<p class="small">Example: IF 455.000 kHz, BFO 455.700 kHz: the note is 0.700 kHz = 700 Hz. A BFO at 454.300 kHz gives the same 700 Hz note.</p>
-	<p>So an <b>SSB and CW receiver</b> is a superhet with a product detector, and the extra oscillator feeding it from the side:</p>
+	<p class="small">Example: <Abbr t="IF" /> 455.000 kHz, <Abbr t="BFO" /> 455.700 kHz: the note is 0.700 kHz = 700 Hz. A <Abbr t="BFO" /> at 454.300 kHz gives the same 700 Hz note.</p>
+	<p>So an <b><Abbr t="SSB" /> and <Abbr t="CW" /> receiver</b> is a superhet with a product detector, and the extra oscillator feeding it from the side:</p>
 	<div class="fig">{@html SSB_RX}</div>
-	<h3>FM: limiter, then FM detector</h3>
+	<h3><Abbr t="FM" />: limiter, then <Abbr t="FM" /> detector</h3>
 	<p>
-		In FM the <i>frequency</i> carries the sound, and the strength should stay constant. Any change in strength is noise or fading. So first a
-		<b>limiter</b> clips every signal to the same size. Then an <b>FM detector</b> turns the frequency swings into voltage swings: the audio. The
+		In <Abbr t="FM" /> the <i>frequency</i> carries the sound, and the strength should stay constant. Any change in strength is noise or fading. So first a
+		<b>limiter</b> clips every signal to the same size. Then an <b><Abbr t="FM" /> detector</b> turns the frequency swings into voltage swings: the audio. The
 		two common kinds are the <b>discriminator</b> and the <b>phase-locked loop</b> (<Abbr t="PLL" />) detector.
 	</p>
 	<Callout kind="analogy">
 		<p>The limiter is a hedge trimmer that cuts every bush to the same height. Bumps in strength are gone; what is left is the frequency.</p>
 	</Callout>
-	<p>An <b>FM receiver</b> therefore has two boxes where the others have one detector:</p>
+	<p>An <b><Abbr t="FM" /> receiver</b> therefore has two boxes where the others have one detector:</p>
 	<div class="fig">{@html FM_RX}</div>
 	<Widget id="detector-bench" title="Pick the detector" challenge="Get clean audio from all four signals.">
 		<DetectorBench />
@@ -500,22 +501,22 @@
 	<table class="feel">
 		<thead><tr><th>Mode</th><th>Detector</th><th>Extra oscillator</th></tr></thead>
 		<tbody>
-			<tr><td>AM</td><td>diode (envelope) detector</td><td>none</td></tr>
-			<tr><td>CW</td><td>product detector</td><td>BFO, a few hundred Hz off the IF</td></tr>
-			<tr><td>SSB</td><td>product detector</td><td>CIO, at the IF, restoring the carrier</td></tr>
-			<tr><td>FM</td><td>limiter, then discriminator or PLL detector</td><td>none</td></tr>
+			<tr><td><Abbr t="AM" /></td><td>diode (envelope) detector</td><td>none</td></tr>
+			<tr><td><Abbr t="CW" /></td><td>product detector</td><td><Abbr t="BFO" />, a few hundred Hz off the <Abbr t="IF" /></td></tr>
+			<tr><td><Abbr t="SSB" /></td><td>product detector</td><td><Abbr t="CIO" />, at the <Abbr t="IF" />, restoring the carrier</td></tr>
+			<tr><td><Abbr t="FM" /></td><td>limiter, then discriminator or <Abbr t="PLL" /> detector</td><td>none</td></tr>
 		</tbody>
 	</table>
 	<Drill title="A receiver with no IF at all">
 		<p>
-			Put the product detector right at the start: run the LO at the signal’s own frequency (or a few hundred hertz from it), and the mixer’s
-			output is already audio. That is a <b>direct-conversion</b> receiver. It is very simple and popular for home-built CW receivers. Its
-			drawbacks: it hears both sides of the LO at once, and all its gain must come from the audio amplifier.
+			Put the product detector right at the start: run the <Abbr t="LO" /> at the signal’s own frequency (or a few hundred hertz from it), and the mixer’s
+			output is already audio. That is a <b>direct-conversion</b> receiver: no <Abbr t="IF" /> at all. It is very simple and popular for home-built <Abbr t="CW" /> receivers. Its
+			drawbacks: it hears both sides of the <Abbr t="LO" /> at once, and almost all its gain must come from the audio amplifier.
 		</p>
 	</Drill>
 	<Drill title="A radio with no battery" level="rabbit">
 		<p>
-			The simplest AM receiver of all is the <b>crystal set</b>: an antenna, a tuned circuit to pick the station, a diode detector and a pair of
+			The simplest <Abbr t="AM" /> receiver of all is the <b>crystal set</b>: an antenna, a tuned circuit to pick the station, a diode detector and a pair of
 			sensitive headphones. Early ones used a lump of the mineral galena touched by a fine wire, the “cat’s whisker”, as the diode. There is no
 			amplifier and no battery: the station’s own signal, caught by a long wire, carries just enough energy to move the headphones. It only
 			works for strong stations, but people still build them for fun.
@@ -529,7 +530,7 @@
 	<h3>Automatic gain control</h3>
 	<p>
 		A whisper of a station finishes, and the next one booms in a thousand times stronger. Without help you would be grabbing the volume knob all
-		day. <b>Automatic gain control</b> (<Abbr t="AGC" />) does it for you: it measures the signal after the IF amplifier and turns the RF and IF
+		day. <b>Automatic gain control</b> (<Abbr t="AGC" />) does it for you: it measures the signal after the <Abbr t="IF" /> amplifier and turns the <Abbr t="RF" /> and <Abbr t="IF" />
 		gain <b>down</b> for strong signals and back <b>up</b> for weak ones, so the output stays about the same. It also stops strong signals
 		overloading the later stages and distorting.
 	</p>
@@ -539,24 +540,24 @@
 	</Callout>
 	<Drill title="Fast or slow AGC?">
 		<p>
-			Most receivers let you choose how fast the AGC recovers after a loud signal. Many operators like <b>slow</b> for speech (no pumping between
-			words) and <b>fast</b> for CW, but it is a matter of taste.
+			Most receivers let you choose how fast the <Abbr t="AGC" /> recovers after a loud signal. Many operators like <b>slow</b> for speech (no pumping between
+			words) and <b>fast</b> for <Abbr t="CW" />, but it is a matter of taste.
 		</p>
 	</Drill>
 	<h3>The S-meter</h3>
 	<p>
 		You met the <b>S-meter</b> in <a href="/learn/decibels#in-the-wild">Decibels on the air</a>: it shows how strong the received signal is.
-		It is fed from the IF stage or the detector, often from the AGC itself. The scale runs in <b>S-units</b> from S1 to S9; above S9 it counts
-		<b>decibels over S9</b>: “S9 +20 dB”. When someone gives you a signal report (<Abbr t="RST" />, from <a href="/learn/operating#rst">Signal reports: RST</a>), the S is this
+		It is fed from the <Abbr t="IF" /> stage or the detector, often from the <Abbr t="AGC" /> itself. The scale runs in <b>S-units</b> from 0 up to S9 (the printed marks usually start at 1); above S9 it counts
+		<b>decibels over S9</b>: “S9 +20 <Abbr t="dB" />”. When someone gives you a signal report (<Abbr t="RST" />, from <a href="/learn/operating#rst">Signal reports: RST</a>), the S is this
 		reading.
 	</p>
 	<p>
-		The amateur societies of <Abbr t="IARU" /> Region 1 agreed what the numbers mean, as an rms voltage at the receiver’s 50 Ω input:
-		<b>S9 = 50 µV on HF</b> and <b>S9 = 5 µV on VHF</b>. Each S-unit is <b>6 dB</b>: four times the power, or twice the voltage (see
+		The amateur societies of <Abbr t="IARU" /> Region 1 agreed what the numbers mean, as an <Abbr t="rms" /> voltage at the receiver’s 50 Ω input:
+		<b>S9 = 50 µV on <Abbr t="HF" /></b> and <b>S9 = 5 µV on <Abbr t="VHF" /></b>. Each S-unit is <b>6 dB</b>: four times the power, or twice the voltage (see
 		<a href="/learn/decibels#voltage-ratios">Voltage and current: double the decibels</a>).
 	</p>
 	<table class="feel smeter">
-		<thead><tr><th>Reading</th><th>HF</th><th>VHF</th></tr></thead>
+		<thead><tr><th>Reading</th><th><Abbr t="HF" /></th><th><Abbr t="VHF" /></th></tr></thead>
 		<tbody>
 			<tr><td>S9 +40 dB</td><td class="mono">5 mV</td><td class="mono">500 µV</td></tr>
 			<tr><td>S9 +20 dB</td><td class="mono">500 µV</td><td class="mono">50 µV</td></tr>
@@ -569,7 +570,7 @@
 		</tbody>
 	</table>
 	<p class="small">
-		Above S9 use the voltage rule: 20 dB is × 10 in voltage, so S9 +20 dB on HF is 10 × 50 µV = 500 µV. Not every manufacturer sticks to the
+		Above S9 use the voltage rule: 20 dB is × 10 in voltage, so S9 +20 dB on <Abbr t="HF" /> is 10 × 50 µV = 500 µV. Not every manufacturer sticks to the
 		standard, so two radios may disagree by an S-unit or more.
 	</p>
 	<Callout kind="memory">
@@ -580,24 +581,24 @@
 	</Callout>
 	<h3>Squelch</h3>
 	<p>
-		On FM, an empty channel gives a loud rushing hiss. The <b>squelch</b> mutes the loudspeaker until a signal stronger than its threshold
+		On <Abbr t="FM" />, an empty channel gives a loud rushing hiss. The <b>squelch</b> mutes the loudspeaker until a signal stronger than its threshold
 		arrives. The knob sets that threshold: just above the noise is right. Set it too high, and weak but perfectly readable stations never open it,
 		so you never hear them.
 	</p>
 	<Widget id="s-meter-lab" title="Read the S-meter" challenge="Complete all five missions.">
 		<SMeterLab />
 	</Widget>
-	<h3>Where the AGC and the S-meter plug in</h3>
+	<h3>Where the <Abbr t="AGC" /> and the S-meter plug in</h3>
 	<p>
-		Here is the FM receiver from the last block again, now with its AGC loop and S-meter. The AGC measures the signal after the IF amplifier and
-		turns the RF and IF amplifiers down. The S-meter is fed <b>before the limiter</b>: after it, every signal is clipped to the same size, so a
-		meter there would always read the same. (In an SSB or CW receiver the S-meter often just reads the AGC.)
+		Here is the <Abbr t="FM" /> receiver from the last block again, now with its <Abbr t="AGC" /> loop and S-meter. The <Abbr t="AGC" /> measures the signal after the <Abbr t="IF" /> amplifier and
+		turns the <Abbr t="RF" /> and <Abbr t="IF" /> amplifiers down. The S-meter is fed <b>before the limiter</b>: after it, every signal is clipped to the same size, so a
+		meter there would always read the same. (In an <Abbr t="SSB" /> or <Abbr t="CW" /> receiver the S-meter often just reads the <Abbr t="AGC" />.)
 	</p>
 	<div class="fig">{@html FM_RX_FULL}</div>
 	<Callout kind="exam">
 		<p>
-			AGC and squelch are different things: AGC keeps the level steady, squelch mutes when there is no signal. One S-unit is <b>6 dB</b>, not
-			3 dB. And S9 is 50 µV on HF, 5 µV on VHF.
+			<Abbr t="AGC" /> and squelch are different things: <Abbr t="AGC" /> keeps the level steady, squelch mutes when there is no signal. One S-unit is <b>6 dB</b>, not
+			3 dB. And S9 is 50 µV on <Abbr t="HF" />, 5 µV on <Abbr t="VHF" />.
 		</p>
 	</Callout>
 	<Check qid="rx-s-units-db" />
@@ -620,34 +621,34 @@
 	<div class="fig">{@html DIRECT}</div>
 	<ul>
 		<li>
-			<b>Band-pass filter first</b> (sometimes after an RF amplifier). Strong signals outside the band would swamp the <Abbr t="ADC" /> and the
-			DSP, and once they are in the numbers, no software can take them out. So behind the screen of even the most modern SDR sits an
+			<b>Band-pass filter first</b> (sometimes after an <Abbr t="RF" /> amplifier). Strong signals outside the band would swamp the <Abbr t="ADC" /> and the
+			<Abbr t="DSP" />, and once they are in the numbers, no software can take them out. So behind the screen of even the most modern <Abbr t="SDR" /> sits an
 			old-fashioned bank of coils and capacitors, switched band by band as you tune.
 		</li>
 		<li>
-			<b>The ADC samples the RF itself.</b> It must sample at least twice as fast as the highest frequency (see
-			<a href="/learn/dsp-sdr#sampling">Snapshots of a wave</a>). A radio covering HF and the 6 m band, up to 52 MHz, needs at least
-			104 million samples a second, which today’s converters can manage. The 70 cm band, around 435 MHz, would need over 870 million, so VHF and
-			UHF radios usually shift the signal down to a lower frequency before sampling it. The ADC’s number of bits sets the <Abbr t="SNR" /> and
+			<b>The <Abbr t="ADC" /> samples the <Abbr t="RF" /> itself.</b> It must sample at least twice as fast as the highest frequency (see
+			<a href="/learn/dsp-sdr#sampling">Snapshots of a wave</a>). A radio covering <Abbr t="HF" /> and the 6 m band, up to 52 MHz, needs at least
+			104 million samples a second, which today’s converters can manage. The 70 cm band, around 435 MHz, would need over 870 million, so <Abbr t="VHF" /> and
+			<Abbr t="UHF" /> radios usually shift the signal down to a lower frequency before sampling it. The <Abbr t="ADC" />’s number of bits sets the <Abbr t="SNR" /> and
 			dynamic range (<a href="/learn/dsp-sdr#quantisation">Rounding to the nearest step</a>).
 		</li>
 		<li>
-			The digitised signal may stay at RF, or be shifted down to a low <b>digital IF</b> (sometimes called a pseudo-IF), or right down to 0 Hz,
+			The digitised signal may stay at <Abbr t="RF" />, or be shifted down to a low <b>digital <Abbr t="IF" /></b> (sometimes called a pseudo-<Abbr t="IF" />), or right down to 0 Hz,
 			called <b>baseband</b>.
 		</li>
 		<li>
-			<b>The DSP</b> is the whole back half of the radio: the IF filter, the detector for every mode, noise reduction, and the waterfall picture
+			<b>The <Abbr t="DSP" /></b> is the whole back half of the radio: the <Abbr t="IF" /> filter, the detector for every mode, noise reduction, and the waterfall picture
 			of the band you met in <a href="/learn/dsp-sdr#sdr">Software-defined radio</a>.
 		</li>
 		<li>
-			A <Abbr t="DAC" /> (or DDS) turns the stream of numbers back into a smooth audio voltage (see <a href="/learn/dsp-sdr#dac">Back to
-			analogue</a>), and the <b>AF amplifier</b> drives the speaker.
+			A <Abbr t="DAC" /> (or <Abbr t="DDS" />) turns the stream of numbers back into a smooth audio voltage (see <a href="/learn/dsp-sdr#dac">Back to
+			analogue</a>), and the <b><Abbr t="AF" /> amplifier</b> drives the speaker.
 		</li>
 	</ul>
 	<Formula block tex={'f_s \\geq 2 \\times f_{\\text{max}}'} label="the slowest sampling rate that works" />
 	<h3>Hybrid</h3>
 	<p>
-		A <b>hybrid</b> keeps the superhet you already know and puts the ADC after its IF stages. The superhet’s job is to hand over a very low IF,
+		A <b>hybrid</b> keeps the superhet you already know and puts the <Abbr t="ADC" /> after its <Abbr t="IF" /> stages. The superhet’s job is to hand over a very low <Abbr t="IF" />,
 		only some tens of kilohertz. That takes several steps down, so hybrids are often double- or triple-conversion superhets.
 	</p>
 	<div class="fig">{@html HYBRID}</div>
@@ -660,12 +661,12 @@
 	</Callout>
 	<p>
 		More bits mean finer steps, and finer steps mean less noise and a wider dynamic range. Slow converters are also cheap, and the audio comes
-		out with hardly any delay. The price: the ADC only sees the narrow slice the superhet passes on, not the whole band.
+		out with hardly any delay. The price: the <Abbr t="ADC" /> only sees the narrow slice the superhet passes on, not the whole band.
 	</p>
 	<table class="feel">
 		<thead><tr><th></th><th>Direct sampling</th><th>Hybrid</th></tr></thead>
 		<tbody>
-			<tr><th>Where the ADC sits</th><td>right after the band-pass filter, at RF</td><td>after the superhet’s IF stages</td></tr>
+			<tr><th>Where the <Abbr t="ADC" /> sits</th><td>right after the band-pass filter, at <Abbr t="RF" /></td><td>after the superhet’s <Abbr t="IF" /> stages</td></tr>
 			<tr><th>Sample rate</th><td>very fast: tens or hundreds of millions a second</td><td>slow: tens of thousands a second</td></tr>
 			<tr><th>Strengths</th><td>simple path, whole band visible at once</td><td>many bits, high dynamic range, low cost, little delay</td></tr>
 			<tr><th>Still needs</th><td>analogue band-pass filters</td><td>analogue filters and a superhet front end</td></tr>
@@ -673,7 +674,7 @@
 	</table>
 	<Callout kind="exam">
 		<p>
-			Missing block between the band-pass filter and the DSP? It is the <b>ADC</b>, analogue to digital. The <b>DAC</b> comes after the DSP,
+			Missing block between the band-pass filter and the <Abbr t="DSP" />? It is the <b><Abbr t="ADC" /></b>, analogue to digital. The <b><Abbr t="DAC" /></b> comes after the <Abbr t="DSP" />,
 			on the way back to audio.
 		</p>
 	</Callout>
@@ -688,8 +689,8 @@
 	</p>
 	<h3>Measuring sensitivity</h3>
 	<p>
-		A receiver’s <b>sensitivity</b> is stated as the <b>smallest input voltage that gives a stated SNR</b>, usually 10 dB, in a stated bandwidth
-		at a stated frequency. A data sheet might say: “0.2 µV for 10 dB SNR in 2.4 kHz at 14 MHz”. <b>Lower is better</b>: the receiver needs
+		A receiver’s <b>sensitivity</b> is stated as the <b>smallest input voltage that gives a stated <Abbr t="SNR" /></b>, usually 10 <Abbr t="dB" />, in a stated bandwidth
+		at a stated frequency. A data sheet might say: “0.2 µV for 10 dB <Abbr t="SNR" /> in 2.4 kHz at 14 MHz”. <b>Lower is better</b>: the receiver needs
 		less signal for the same result. A receiver that needs 0.4 µV for the same test needs twice the voltage, four times the power: it is 6 dB
 		less sensitive.
 	</p>
@@ -707,8 +708,8 @@
 		draws it as a ragged line.
 	</p>
 	<p>
-		The <b>noise figure</b> says how much an amplifier, or a whole receiver, worsens the SNR of what passes through it. The signal comes out with
-		a lower SNR than it went in. Lower is better; a perfect, noiseless receiver would have a noise figure of 0 dB.
+		The <b>noise figure</b> says how much an amplifier, or a whole receiver, worsens the <Abbr t="SNR" /> of what passes through it. The signal comes out with
+		a lower <Abbr t="SNR" /> than it went in. Lower is better; a perfect, noiseless receiver would have a noise figure of 0 dB.
 	</p>
 	<Formula block tex={'\\text{NF} = \\text{SNR}_{\\text{in}} - \\text{SNR}_{\\text{out}}'} label="all in dB" />
 	<p class="small">
@@ -716,8 +717,8 @@
 		noise factor of 1, which is a noise figure of 0 dB.
 	</p>
 	<p>
-		On <b>HF</b> the band noise is usually far louder than any receiver’s own hiss, so a quieter receiver, or a preamplifier, changes almost
-		nothing: it amplifies the noise along with the signal. On the quiet <b>VHF and UHF</b> bands the receiver’s own noise is what limits you, so a
+		On <b><Abbr t="HF" /></b> the band noise is usually far louder than any receiver’s own hiss, so a quieter receiver, or a preamplifier, changes almost
+		nothing: it amplifies the noise along with the signal. On the quiet <b><Abbr t="VHF" /> and <Abbr t="UHF" /></b> bands the receiver’s own noise is what limits you, so a
 		low noise figure, often from a low-noise preamp at the antenna, really pays off. Super sensitivity only helps where the band is quiet enough to
 		use it.
 	</p>
@@ -737,8 +738,8 @@
 	<p>
 		A receiver has to cope with both extremes: a whisper from the other side of the world and a booming local station a few streets away. The
 		span between the weakest signal it can use and the strongest it can handle is its <b>dynamic range</b>. The bottom is set by its sensitivity;
-		the top by the point where it overloads. It is a power ratio in dB, and good receivers manage about <b>90–110 dB</b>: the strongest signal is
-		a thousand million to a hundred thousand million times the power of the weakest. In an SDR it is set mostly by the ADC’s number of bits.
+		the top by the point where it overloads. It is a power ratio in <Abbr t="dB" />, and good receivers manage about <b>90–110 dB</b>: the strongest signal is
+		a thousand million to a hundred thousand million times the power of the weakest. In an <Abbr t="SDR" /> it is set mostly by the <Abbr t="ADC" />’s number of bits.
 	</p>
 	<p>
 		Push a stage past the top and it stops being a faithful amplifier: it goes <b>non-linear</b> and distorts. Unlike an overdriven transmitter,
@@ -749,7 +750,7 @@
 		A very strong station near your frequency, even one outside your filter that you can’t hear at all, overdrives an early amplifier. The
 		receiver’s gain for everything else collapses, and weak signals fade or vanish. They come back when the strong station stops, or when you tune
 		further away from it. The culprit is often a nearby amateur. The effect is called <b>desensitisation</b> or <b>blocking</b> (some books use
-		the first word for voice and the second for CW).
+		the first word for voice and the second for <Abbr t="CW" />).
 	</p>
 	<Callout kind="analogy">
 		<p>Someone shouts right beside you. You can’t hear the whisper from across the room, even though you aren’t listening to the shouter.</p>
@@ -767,16 +768,16 @@
 	</p>
 	<h3>3. Cross-modulation</h3>
 	<p>
-		You are listening to a weak AM station when a faint second voice joins in, as if somebody had mixed the two in a studio. It belongs to a
+		You are listening to a weak <Abbr t="AM" /> station when a faint second voice joins in, as if somebody had mixed the two in a studio. It belongs to a
 		powerful station some way off your dial. Its <i>modulation</i> is being printed onto your wanted signal: in a stage pushed out of its
 		comfortable range, the strong signal makes the gain rise and fall with every syllable it carries, and your station’s level rises and falls
-		with it. A badly behaved AGC can do the same. The give-away: the intruder needs your station to ride on. When your station stops
+		with it. A badly behaved <Abbr t="AGC" /> can do the same. The give-away: the intruder needs your station to ride on. When your station stops
 		transmitting and its carrier goes off, the second voice goes with it.
 	</p>
 	<h3>Cures</h3>
 	<p>
-		Switch in the <b>attenuator</b> or turn the RF gain down, switch the preamp off, add better filters in front, or put more distance between you
-		and the local station. An attenuator costs a little sensitivity, but on a noisy HF band that hardly matters: it lowers the band noise just as
+		Switch in the <b>attenuator</b> or turn the <Abbr t="RF" /> gain down, switch the preamp off, add better filters in front, or put more distance between you
+		and the local station. An attenuator costs a little sensitivity, but on a noisy <Abbr t="HF" /> band that hardly matters: it lowers the band noise just as
 		much as your signal (you saw this in the last block).
 	</p>
 	<Widget id="strong-signal-lab" title="Overload!" challenge="Complete all three missions.">
@@ -785,7 +786,7 @@
 	<table class="feel">
 		<thead><tr><th>What you notice</th><th>What it is</th><th>Try first</th></tr></thead>
 		<tbody>
-			<tr><td>A weak station fades whenever a strong local transmits nearby</td><td>blocking (desensitisation)</td><td>attenuator, RF gain down</td></tr>
+			<tr><td>A weak station fades whenever a strong local transmits nearby</td><td>blocking (desensitisation)</td><td>attenuator, <Abbr t="RF" /> gain down</td></tr>
 			<tr><td>A signal where nobody transmits, appearing with two strong stations</td><td>intermodulation</td><td>attenuator, preamp off</td></tr>
 			<tr><td>The strong station’s voice riding on your weak station</td><td>cross-modulation</td><td>attenuator, better front-end filter</td></tr>
 			<tr><td>A station from far off the dial, heard through your passband</td><td>image response</td><td>a better filter before the mixer</td></tr>
@@ -794,7 +795,7 @@
 	<Drill title="Reciprocal mixing: noise from your own oscillator">
 		<p>
 			A real local oscillator is not perfectly pure. Around its frequency it has faint, noisy “skirts”, called <b>phase noise</b>. A strong signal
-			a few kilohertz away mixes with those skirts and lands noise right in your IF. You hear the hiss rise whenever the strong station transmits,
+			a few kilohertz away mixes with those skirts and lands noise right in your <Abbr t="IF" />. You hear the hiss rise whenever the strong station transmits,
 			although it is outside your filter and you hear none of its speech. This is <b>reciprocal mixing</b>. The cure is a cleaner oscillator,
 			which is one reason good receivers are expensive.
 		</p>

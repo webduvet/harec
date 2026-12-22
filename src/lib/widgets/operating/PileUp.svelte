@@ -3,6 +3,8 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 	import { ME, pileUpScript, type DxState, type PileUp } from '#lib/content/data/operating';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import Tagged from './Tagged.svelte';
 
 	const w = useWidget();
 	const MAX_SLIPS = 2;
@@ -95,22 +97,22 @@
 <div class="pu">
 	<div class="radio">
 		<div class="bar">
-			<span class="mono">RX <b>{f(pile.rx)}</b> MHz</span>
-			<span class={['mono', split && 'split']}>TX <b>{f(split ? pile.tx : pile.rx)}</b> MHz{split ? ` (up ${pile.up})` : ''}</span>
-			<span class="mono dim">20 m · SSB</span>
-			<span class={['pill', dxState]} aria-live="polite">{STATE_TEXT[dxState]}</span>
+			<span class="mono"><Abbr t="RX" /> <b>{f(pile.rx)}</b> MHz</span>
+			<span class={['mono', split && 'split']}><Abbr t="TX" /> <b>{f(split ? pile.tx : pile.rx)}</b> MHz{split ? ` (up ${pile.up})` : ''}</span>
+			<span class="mono dim">20 m · <Abbr t="SSB" /></span>
+			<span class={['pill', dxState]} aria-live="polite"><Tagged text={STATE_TEXT[dxState]} interactive={false} /></span>
 		</div>
 		<ol class="log" bind:this={logEl} aria-label="What you hear and send">
 			{#each log as l, i (i)}
-				<li class={l.kind}>{l.text}</li>
+				<li class={l.kind}><Tagged text={l.text} /></li>
 			{/each}
 		</ol>
 	</div>
 
 	{#if lastWhy && !finished}
-		<p class={['small', 'why', lastWhy.ok ? 'good' : 'bad']} aria-live="polite">{lastWhy.ok ? '✓' : '✗'} {lastWhy.text}</p>
+		<p class={['small', 'why', lastWhy.ok ? 'good' : 'bad']} aria-live="polite">{lastWhy.ok ? '✓' : '✗'} <Tagged text={lastWhy.text} /></p>
 	{/if}
-	{#if S?.note && !finished && !gaveUp}<p class="small note">{S.note}</p>{/if}
+	{#if S?.note && !finished && !gaveUp}<p class="small note"><Tagged text={S.note} /></p>{/if}
 
 	{#if !finished && !gaveUp}
 		<p class="small q"><b>Step {step + 1} of {pile.steps.length}.</b> What do you do?</p>
@@ -119,7 +121,7 @@
 				{const wrong = $derived(tried.includes(i))}
 				<button class={['opt', wrong && 'wrong']} disabled={wrong} onclick={() => choose(i)}>
 					<span aria-hidden="true">{wrong ? '✗' : '○'}</span>
-					{o.text}
+					<Tagged text={o.text} interactive={false} />
 				</button>
 			{/each}
 		</div>
@@ -127,7 +129,7 @@
 
 	{#if gaveUp}
 		<div class="end bad small" role="alert">
-			<b>The DX operator gave up on you.</b> Three slips is too many in a pile-up. Read the rules again, then try once more.
+			<b>The <Abbr t="DX" /> operator gave up on you.</b> Three slips is too many in a pile-up. Read the rules again, then try once more.
 			<button class="btn small" onclick={() => start(pileUpScript(runs ? makeRng(randomSeed()) : undefined))}>Try again</button>
 		</div>
 	{/if}
@@ -141,7 +143,7 @@
 	<div class="foot">
 		<span class="small">Slips <b class={[slips > MAX_SLIPS && 'badt']}>{slips}</b> ({MAX_SLIPS} allowed)</span>
 		<span class={['logcard', 'small', 'mono', inLog && 'in']}>
-			{pile.dx} log: {inLog ? `✓ ${ME} · ${f(pile.rx)} MHz · SSB · 59` : 'not yet'}
+			{pile.dx} log: <Tagged text={inLog ? `✓ ${ME} · ${f(pile.rx)} MHz · SSB · 59` : 'not yet'} />
 		</span>
 	</div>
 </div>

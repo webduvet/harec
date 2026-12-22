@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Terms from './Terms.svelte';
 	import { addDays, addMonth, dateText, sameDay, weekday, IE, type Ymd } from '#lib/content/data/licence-ie';
 
 	const w = useWidget();
@@ -214,7 +215,7 @@
 		{#each STEPS as s, i (i)}
 			<li class={[i === at && 'now', (i < at || (i === at && solved)) && 'done']}>
 				<b>{i + 1}.</b>
-				{#if i < at || (i === at && solved)}{s.when} · {s.title}: <span class="muted">{s.done}</span>
+				{#if i < at || (i === at && solved)}{s.when} · {s.title}: <span class="muted"><Terms text={s.done} /></span>
 				{:else if i === at}{s.hideWhen ? 'Later' : s.when} · {s.title}
 				{:else}<span class="muted">…</span>{/if}
 			</li>
@@ -223,11 +224,11 @@
 
 	<section class="card flat ev">
 		<p class="eyebrow">{step.hideWhen && !solved ? 'Later' : step.when} · {step.title}</p>
-		<p>{step.situation}</p>
+		<p><Terms text={step.situation} /></p>
 		{#if step.kind === 'choice' && step.options}
 			<div class="opts">
 				{#each step.options as o (o.text)}
-					<button type="button" class={['btn', 'opt', solved && o.right && 'right', tried.includes(o.text) && 'tried']} disabled={solved} onclick={() => choose(o)}>{o.text}</button>
+					<button type="button" class={['btn', 'opt', solved && o.right && 'right', tried.includes(o.text) && 'tried']} disabled={solved} onclick={() => choose(o)}><span><Terms text={o.text} interactive={false} /></span></button>
 				{/each}
 			</div>
 		{:else if step.kind === 'calendar'}
@@ -261,7 +262,7 @@
 
 		<div aria-live="polite">
 			{#if feedback}
-				<p class={['status', feedback.ok ? 'good' : 'bad']}>{feedback.ok ? '✓' : '✗'} {feedback.text}</p>
+				<p class={['status', feedback.ok ? 'good' : 'bad']}>{feedback.ok ? '✓' : '✗'} <Terms text={feedback.text} /></p>
 			{/if}
 			{#if over && !finished}
 				<p class="status bad">Over the limit: {wrong} wrong moves. Finish for practice, or press Reset to try for {MAX_WRONG} or fewer.</p>

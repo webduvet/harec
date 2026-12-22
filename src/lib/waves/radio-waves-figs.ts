@@ -73,7 +73,8 @@ export function emWaveSvg(
 	const ePlane = ant === 'vertical' ? 'up' : 'across';
 	const hPlane = ant === 'vertical' ? 'across' : 'up';
 	const e = wavePath(ox, oy, L, lam, amp, ePlane);
-	const h = wavePath(ox, oy, L, lam, amp * (hPlane === 'across' ? 1.15 : 0.9), hPlane);
+	// E × H must point along the path: with E up, H comes towards the viewer; with E towards the viewer, H goes down
+	const h = wavePath(ox, oy, L, lam, hPlane === 'across' ? amp * 1.15 : -amp * 0.9, hPlane);
 	const P = project(ox, oy);
 	const parts: string[] = [`<defs>${arrowHead('rwa', INK)}${arrowHead('rwt', MUTED)}</defs>`];
 	// travel axis

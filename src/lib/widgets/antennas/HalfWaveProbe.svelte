@@ -2,6 +2,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { halfWaveAt } from '#lib/antennas/antennas-model';
 	import { plotPath } from '#lib/waves/wave';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -72,8 +73,12 @@
 			coax: here.impedance < 80,
 			equal: Math.abs(here.voltage - here.current) < 0.03
 		};
-		for (const k of Object.keys(t)) if (t[k] && !achieved[k]) achieved[k] = true;
-		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
+		// count only where the probe comes to rest, so dragging past a spot does not tick it off
+		const settle = setTimeout(() => {
+			for (const k of Object.keys(t)) if (t[k] && !achieved[k]) achieved[k] = true;
+			if (MISSIONS.every((m) => achieved[m.id])) w.complete();
+		}, 450);
+		return () => clearTimeout(settle);
 	});
 </script>
 
@@ -134,7 +139,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 	{#if achieved.equal}

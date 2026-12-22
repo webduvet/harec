@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { DIGIT_BY_CH, IMPOSTORS, SPELLER_CALLS, impostorNote, sayWords, showCall, spellWords, stressHtml } from '#lib/content/data/phonetic';
 	import { PLACES, stationFrom } from '#lib/content/data/callsigns';
@@ -112,7 +113,7 @@
 	<div aria-live="polite">
 		{#if checked && !done}
 			<p class="small fb bad">
-				✗ The red slots are wrong. {#each usedFakes as f (f.id)}{impostorNote(f.word)}{" "}{/each}Undo or clear, then try again.
+				✗ The red slots are wrong. {#each usedFakes as f (f.id)}<AbbrText text={impostorNote(f.word)} />{" "}{/each}Undo or clear, then try again.
 			</p>
 		{:else if done}
 			<div class="fb ok">

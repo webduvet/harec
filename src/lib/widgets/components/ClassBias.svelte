@@ -2,6 +2,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { CLASS_INFO, classOf, collectorCurrent, conductionAngle, SWING, TURN_ON, type AmpClass } from '#lib/waves/components-amp';
 	import { plotPath } from '#lib/waves/wave';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	let bias = $state(0.3);
@@ -85,7 +86,11 @@
 
 	// ── sound (only on click) ──
 	let ctx: AudioContext | null = null;
+	/** Listen was pressed while there was no output: say so instead of playing silence in silence */
+	let askedSilent = $state(false);
 	function listen() {
+		askedSilent = cls === 'off';
+		if (askedSilent) return;
 		ctx ??= new AudioContext();
 		const sr = ctx.sampleRate;
 		const n = Math.floor(sr * 1.5);
@@ -181,30 +186,33 @@
 					<dt>Linearity</dt>
 					<dd>{info.linearity}</dd>
 					<dt>Used for</dt>
-					<dd>{info.use}</dd>
+					<dd><AbbrText text={info.use} /></dd>
 				</dl>
 			{:else}
 				<p class="small muted">never turns on: no output</p>
 			{/if}
 			<button class="btn small" onclick={listen}>♪ Listen</button>
+			<span class="tiny silent" aria-live="polite">{askedSilent && cls === 'off' ? 'Nothing to hear: there is no output at this bias. Turn the bias up.' : ''}</span>
 		</div>
 	</div>
 
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<div class="jobs">
 		{#each ['ssb', 'fm'] as const as j (j)}
 			<div class="job">
-				<p class="small"><b>{JOBS[j].title}</b>: {JOBS[j].text}</p>
+				<p class="small"><b><AbbrText text={JOBS[j].title} /></b>: <AbbrText text={JOBS[j].text} /></p>
 				<button class="btn small primary" onclick={() => useFor(j)}>Use this setting ({cls === 'off' ? 'off' : `class ${cls}`})</button>
-				{#if jobFeedback[j]}<p class={['small', 'fb', jobFeedback[j]?.ok ? 'ok' : 'bad']} aria-live="polite">{jobFeedback[j]?.text}</p>{/if}
+				<div aria-live="polite">
+					{#if jobFeedback[j]}<p class={['small', 'fb', jobFeedback[j]?.ok ? 'ok' : 'bad']}><AbbrText text={jobFeedback[j]?.text ?? ''} /></p>{/if}
+				</div>
 			</div>
 		{/each}
 	</div>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>
@@ -288,6 +296,12 @@
 	}
 	dd {
 		margin: 0;
+	}
+	.silent {
+		text-align: center;
+	}
+	.silent:empty {
+		display: none;
 	}
 	.ttl {
 		font: 700 12px var(--font-sans);

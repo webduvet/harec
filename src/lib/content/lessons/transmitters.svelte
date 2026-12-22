@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import DutyCycleLab from '#lib/widgets/transmitters/DutyCycleLab.svelte';
 	import CwBench from '#lib/widgets/transmitters/CwBench.svelte';
 	import SsbChain from '#lib/widgets/transmitters/SsbChain.svelte';
@@ -41,6 +42,16 @@
 		f_osc: { sym: 'f osc', name: 'Oscillator frequency', unit: 'megahertz (MHz)' }
 	};
 
+	/** hover text for the emission codes (duty-cycle table and running text) */
+	const CODES: Record<string, string> = {
+		J3E: 'Emission code for SSB voice: single sideband with the carrier suppressed',
+		A1A: 'Emission code for CW: a carrier keyed on and off, Morse read by ear',
+		J2B: 'Emission code for data sent as audio tones into an SSB transmitter, read by machine',
+		J2D: 'Emission code for general data (packets, for example) sent as audio tones into an SSB transmitter',
+		F3E: 'Emission code for FM voice',
+		'F1B, J2B…': 'Emission codes for data: F1B shifts the carrier’s frequency directly, J2B sends tones through an SSB transmitter',
+		A3E: 'Emission code for AM voice with full carrier and both sidebands'
+	};
 	const strips = envelopeStripsHtml();
 	const EFF_BARS = [
 		{ cls: 'Class A', eta: 25, pin: 400 },
@@ -121,16 +132,16 @@
 	<div class="fig">{@html strips}</div>
 	<h3>Peak envelope power</h3>
 	<p>
-		The <b><Abbr t="PEP" /></b> (peak envelope power) is the power at the <b>highest crest</b> of the envelope, worked out over <b>one whole RF
+		The <b><Abbr t="PEP" /></b> (peak envelope power) is the power at the <b>highest crest</b> of the envelope, worked out over <b>one whole <Abbr t="RF" />
 		cycle</b> there. Why a whole cycle? Inside a single cycle the voltage swings from zero to its peak and back, so we use that cycle’s heating
-		value, the <b>rms</b> voltage, exactly as in <a href="/learn/ac-signals#rms">Peak, peak-to-peak and rms</a>. Power limits are stated as PEP.
+		value, the <b><Abbr t="rms" /></b> voltage, exactly as in <a href="/learn/ac-signals#rms">Peak, peak-to-peak and rms</a>. Power limits are stated as <Abbr t="PEP" />.
 	</p>
 	<Formula block tex={'P_{\\text{PEP}} = \\frac{(0.707 \\times V_{\\text{pk}})^2}{R} = \\frac{V_{\\text{pk}}^2}{2R}'} symbols={PEP_V} />
 	<div class="card flat example">
 		<p class="eyebrow">Example</p>
 		<p>
-			An oscilloscope across a 50 Ω dummy load shows the highest crest of the envelope at 100 V peak. The rms value is 0.707 × 100 = 70.7 V, so
-			PEP = 70.7 × 70.7 ÷ 50 = <b>100 W</b>. Squaring the 100 V peak directly would give 200 W: twice too much.
+			An oscilloscope across a 50 Ω dummy load shows the highest crest of the envelope at 100 V peak. The <Abbr t="rms" /> value is 0.707 × 100 = 70.7 V, so
+			<Abbr t="PEP" /> = 70.7 × 70.7 ÷ 50 = <b>100 W</b>. Squaring the 100 V peak directly would give 200 W: twice too much.
 		</p>
 	</div>
 	<h3>Average power</h3>
@@ -138,12 +149,12 @@
 		The <b>average power</b> depends on the mode, and on how long you average over: a few seconds, or several minutes.
 	</p>
 	<ul>
-		<li><b><Abbr t="FM" /></b> keeps its envelope flat at full power, so if you send without a break, its average equals its PEP.</li>
+		<li><b><Abbr t="FM" /></b> keeps its envelope flat at full power, so if you send without a break, its average equals its <Abbr t="PEP" />.</li>
 		<li>
 			<b><Abbr t="CW" /></b> is at full power only while the key is down, so the gaps between dots and dashes pull its average to about 40 %.
-			<b><Abbr t="FSK" /></b> modes such as <Abbr t="RTTY" /> send one tone or the other the whole time, so their average equals their PEP.
+			<b><Abbr t="FSK" /></b> modes such as <Abbr t="RTTY" /> send one tone or the other the whole time, so their average equals their <Abbr t="PEP" />.
 		</li>
-		<li><b><Abbr t="SSB" /></b> follows your voice and touches PEP only on the loudest syllables, so its average is far below PEP.</li>
+		<li><b><Abbr t="SSB" /></b> follows your voice and touches <Abbr t="PEP" /> only on the loudest syllables, so its average is far below <Abbr t="PEP" />.</li>
 	</ul>
 	<p class="small muted">
 		<Abbr t="AM" /> with its full carrier is a more complicated case, and we leave it out of the sums. Power is also often written in
@@ -151,20 +162,20 @@
 	</p>
 	<Callout kind="ireland">
 		<p>
-			Irish power limits are stated as <b>PEP</b>, measured at the output of the transmitter, or of the amplifier if you use one, on almost every
-			band. On most bands that limit is 400 W PEP (26 dBW); see <a href="/learn/bandplans#power-limits">Power limits</a>. The main exception is
+			Irish power limits are stated as <b><Abbr t="PEP" /></b>, measured at the output of the transmitter, or of the amplifier if you use one, on almost every
+			band. On most bands that limit is 400 W <Abbr t="PEP" /> (26 dBW); see <a href="/learn/bandplans#power-limits">Power limits</a>. The main exception is
 			part of the 60 m band, where the limit is 15 W <Abbr t="EIRP" />: a figure that also counts the feeder loss and the antenna gain. To
-			measure the PEP of an SSB transmitter the Irish way, feed its audio input with a steady <b>1 kHz tone</b>.
+			measure the <Abbr t="PEP" /> of an <Abbr t="SSB" /> transmitter the Irish way, feed its audio input with a steady <b>1 kHz tone</b>.
 		</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>PEP uses the rms voltage at the crest: (0.707 × V<sub>pk</sub>)² ÷ R. Squaring the raw peak voltage doubles the answer.</p>
+		<p><Abbr t="PEP" /> uses the <Abbr t="rms" /> voltage at the crest: (0.707 × V<sub>pk</sub>)² ÷ R. Squaring the raw peak voltage doubles the answer.</p>
 	</Callout>
 	<Drill title="Why a steady tone for measuring SSB?">
 		<p>
-			With speech, an SSB transmitter’s output dances up and down, and what a power meter shows depends on how fast its needle can follow. Feed it
+			With speech, an <Abbr t="SSB" /> transmitter’s output dances up and down, and what a power meter shows depends on how fast its needle can follow. Feed it
 			one steady tone instead and it sends one steady wave, just above the dial frequency (dial + 1 kHz on the upper sideband). Its envelope is
-			flat, so average and PEP are the same and every meter agrees.
+			flat, so average and <Abbr t="PEP" /> are the same and every meter agrees.
 		</p>
 	</Drill>
 	<Check qid="tx-pep-from-volts" />
@@ -179,41 +190,41 @@
 	</Callout>
 	<p>
 		The <b>modulation duty cycle</b> is the share of the time a mode spends at full output power. It belongs to the <b>mode</b>, not to you:
-		however you operate, CW is the same. Written as a decimal (40 % → 0.4) it is called the <b>duty factor</b>, or mode factor.
+		however you operate, <Abbr t="CW" /> is the same. Written as a decimal (40 % → 0.4) it is called the <b>duty factor</b>, or mode factor.
 	</p>
 	<table class="feel duty">
 		<thead><tr><th>Mode</th><th>Designator</th><th>Modulation duty cycle</th></tr></thead>
 		<tbody>
 			{#each DUTY_TABLE as row (row.mode)}
-				<tr><td>{row.mode}</td><td class="mono">{row.code}</td><td>{row.duty}</td></tr>
+				<tr><td><AbbrText text={row.mode} /></td><td class="mono"><abbr title={CODES[row.code]}>{row.code}</abbr></td><td>{row.duty}</td></tr>
 			{/each}
 		</tbody>
 	</table>
-	<p>Multiply the PEP by the duty factor and you have the average power while transmitting:</p>
+	<p>Multiply the <Abbr t="PEP" /> by the duty factor and you have the average power while transmitting:</p>
 	<Formula block tex={'P_{\\text{avg}} = P_{\\text{PEP}} \\times D_{\\text{mode}}'} symbols={AVG} />
-	<p class="small">100 W PEP on SSB voice: 100 × 0.2 = <b>20 W</b> average. 100 W PEP on RTTY: 100 × 1 = <b>100 W</b> average.</p>
+	<p class="small">100 W <Abbr t="PEP" /> on <Abbr t="SSB" /> voice: 100 × 0.2 = <b>20 W</b> average. 100 W <Abbr t="PEP" /> on <Abbr t="RTTY" />: 100 × 1 = <b>100 W</b> average.</p>
 	<h3>Why it matters: heat in the finals</h3>
 	<p>
 		The finals heat up with the <b>average</b> power, not the peak. That is why one radio can carry two power ratings. Turn to the data-modes
-		page of a transceiver manual, or an add-on amplifier’s, and you will often read “about <b>half power</b> for RTTY and other continuous
-		modes”: their average equals their PEP, so the finals never get a rest. The same box runs its full rated PEP on SSB voice all evening,
+		page of a transceiver manual, or an add-on amplifier’s, and you will often read “about <b>half power</b> for <Abbr t="RTTY" /> and other continuous
+		modes”: their average equals their <Abbr t="PEP" />, so the finals never get a rest. The same box runs its full rated <Abbr t="PEP" /> on <Abbr t="SSB" /> voice all evening,
 		because speech averages only about a fifth of it. Ignore the data limit and the finals cook: the “heat in, heat out” problem of a resistor’s
 		power rating (<a href="/learn/resistors#power-rating">Choosing a power rating</a>), only much more expensive.
 	</p>
 	<Widget id="duty-cycle-lab" title="Keep the finals cool" challenge="Complete all four missions.">
 		<DutyCycleLab />
 	</Widget>
-	<h3>Why it matters: RF exposure</h3>
+	<h3>Why it matters: <Abbr t="RF" /> exposure</h3>
 	<p>
-		Safety limits for RF exposure (how much radio energy people near your antenna absorb) are based on <b>average</b> power over a set time,
+		Safety limits for <Abbr t="RF" /> exposure (how much radio energy people near your antenna absorb) are based on <b>average</b> power over a set time,
 		usually 6 minutes. The Safety module explains them. Here a second duty cycle joins in: the <b>operational duty cycle</b>, the share of those
 		6 minutes you actually transmit. That one belongs to <b>you</b>. In a chat you talk about half the time and listen the rest, so it is often
 		about 50 %.
 	</p>
 	<Formula block tex={'P_{\\text{avg}} = P_{\\text{PEP}} \\times D_{\\text{mode}} \\times D_{\\text{op}}'} symbols={AVG} />
-	<p class="small">100 W PEP on SSB voice, talking half the time: 100 × 0.2 × 0.5 = <b>10 W</b> averaged over 6 minutes.</p>
+	<p class="small">100 W <Abbr t="PEP" /> on <Abbr t="SSB" /> voice, talking half the time: 100 × 0.2 × 0.5 = <b>10 W</b> averaged over 6 minutes.</p>
 	<Callout kind="memory">
-		<p><b>2-4-10</b>: SSB voice 0.2, CW 0.4, FM 1.0. Modulation duty cycle = the mode. Operational duty cycle = you.</p>
+		<p><b>2-4-10</b>: <Abbr t="SSB" /> voice 0.2, <Abbr t="CW" /> 0.4, <Abbr t="FM" /> 1.0. Modulation duty cycle = the mode. Operational duty cycle = you.</p>
 	</Callout>
 	<Callout kind="warn">
 		<p>Running data modes on a 100 W radio? Look up the manual’s limit for continuous modes, often about 50 W, before you start.</p>
@@ -241,12 +252,12 @@
 		Touch an old-fashioned filament light bulb and you burn your finger: most of its power turns into heat, not light. Every amplifier has the
 		same problem, to a smaller degree. You met <b>efficiency</b> in <a href="/learn/components#amplifiers">What makes a good amplifier</a>: the
 		share of the power taken from the supply that comes out as signal. In a transmitter that signal is <Abbr t="RF" />, and whatever doesn’t
-		leave as RF is turned into heat.
+		leave as <Abbr t="RF" /> is turned into heat.
 	</p>
 	<Formula block tex={'\\eta = \\frac{P_{\\text{out}}}{P_{\\text{DC}}} \\times 100\\,\\%'} symbols={EFF} />
 	<Formula block tex={'P_{\\text{heat}} = P_{\\text{DC}} - P_{\\text{out}}'} symbols={EFF} />
 	<p>
-		As in <a href="/learn/components#amplifiers">What makes a good amplifier</a>, P<sub>DC</sub> is the supply power, not the drive
+		As in <a href="/learn/components#amplifiers">What makes a good amplifier</a>, P<sub><Abbr t="DC" /></sub> is the supply power, not the drive
 		power that goes into the amplifier’s input. It is ordinary <Abbr t="DC" /> power, P = V × I (from <a href="/learn/electricity#power">Energy and power</a>), so the current
 		drawn is:
 	</p>
@@ -265,19 +276,19 @@
 	</p>
 	<ul>
 		<li>
-			<b>SSB</b> (and AM) keeps its message in every in-between level of its amplitude, so the final must be linear. Class <b>AB</b>, up to
-			about 60 % efficient, is the usual choice; class A (up to about 30 %) is kept for small stages. An all-mode SSB transceiver uses its
-			linear class AB final for everything, and data modes that send several tones at once, or PSK, need that linearity (and low
+			<b><Abbr t="SSB" /></b> (and <Abbr t="AM" />) keeps its message in every in-between level of its amplitude, so the final must be linear. Class <b>AB</b>, up to
+			about 60 % efficient, is the usual choice; class A (up to about 30 %) is kept for small stages. An all-mode <Abbr t="SSB" /> transceiver uses its
+			linear class AB final for everything, and data modes that send several tones at once, or <Abbr t="PSK" />, need that linearity (and low
 			<Abbr t="IMD" />) too.
 		</li>
 		<li>
-			<b>CW</b> is only ever fully on or fully off, with no in-between levels to keep, and <b>FM</b>’s amplitude never changes. Both can use
-			the efficient <b>class C</b> (about 80 %), with a filter to remove the harmonics it makes. So could single-tone data modes such as RTTY,
+			<b><Abbr t="CW" /></b> is only ever fully on or fully off, with no in-between levels to keep, and <b><Abbr t="FM" /></b>’s amplitude never changes. Both can use
+			the efficient <b>class C</b> (about 80 %), with a filter to remove the harmonics it makes. So could single-tone data modes such as <Abbr t="RTTY" />,
 			<Abbr t="FT8" /> and <Abbr t="WSPR" />, which keep a constant strength (see <a href="/learn/components#classes">Amplifier classes</a>).
 		</li>
 	</ul>
 	<div class="effbars" role="img" aria-label="Power taken from the supply to make 100 watts of RF. Class A at 25 percent: 400 watts in, 300 watts of heat. Class AB at 50 percent: 200 watts in, 100 watts of heat. Class C at 80 percent: 125 watts in, 25 watts of heat.">
-		<p class="small"><b>To make 100 W of RF:</b></p>
+		<p class="small"><b>To make 100 W of <Abbr t="RF" />:</b></p>
 		<div class="erows">
 		{#each EFF_BARS as b (b.cls)}
 			<div class="erow">
@@ -285,19 +296,19 @@
 				<div class="etrack">
 					<span class="erf" style:width="{(100 / 400) * 100}%"></span><span class="eheat" style:width="{((b.pin - 100) / 400) * 100}%"></span>
 				</div>
-				<span class="enote small">{b.pin} W in = 100 W RF + {b.pin - 100} W heat</span>
+				<span class="enote small">{b.pin} W in = 100 W <Abbr t="RF" /> + {b.pin - 100} W heat</span>
 			</div>
 		{/each}
 		</div>
 		<p class="tiny muted elegend">
-			<span class="li"><span class="sw rf"></span> RF out</span>
+			<span class="li"><span class="sw rf"></span> <span><Abbr t="RF" /> out</span></span>
 			<span class="li"><span class="sw heat"></span> heat</span>
 			<span>Bar length = power taken from the supply (0–400 W).</span>
 		</p>
 	</div>
 	<p>
-		Real transmitters land between <b>25 and 80 %</b>, commonly about <b>60 %</b>. Higher efficiency means more RF for the same supply, and less
-		heat to get rid of. The radio as a whole does a little worse than its final amplifier alone, because the display, the DSP and the power
+		Real transmitters land between <b>25 and 80 %</b>, commonly about <b>60 %</b>. Higher efficiency means more <Abbr t="RF" /> for the same supply, and less
+		heat to get rid of. The radio as a whole does a little worse than its final amplifier alone, because the display, the <Abbr t="DSP" /> and the power
 		supply also turn some power into heat.
 	</p>
 	<h3>The 50 Ω output</h3>
@@ -330,7 +341,7 @@
 <Block id="cw-tx" title="The CW transmitter" gist="A master oscillator makes the carrier, a keyed buffer protects it, and a power amplifier makes it strong. Get it wrong and you hear chirp or key clicks." ref="§12.5–12.6">
 	<p>
 		<Abbr t="CW" /> switches a carrier on and off: <b>on-off keying</b> (<Abbr t="OOK" />), the simplest kind of <Abbr t="ASK" />, designator
-		<span class="mono">A1A</span> (from <a href="/learn/modulation#cw">CW: on, off, and key clicks</a>). The Morse key is simply a switch. The
+		<span class="mono"><abbr title={CODES.A1A}>A1A</abbr></span> (from <a href="/learn/modulation#cw">CW: on, off, and key clicks</a>). The Morse key is simply a switch. The
 		simplest transmitter, as the exam draws it, has three stages:
 	</p>
 	<ol class="stages">
@@ -343,7 +354,7 @@
 			the Morse key switches.
 		</li>
 		<li>
-			<b>Power amplifier.</b> Raises the power to the level you want, typically 5–100 W. CW is just full-on or off, so the efficient class C is
+			<b>Power amplifier.</b> Raises the power to the level you want, typically 5–100 W. <Abbr t="CW" /> is just full-on or off, so the efficient class C is
 			fine here.
 		</li>
 	</ol>
@@ -389,7 +400,7 @@
 		<p><b>Chirp</b> = the pitch slides: the oscillator moved. <b>Clicks</b> = the edges are too sharp: the keying.</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>A CW note that changes pitch at every key-down is chirp: check the supply regulation and the buffer. Never key the master oscillator directly.</p>
+		<p>A <Abbr t="CW" /> note that changes pitch at every key-down is chirp: check the supply regulation and the buffer. Never key the master oscillator directly.</p>
 	</Callout>
 	<Drill title="Pulling, step by step">
 		<p>
@@ -404,16 +415,16 @@
 
 <Block id="ssb-tx" title="The SSB transmitter" gist="SSB is made at one fixed frequency, where a crystal filter can slice off one sideband. A mixer then moves it to the band and a linear amplifier makes it strong." ref="§12.7">
 	<p>
-		<Abbr t="SSB" /> (<span class="mono">J3E</span>) is AM with the carrier and one sideband removed (from
+		<Abbr t="SSB" /> (<span class="mono"><abbr title={CODES.J3E}>J3E</abbr></span>) is <Abbr t="AM" /> with the carrier and one sideband removed (from
 		<a href="/learn/modulation#ssb">SSB: one sideband, no carrier</a>). It is the voice mode on <Abbr t="HF" />, and the same transmitter also
-		sends <Abbr t="FT8" /> and other data modes (<span class="mono">J2B</span>, <span class="mono">J2D</span>) when a computer feeds it audio
+		sends <Abbr t="FT8" /> and other data modes (<span class="mono"><abbr title={CODES.J2B}>J2B</abbr></span>, <span class="mono"><abbr title={CODES.J2D}>J2D</abbr></span>) when a computer feeds it audio
 		tones.
 	</p>
 	<h3>Why make it at one fixed frequency?</h3>
 	<p>
 		Cutting off one sideband needs a very steep filter, and a <b>crystal filter</b> (from <a href="/learn/resonance#q-factor"
 			>Bandwidth, Q and the quartz crystal</a
-		>) is that steep only at the one frequency it was made for. So the transmitter makes its SSB at a fixed <b>intermediate frequency</b>
+		>) is that steep only at the one frequency it was made for. So the transmitter makes its <Abbr t="SSB" /> at a fixed <b>intermediate frequency</b>
 		(<Abbr t="IF" />), then moves the finished signal to wherever you want to transmit.
 	</p>
 	<Callout kind="analogy">
@@ -425,7 +436,7 @@
 	<h3>Stage by stage</h3>
 	<ul>
 		<li>
-			<b>Oscillator</b>: a steady wave at the fixed IF (in our example, 9.000 MHz).
+			<b>Oscillator</b>: a steady wave at the fixed <Abbr t="IF" /> (in our example, 9.000 MHz).
 		</li>
 		<li>
 			<b>Microphone and speech amplifier</b>: an audio (<Abbr t="AF" />) amplifier that lifts the microphone’s tiny signal to a useful level.
@@ -433,21 +444,21 @@
 			data tones must reach the air undistorted, so those extras go off when a computer does the talking.
 		</li>
 		<li>
-			<b>Balanced modulator</b>: mixes the audio with the oscillator, like AM, but it is balanced so the carrier cancels itself out, the same
+			<b>Balanced modulator</b>: mixes the audio with the oscillator, like <Abbr t="AM" />, but it is balanced so the carrier cancels itself out, the same
 			trick as two waves in antiphase in <a href="/learn/ac-signals#phase">Phase</a>. Out come <b>both sidebands, no carrier</b>.
 		</li>
 		<li>
 			<b>Filter</b>: a crystal band-pass filter, typically <b>1.8–2.4 kHz</b> wide, keeps <b>one sideband</b>. The <Abbr t="LSB" />/<Abbr t="USB" />
-			switch on the front panel picks which. Now we have real SSB, still at 9 MHz. That is a little narrower than the 2.7 kHz (300 Hz–3 kHz)
+			switch on the front panel picks which. Now we have real <Abbr t="SSB" />, still at 9 MHz. That is a little narrower than the 2.7 kHz (300 Hz–3 kHz)
 			allowance you met in <a href="/learn/modulation#ssb">SSB: one sideband, no carrier</a>: real filters trim the deepest bass and highest
 			hiss, so the signal stays comfortably inside it.
 		</li>
 		<li>
-			<b>Mixer and VFO</b>: new! A <b>mixer</b> takes two frequencies and produces their <b>sum</b> and their <b>difference</b> (plus weaker
-			by-products). The VFO is the oscillator you tune. A filter inside the mixer stage keeps the product you want and removes the rest.
+			<b>Mixer and <Abbr t="VFO" /></b>: new! A <b>mixer</b> takes two frequencies and produces their <b>sum</b> and their <b>difference</b> (plus weaker
+			by-products). The <Abbr t="VFO" /> is the oscillator you tune. A filter inside the mixer stage keeps the product you want and removes the rest.
 		</li>
 		<li>
-			<b>Linear amplifier</b>: raises the power to 5–100 W. It must be <b>linear</b>, because SSB’s strength follows your voice (next blocks).
+			<b>Linear amplifier</b>: raises the power to 5–100 W. It must be <b>linear</b>, because <Abbr t="SSB" />’s strength follows your voice (next blocks).
 			A buffer/driver sits just before it, but simple diagrams leave it out.
 		</li>
 	</ul>
@@ -455,8 +466,8 @@
 	<div class="card flat example">
 		<p class="eyebrow">Example</p>
 		<p>
-			IF 9.000 MHz and VFO 5.250 MHz: the mixer makes 9.000 + 5.250 = <b>14.250 MHz</b> (the 20 m band) and 9.000 − 5.250 = <b>3.750 MHz</b> (the
-			80 m band), both at once. Its filter picks one. A VFO <i>above</i> the IF works too: 12.750 MHz gives 12.750 − 9.000 = 3.750 MHz.
+			<Abbr t="IF" /> 9.000 MHz and <Abbr t="VFO" /> 5.250 MHz: the mixer makes 9.000 + 5.250 = <b>14.250 MHz</b> (the 20 m band) and 9.000 − 5.250 = <b>3.750 MHz</b> (the
+			80 m band), both at once. Its filter picks one. A <Abbr t="VFO" /> <i>above</i> the <Abbr t="IF" /> works too: 12.750 MHz gives 12.750 − 9.000 = 3.750 MHz.
 		</p>
 	</div>
 	<Callout kind="tip" title="Mixing is not adding">
@@ -475,17 +486,17 @@
 	<p>Here is the whole transmitter as the exam draws it:</p>
 	<div class="fig">{@html ssbFig}</div>
 	<Callout kind="memory">
-		<p>The balanced modulator removes the <b>carrier</b>; the filter removes a <b>sideband</b>; the mixer moves it; the VFO says where to.</p>
+		<p>The balanced modulator removes the <b>carrier</b>; the filter removes a <b>sideband</b>; the mixer moves it; the <Abbr t="VFO" /> says where to.</p>
 	</Callout>
 	<Callout kind="exam">
 		<p>
 			A favourite question shows this diagram with one box blank. Learn the order: speech amplifier → balanced modulator (fed by the oscillator) →
-			filter → mixer (fed by the VFO) → linear amplifier.
+			filter → mixer (fed by the <Abbr t="VFO" />) → linear amplifier.
 		</p>
 	</Callout>
 	<Drill title="What else comes out of a mixer?">
 		<p>
-			Besides the sum and the difference, a real mixer makes weaker mixtures involving harmonics, such as 2 × VFO + IF or 2 × VFO − IF. The filter
+			Besides the sum and the difference, a real mixer makes weaker mixtures involving harmonics, such as 2 × <Abbr t="VFO" /> + <Abbr t="IF" /> or 2 × <Abbr t="VFO" /> − <Abbr t="IF" />. The filter
 			after the mixer is there to remove all of them. Anything that slips through is a <b>spurious emission</b>: a signal on a frequency you never
 			meant to use (the Interference module comes back to those).
 		</p>
@@ -496,25 +507,25 @@
 
 <Block id="fm-tx" title="The FM transmitter" gist="The audio swings an oscillator’s frequency at a fraction of the output frequency; multipliers carry it up to VHF, and an efficient class C amplifier finishes the job." ref="§12.8">
 	<p>
-		<Abbr t="FM" /> (<span class="mono">F3E</span>) puts your voice into the <b>frequency</b> while the strength stays constant (from
+		<Abbr t="FM" /> (<span class="mono"><abbr title={CODES.F3E}>F3E</abbr></span>) puts your voice into the <b>frequency</b> while the strength stays constant (from
 		<a href="/learn/modulation#fm">FM: swinging the frequency</a>). It is the voice mode of the <Abbr t="VHF" /> and <Abbr t="UHF" /> bands,
-		and the classic FM transmitter is simple:
+		and the classic <Abbr t="FM" /> transmitter is simple:
 	</p>
 	<div class="fig">{@html fmFig}</div>
 	<ul>
 		<li>
-			<b>Speech amplifier</b>: raises (and may tidy up) the audio, as in the SSB transmitter.
+			<b>Speech amplifier</b>: raises (and may tidy up) the audio, as in the <Abbr t="SSB" /> transmitter.
 		</li>
 		<li>
-			<b>Modulator and oscillator</b>: together they make the FM. The modulator swings the oscillator’s frequency in step with the audio: the
+			<b>Modulator and oscillator</b>: together they make the <Abbr t="FM" />. The modulator swings the oscillator’s frequency in step with the audio: the
 			louder the sound, the bigger the swing.
 		</li>
 		<li>
 			<b>Frequency multiplier</b>: the oscillator runs at only a fraction of the output frequency, because stable oscillators are hard to make
-			straight from crystals at VHF and UHF. The multiplier carries the signal up to the band.
+			straight from crystals at <Abbr t="VHF" /> and <Abbr t="UHF" />. The multiplier carries the signal up to the band.
 		</li>
 		<li>
-			<b>Power amplifier</b>: FM’s message is in the frequency, not the amplitude, so this amplifier needn’t be linear. An efficient
+			<b>Power amplifier</b>: <Abbr t="FM" />’s message is in the frequency, not the amplitude, so this amplifier needn’t be linear. An efficient
 			<b>class C</b> amplifier is ideal.
 		</li>
 	</ul>
@@ -522,7 +533,7 @@
 	<p>
 		A frequency multiplier is a small amplifier <b>overdriven on purpose</b>. Distortion makes <b>harmonics</b>, exact multiples of the input
 		frequency (see <a href="/learn/ac-signals#harmonics">Harmonics</a>), and the stage’s tuned output keeps just one of them, often the 3rd.
-		This is the one place in a transmitter where distortion is welcome!
+		Here distortion is not a fault to avoid: it is the whole point!
 	</p>
 	<Formula block tex={'f_{\\text{out}} = n \\times f_{\\text{osc}}'} symbols={MULT} />
 	<p class="small">
@@ -536,14 +547,14 @@
 		</p>
 	</Callout>
 	<p>
-		Newer FM transmitters often use a <b>frequency converter</b> instead: a mixer, exactly as in the SSB transmitter. Multipliers and converters
+		Newer <Abbr t="FM" /> transmitters often use a <b>frequency converter</b> instead: a mixer, exactly as in the <Abbr t="SSB" /> transmitter. Multipliers and converters
 		both turn up again inside hybrid <Abbr t="SDR" /> (software-defined radio) transmitters.
 	</p>
 	<Widget id="multiplier-chain" title="Multiply your way to 2 m" challenge="Hit all three target frequencies.">
 		<MultiplierChain />
 	</Widget>
 	<Callout kind="memory">
-		<p>FM doesn’t care about amplitude, so class C is fine. SSB does care, so it needs a linear amplifier.</p>
+		<p><Abbr t="FM" /> doesn’t care about amplitude, so class C is fine. <Abbr t="SSB" /> does care, so it needs a linear amplifier.</p>
 	</Callout>
 	<Callout kind="exam">
 		<p>Multiply, don’t add: 48.5 MHz × 3 = 145.5 MHz. Two stages of ×3 and ×4 make ×12, not ×7. Working backwards, divide.</p>
@@ -557,7 +568,7 @@
 	</Drill>
 	<Drill title="FM in newer radios: VCO and PLL" level="rabbit">
 		<p>
-			Many FM radios make their signal with a <b>voltage-controlled oscillator</b> (<Abbr t="VCO" />): its frequency follows a control voltage.
+			Many <Abbr t="FM" /> radios make their signal with a <b>voltage-controlled oscillator</b> (<Abbr t="VCO" />): its frequency follows a control voltage.
 			A <b>phase-locked loop</b> (<Abbr t="PLL" />) keeps it locked to a stable crystal reference, and the audio nudges the control voltage to
 			make the frequency swing. No multiplier needed.
 		</p>
@@ -574,10 +585,10 @@
 	</Callout>
 	<p>
 		A <b>linear</b> amplifier gives an exact, bigger copy of its input: double the input power and the output power doubles too, right up to its
-		rated maximum. Who needs one? Anything that keeps its message in the in-between levels of its amplitude: SSB (and AM), data modes that send
-		several tones at once or use PSK, and every all-mode SDR transmitter, whose one final has to handle all of them. Who doesn’t? CW, which is
-		only ever fully on or off (with good filtering), and FM, whose amplitude never changes: both can use class C. Single-tone data modes such as
-		RTTY and <Abbr t="FT8" /> keep a constant strength too, so even class C could amplify them (see
+		rated maximum. Who needs one? Anything that keeps its message in the in-between levels of its amplitude: <Abbr t="SSB" /> (and <Abbr t="AM" />), data modes that send
+		several tones at once or use <Abbr t="PSK" />, and every all-mode <Abbr t="SDR" /> transmitter, whose one final has to handle all of them. Who doesn’t? <Abbr t="CW" />, which is
+		only ever fully on or off (with good filtering), and <Abbr t="FM" />, whose amplitude never changes: both can use class C. Single-tone data modes such as
+		<Abbr t="RTTY" /> and <Abbr t="FT8" /> keep a constant strength too, so even class C could amplify them (see
 		<a href="/learn/components#classes">Amplifier classes</a>), as long as the <Abbr t="IMD" /> stays low; in practice they go through the
 		transceiver’s linear final like everything else.
 	</p>
@@ -594,22 +605,22 @@
 	<h3>Automatic level control</h3>
 	<p>
 		<b><Abbr t="ALC" /></b> (automatic level control) is a feedback loop from the power amplifier: when the amplifier is being pushed too hard,
-		the ALC turns the incoming audio down. An <b>ALC meter</b> on the front panel shows how much it is working.
+		the <Abbr t="ALC" /> turns the incoming audio down. An <b><Abbr t="ALC" /> meter</b> on the front panel shows how much it is working.
 	</p>
 	<ul>
-		<li><b>On voice</b>, a little flicker on the loudest syllables is normal. Lots of ALC makes you sound rough and squashed.</li>
-		<li><b>On data</b>, aim for <b>no ALC action at all</b>.</li>
+		<li><b>On voice</b>, a little flicker on the loudest syllables is normal. Lots of <Abbr t="ALC" /> makes you sound rough and squashed.</li>
+		<li><b>On data</b>, aim for <b>no <Abbr t="ALC" /> action at all</b>.</li>
 		<li>
-			<b>With an external amplifier</b>, don’t rely on an ALC loop between the radio and the amplifier; it can cause distortion of its own. Watch
+			<b>With an external amplifier</b>, don’t rely on an <Abbr t="ALC" /> loop between the radio and the amplifier; it can cause distortion of its own. Watch
 			your signal and set the drive by hand.
 		</li>
 	</ul>
 	<h3>Data modes from a computer</h3>
 	<div class="datafig" role="img" aria-label="A computer running modem software sends audio tones to the transceiver over audio cables or one USB cable. The transceiver sends them on the air with upper sideband. Received audio comes back the same way for the software to decode.">
-		<div class="dbox"><b>Computer</b><span class="small">modem software, for example WSJT-X</span></div>
+		<div class="dbox"><b>Computer</b><span class="small">modem software, for example <Abbr t="WSJT-X" /></span></div>
 		<div class="dlinks small">
 			<span>tones to send <span class="ah">→</span><span class="av">↓</span></span>
-			<span class="muted">audio cables, or one USB cable</span>
+			<span class="muted">audio cables, or one <Abbr t="USB" /> cable</span>
 			<span><span class="ah">←</span><span class="av">↑</span> received audio</span>
 		</div>
 		<div class="dbox"><b>Transceiver</b><span class="small">on upper sideband</span></div>
@@ -617,10 +628,10 @@
 		<div class="dbox ant"><b>Antenna</b></div>
 	</div>
 	<p>
-		Most data modes today are made by <b>modem software</b> on a computer, such as WSJT-X for FT8 and <Abbr t="WSPR" />. It turns the data into
-		audio tones you could listen to (tune across a busy FT8 band and you hear a choir of slow, warbling whistles): an audio <b>subcarrier</b>. The tones reach the transceiver through
+		Most data modes today are made by <b>modem software</b> on a computer, such as <Abbr t="WSJT-X" /> for <Abbr t="FT8" /> and <Abbr t="WSPR" />. It turns the data into
+		audio tones you could listen to (tune across a busy <Abbr t="FT8" /> band and you hear a choir of slow, warbling whistles): an audio <b>subcarrier</b>. The tones reach the transceiver through
 		audio cables, or through a single <Abbr t="USB port" text="USB" /> cable, in which case the radio shows up on the computer as an extra sound
-		card. The transceiver’s SSB (upper sideband) then shifts the tones up to RF, exactly as it would a voice.
+		card. The transceiver’s <Abbr t="SSB" /> (upper sideband) then shifts the tones up to <Abbr t="RF" />, exactly as it would a voice.
 	</p>
 	<p>Levels matter in both directions:</p>
 	<ul>
@@ -634,7 +645,7 @@
 		<p>Splatter = overdrive. The fix is to turn the drive down (mic gain, processor, computer audio): not the antenna, not more power.</p>
 	</Callout>
 	<Callout kind="memory">
-		<p>ALC on voice: a flicker. ALC on data: zero. Speech processor and tone controls: off for data.</p>
+		<p><Abbr t="ALC" /> on voice: a flicker. <Abbr t="ALC" /> on data: zero. Speech processor and tone controls: off for data.</p>
 	</Callout>
 	<Callout kind="warn">
 		<p>Splatter and key clicks land on other people’s frequencies. Your licence makes you responsible for a clean signal.</p>
@@ -642,9 +653,9 @@
 	<Drill title="Other ways to send data">
 		<p>
 			Many modern radios can send <Abbr t="RTTY" /> by themselves, from stored messages or a keyboard plugged into the radio, and can decode
-			RTTY, <Abbr t="PSK" /> and even CW on their screens (CW decoders still struggle with weak, hand-sent signals that a trained ear copies
-			easily). Some setups skip the audio subcarrier and switch the transmitter directly instead, for example FSK keying for RTTY or
-			computer-sent CW. Direct keying only transmits, so a software modem still does the receiving.
+			<Abbr t="RTTY" />, <Abbr t="PSK" /> and even <Abbr t="CW" /> on their screens (<Abbr t="CW" /> decoders still struggle with weak, hand-sent signals that a trained ear copies
+			easily). Some setups skip the audio subcarrier and switch the transmitter directly instead, for example <Abbr t="FSK" /> keying for <Abbr t="RTTY" /> or
+			computer-sent <Abbr t="CW" />. Direct keying only transmits, so a software modem still does the receiving.
 		</p>
 	</Drill>
 	<Check qid="tx-alc-data" />
@@ -658,30 +669,30 @@
 		<Abbr t="DAC" />) turns numbers back into a real wave. In a transmitter, software buys you a lot:
 	</p>
 	<ul>
-		<li>every mode (AM, SSB, FM, CW, FSK…) from one design, just by changing the software;</li>
+		<li>every mode (<Abbr t="AM" />, <Abbr t="SSB" />, <Abbr t="FM" />, <Abbr t="CW" />, <Abbr t="FSK" />…) from one design, just by changing the software;</li>
 		<li>speech compression and tone shaping in software;</li>
 		<li>
-			perfect control of the signal’s shape: for example, every CW dot and dash gets exactly the right rise and fall time, so there are no key
+			perfect control of the signal’s shape: for example, every <Abbr t="CW" /> dot and dash gets exactly the right rise and fall time, so there are no key
 			clicks.
 		</li>
 	</ul>
 	<p>
-		Usually the DSP builds the fully modulated signal at a <b>low IF</b>, often about 36 kHz (anywhere from about 12 to 192 kHz). Because it
-		exists only as numbers, it is sometimes called a “pseudo IF”. Then there are two ways to reach the band.
+		Usually the <Abbr t="DSP" /> builds the fully modulated signal at a <b>low <Abbr t="IF" /></b>, often about 36 kHz (anywhere from about 12 to 192 kHz). Because it
+		exists only as numbers, it is sometimes called a “pseudo <Abbr t="IF" />”. Then there are two ways to reach the band.
 	</p>
-	<h3>Fully digital, with an RF DDS</h3>
+	<h3>Fully digital, with an <Abbr t="RF" /> <Abbr t="DDS" /></h3>
 	<div class="fig">{@html fullFig}</div>
 	<p class="tiny muted figkey">Blue boxes work with numbers (digital); white boxes are analogue circuits.</p>
 	<p>
-		The DSP and the DDS work straight at the output frequency: the DDS makes the RF signal itself. A <b>band-pass filter</b> then removes the
+		The <Abbr t="DSP" /> and the <Abbr t="DDS" /> work straight at the output frequency: the <Abbr t="DDS" /> makes the <Abbr t="RF" /> signal itself. A <b>band-pass filter</b> then removes the
 		by-products of the digital-to-analogue conversion and limits the bandwidth. It is a little cleverer than an old-style filter, because it must
 		suit every mode. It is not yet the most common design, but radios are heading this way.
 	</p>
-	<h3>Hybrid, with an IF DDS</h3>
+	<h3>Hybrid, with an <Abbr t="IF" /> <Abbr t="DDS" /></h3>
 	<div class="fig">{@html hybridFig}</div>
 	<p>
-		The DSP and the DDS work at the low IF, and an analogue <b>frequency converter</b> (a mixer, or a multiplier, often in several stages) carries
-		the signal up to RF: exactly the circuits you met in the SSB and FM transmitters. Very popular since the mid-1990s, though fully digital
+		The <Abbr t="DSP" /> and the <Abbr t="DDS" /> work at the low <Abbr t="IF" />, and an analogue <b>frequency converter</b> (a mixer, or a multiplier, often in several stages) carries
+		the signal up to <Abbr t="RF" />: exactly the circuits you met in the <Abbr t="SSB" /> and <Abbr t="FM" /> transmitters. Very popular since the mid-1990s, though fully digital
 		designs may replace it.
 	</p>
 	<h3>What software still can’t do</h3>
@@ -698,7 +709,7 @@
 		</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>Spot the difference: hybrid = DDS at a low IF <b>plus a frequency converter</b>; fully digital = DDS straight at RF.</p>
+		<p>Spot the difference: hybrid = <Abbr t="DDS" /> at a low <Abbr t="IF" /> <b>plus a frequency converter</b>; fully digital = <Abbr t="DDS" /> straight at <Abbr t="RF" />.</p>
 	</Callout>
 	<p>Now put every transmitter in this module together from memory:</p>
 	<Widget id="tx-builder" title="Build the transmitter" challenge="Build all five block diagrams.">
@@ -714,35 +725,35 @@
 	<h3>Transverters</h3>
 	<p>
 		A <b>transverter</b> is a transmit-and-receive frequency converter: a mixer with its own oscillator that moves a whole transceiver to another
-		band, in both directions. A 28 ↔ 144 MHz transverter turns an HF radio on the 10 m band into a 2 m station, and the radio keeps all its
+		band, in both directions. A 28 ↔ 144 MHz transverter turns an <Abbr t="HF" /> radio on the 10 m band into a 2 m station, and the radio keeps all its
 		features and modes.
 	</p>
 	<Callout kind="analogy">
 		<p>A travel adapter plug: the same hairdryer, a new country’s socket.</p>
 	</Callout>
 	<p class="small">
-		The dial maths: this transverter adds 116 MHz. Set the HF radio to 28.300 MHz and you transmit on 28.300 + 116 = <b>144.300 MHz</b>.
+		The dial maths: this transverter adds 116 MHz. Set the <Abbr t="HF" /> radio to 28.300 MHz and you transmit on 28.300 + 116 = <b>144.300 MHz</b>.
 	</p>
 	<h3>External linear amplifiers</h3>
 	<p>
 		Picture a 5 W radio that you carried up a hill for the view: that is <Abbr t="QRP" />, low-power operating (the Q-code from
 		<a href="/learn/qcodes#operating-codes">Running a contact</a>). At home the same radio can
-		drive a mains-powered <b>linear amplifier</b>. In decibels the sum is easy: 5 W is about 7 dBW, and an amplifier with 13 dB of gain makes
-		that 20 dBW = 100 W. For SSB or data the amplifier must be a good, properly linear one, and you must <b>never overdrive it</b>, however
+		drive a mains-powered <b>linear amplifier</b>. In decibels the sum is easy: 5 W is about 7 <Abbr t="dBW" />, and an amplifier with 13 <Abbr t="dB" /> of gain makes
+		that 20 dBW = 100 W. For <Abbr t="SSB" /> or data the amplifier must be a good, properly linear one, and you must <b>never overdrive it</b>, however
 		good it is: it turns non-linear, splatters and interferes with other stations.
 	</p>
 	<Callout kind="warn">
 		<p>
 			Linear amplifiers contain <b>lethal voltages</b> (valve amplifiers run at thousands of volts). Never run one with its covers or screens
-			off: that risks electric shock and exposes you to strong RF fields. The Safety module covers this.
+			off: that risks electric shock and exposes you to strong <Abbr t="RF" /> fields. The Safety module covers this.
 		</p>
 	</Callout>
-	<h3>The HF station</h3>
-	<p>Between the transceiver and the antenna, a well-equipped HF station has a few more boxes:</p>
+	<h3>The <Abbr t="HF" /> station</h3>
+	<p>Between the transceiver and the antenna, a well-equipped <Abbr t="HF" /> station has a few more boxes:</p>
 	<ul>
 		<li>
-			<b><Abbr t="SWR" /> bridge</b> (SWR meter): shows how well the antenna system matches the 50 Ω the transmitter expects. 1:1 is a perfect
-			match. Your licence expects you to be able to measure SWR (<a href="/learn/licence#technical">A well-engineered station</a>), and
+			<b><Abbr t="SWR" /> bridge</b> (<Abbr t="SWR" /> meter): shows how well the antenna system matches the 50 Ω the transmitter expects. 1:1 is a perfect
+			match. Your licence expects you to be able to measure <Abbr t="SWR" /> (<a href="/learn/licence#technical">A well-engineered station</a>), and
 			<a href="/learn/feedlines#swr">Transmission Lines &amp; SWR</a> explains where the name comes from.
 		</li>
 		<li>
@@ -750,7 +761,7 @@
 			because amplifiers make harmonics too.
 		</li>
 		<li>
-			<b>Antenna tuner</b> (<Abbr t="ATU" />): a matching box that brings the SWR the transmitter sees towards 1:1. At the station end it matches the feeder and
+			<b>Antenna tuner</b> (<Abbr t="ATU" />): a matching box that brings the <Abbr t="SWR" /> the transmitter sees towards 1:1. At the station end it matches the feeder and
 			antenna to the transmitter; better still, fitted at the antenna, it matches the antenna to the feeder.
 		</li>
 		<li>
@@ -764,7 +775,7 @@
 		</li>
 	</ul>
 	<p>
-		<b>Required</b>: the SWR bridge and the low-pass filter. <b>Recommended</b>: the dummy load and its switch. <b>Optional</b>: the linear
+		<b>Required</b>: the <Abbr t="SWR" /> bridge and the low-pass filter. <b>Recommended</b>: the dummy load and its switch. <b>Optional</b>: the linear
 		amplifier.
 	</p>
 	<Widget id="station-builder" title="Wire up the HF station" challenge="Build the station, then tune up without radiating.">
@@ -772,12 +783,12 @@
 	</Widget>
 	<Callout kind="ireland">
 		<p>
-			On most Irish HF bands, and on 2 m, the limit is <b>400 W PEP (26 dBW)</b>, measured at the output of your amplifier if you use one.
+			On most Irish <Abbr t="HF" /> bands, and on 2 m, the limit is <b>400 W <Abbr t="PEP" /> (26 dBW)</b>, measured at the output of your amplifier if you use one.
 		</p>
 	</Callout>
 	<Callout kind="exam">
 		<p>
-			Line-up: transceiver → linear amplifier → SWR bridge → low-pass filter → switch → antenna tuner → antenna, with the dummy load on the
+			Line-up: transceiver → linear amplifier → <Abbr t="SWR" /> bridge → low-pass filter → switch → antenna tuner → antenna, with the dummy load on the
 			switch.
 		</p>
 	</Callout>
@@ -789,8 +800,8 @@
 	</Callout>
 	<Drill title="Why is the low-pass filter on the 50 Ω side?">
 		<p>
-			A low-pass filter is designed for 50 Ω in and out. Between the transmitter (or amplifier) and the tuner, the impedance really is 50 Ω, so
-			the filter works as designed there. On the antenna side of the tuner, the impedance can be almost anything.
+			A low-pass filter is designed for 50 Ω in and out. Between the transmitter (or amplifier) and the tuner, everything is meant to be 50 Ω (and
+			is, once the tuner is set), so the filter works as designed there. On the antenna side of the tuner, the impedance can be almost anything.
 		</p>
 	</Drill>
 	<Check qid="tx-station-order" />

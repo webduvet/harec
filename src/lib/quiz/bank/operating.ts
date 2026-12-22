@@ -62,7 +62,7 @@ const LEGAL_WHY: Record<string, string> = {
   "Talking to an amateur in another country about the weather":
     "contacts abroad are allowed, and the weather is a personal remark",
   "Running 5 W from a hilltop and saying on air that you are portable":
-    "you may say in words that you are portable; you just can’t add /P",
+    "you may say in words that you are portable, though you may not add /P",
   "Transmitting on a band where amateurs are only secondary users":
     "secondary bands are yours to use, as long as you give way to the primary service",
   "Telling your contact on air that you work as a nurse":

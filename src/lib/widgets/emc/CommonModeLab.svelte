@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { cmLevels, cmSolved, cmApplies, CM_NA, CM_QUIET, CM_BURN, type CmSetup, type CmFix } from '#lib/waves/emc-models';
 	import { useNarrow } from './narrow.svelte';
 
@@ -92,7 +94,7 @@
 			</button>
 		{/each}
 	</div>
-	<p class="small story">{SETUPS.find((x) => x.id === setup)!.story}</p>
+	<p class="small story"><AbbrText text={SETUPS.find((x) => x.id === setup)!.story} /></p>
 
 	<div class="scene">
 		<svg class="mag-svg" viewBox="0 0 200 72" role="img" aria-label={setup === 'ladder' ? 'Close-up of ladder line: two wires carrying equal and opposite currents, which cancel. Metal close by spoils the balance.' : 'Close-up of coax: inside, the signal pair flows both ways and cancels; outside the braid, common-mode current radiates.'}>
@@ -208,9 +210,9 @@
 		</svg>
 	</div>
 	<ul class="dev-list small" aria-hidden="true">
-		<li class={s.pc ? 'fine' : 'bad'}>{s.pc ? '✓' : '✗'} PC: {s.pc ? 'fine' : 'mouse freezing'}</li>
+		<li class={s.pc ? 'fine' : 'bad'}>{s.pc ? '✓' : '✗'} <AbbrText text="PC" interactive={false} />: {s.pc ? 'fine' : 'mouse freezing'}</li>
 		<li class={s.speakers ? 'fine' : 'bad'}>{s.speakers ? '✓' : '✗'} Speakers: {s.speakers ? 'fine' : 'buzzing'}</li>
-		<li class={s.mic ? 'fine' : 'bad'}>{s.mic ? '✓' : '✗'} Mic: {s.mic ? 'fine' : 'RF bite!'}</li>
+		<li class={s.mic ? 'fine' : 'bad'}>{s.mic ? '✓' : '✗'} Mic: <AbbrText text={s.mic ? 'fine' : 'RF bite!'} interactive={false} /></li>
 	</ul>
 
 	<div class="meters">
@@ -230,7 +232,7 @@
 				<span class="mark" style:left="{meter(CM_BURN)}%"></span>
 			</div>
 			<div class="zones tiny">
-				<span style:width="{meter(CM_QUIET)}%">quiet</span><span style:width="{meter(CM_BURN) - meter(CM_QUIET)}%">trouble</span><span>RF burns</span>
+				<span style:width="{meter(CM_QUIET)}%">quiet</span><span style:width="{meter(CM_BURN) - meter(CM_QUIET)}%">trouble</span><span><Abbr t="RF" /> burns</span>
 			</div>
 		</div>
 		<p class="tiny muted">Relative units. Power reaching the antenna: <b>100 W</b> whatever you do here: chokes and earths don’t touch the signal inside the feeder.</p>
@@ -240,12 +242,12 @@
 		{#each FIXES as f (f.id)}
 			{const na = $derived(!cmApplies(f.id, setup))}
 			<button class={['btn', 'small', active(f.id) && 'ok', na && 'na']} aria-pressed={active(f.id)} aria-disabled={na} onclick={() => toggle(f.id)}>
-				{active(f.id) ? '✓ ' : ''}{f.label}
+				<span>{active(f.id) ? '✓ ' : ''}<AbbrText text={f.label} interactive={false} /></span>
 			</button>
 		{/each}
 	</div>
-	{#if note}<p class="small note" aria-live="polite">Not here: {note}</p>{/if}
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	{#if note}<p class="small note" aria-live="polite">Not here: <AbbrText text={note} /></p>{/if}
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<ul class="missions">
 		{#each SETUPS as x (x.id)}

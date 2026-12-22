@@ -71,7 +71,7 @@ export const placeByName = (name: string) => PLACES.find((p) => p.name === name)
 export type RuleId = 'abroad' | 'topics' | 'codes' | 'amateurs' | 'money' | 'emergency';
 
 export const ON_AIR_RULES: { id: RuleId; short: string; text: string }[] = [
-	{ id: 'abroad', short: 'Other countries', text: 'Contacts with other countries are fine, unless that country has objected.' },
+	{ id: 'abroad', short: 'Other countries', text: 'Contacts with other countries are fine, unless either country has objected.' },
 	{ id: 'topics', short: 'Hobby and personal', text: 'Talk about amateur radio and personal matters only.' },
 	{ id: 'codes', short: 'No secret codes', text: 'No codes that hide your meaning. Public modes (Morse, FT8…) are fine; satellite commands are the exception.' },
 	{ id: 'amateurs', short: 'Amateurs only', text: 'Contact only other licensed amateur stations.' },

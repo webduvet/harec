@@ -136,9 +136,9 @@ export function levelSvg(
 			if (!opts.hideLast || i === 0) p.push(text(c.xc, c.y + 20, wattsText(c.watts), 14, MUTED, 'text-anchor="middle"'));
 		}
 		const name = last && opts.finalName ? opts.finalName : c.name;
-		p.push(text(c.xc, L.bottom + 30, name, 14, INK, 'text-anchor="middle" font-weight="600"'));
+		p.push(text(c.xc, L.bottom + 38, name, 14, INK, 'text-anchor="middle" font-weight="600"'));
 		const subFill = c.kind === 'start' ? MUTED : colour(c.kind);
-		p.push(text(c.xc, L.bottom + 50, c.sub, 14, subFill, 'text-anchor="middle" font-weight="700"'));
+		p.push(text(c.xc, L.bottom + 58, c.sub, 14, subFill, 'text-anchor="middle" font-weight="700"'));
 	});
 	const max = `max-width:${opts.maxWidth ?? 520}px;`;
 	return `<svg viewBox="0 0 ${L.W} ${L.H}" width="100%" style="${max}display:block" role="img" aria-label="${opts.label}">${p.join('')}</svg>`;

@@ -261,6 +261,11 @@ export function advice(s: BenchState, r: Reading): { kind: 'good' | 'bad' | 'inf
 			if (pair(s, 'B', 'D') && s.link)
 				return { kind: 'info', text: 'The current takes the easy way, through the link, and almost none goes through the meter. Lift the link so the current has to pass through the meter.' };
 			if (pair(s, 'B', 'D')) return null; // the right way: in the gap
+			if (!s.link && pair(s, 'A', 'D'))
+				return {
+					kind: 'bad',
+					text: 'That gives the current a way round R1: it now goes through the meter straight into R2, so what you read is not a current that normally flows here. Put the meter in the gap where the link was, between B and D.'
+				};
 			if (Math.abs(sol.iMeter) < 5e-6) return { kind: 'info', text: 'Nothing flows through the meter: no current is trying to get between these two points.' };
 			return {
 				kind: 'bad',

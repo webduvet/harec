@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { noiseModel, type NoiseBand } from '#lib/radio/receivers-maths';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -14,6 +15,8 @@
 	const uV = $derived(0.05 * 10 ** (k / 40));
 	const m = $derived(noiseModel({ band, signal: uV, preamp, atten }));
 	const fmt = (v: number) => (v >= 1 ? v.toFixed(2) : v >= 0.1 ? v.toFixed(3) : v.toFixed(4));
+	/** one decimal, with the typographic minus the lesson uses */
+	const db = (v: number) => v.toFixed(1).replace('-', '−');
 
 	function flip(what: 'pre' | 'att') {
 		const before = m.snr;
@@ -86,8 +89,8 @@
 <div class="nf">
 	<div class="opts">
 		<div class="seg" role="group" aria-label="Band">
-			<button class={['btn', 'small', band === '80m' && 'primary']} onclick={() => setBand('80m')} aria-pressed={band === '80m'}>80 m (HF)</button>
-			<button class={['btn', 'small', band === '2m' && 'primary']} onclick={() => setBand('2m')} aria-pressed={band === '2m'}>2 m (VHF)</button>
+			<button class={['btn', 'small', band === '80m' && 'primary']} onclick={() => setBand('80m')} aria-pressed={band === '80m'}><span><AbbrText text="80 m (HF)" interactive={false} /></span></button>
+			<button class={['btn', 'small', band === '2m' && 'primary']} onclick={() => setBand('2m')} aria-pressed={band === '2m'}><span><AbbrText text="2 m (VHF)" interactive={false} /></span></button>
 		</div>
 		<label class="row tog" style="--gap: 0.4rem"><input type="checkbox" checked={preamp} onchange={() => flip('pre')} /> <span class="small">Low-noise preamp</span></label>
 		<label class="row tog" style="--gap: 0.4rem"><input type="checkbox" checked={atten} onchange={() => flip('att')} /> <span class="small">10 dB attenuator</span></label>
@@ -120,7 +123,7 @@
 			<line x1={bracketX} y1={Y(m.noise)} x2={bracketX} y2={peakTop} class="br" />
 			<line x1={bracketX - 5} y1={Y(m.noise)} x2={bracketX + 5} y2={Y(m.noise)} class="br" />
 			<line x1={bracketX - 5} y1={peakTop} x2={bracketX + 5} y2={peakTop} class="br" />
-			<text x={bracketX + 8} y={(Y(m.noise) + peakTop) / 2 + 4} class="br-t">SNR {m.snr.toFixed(1)} dB</text>
+			<text x={bracketX + 8} y={(Y(m.noise) + peakTop) / 2 + 4} class="br-t">SNR {db(m.snr)} dB</text>
 		{:else}
 			<text x={narrow ? X1 : bracketX + 8} y={Y(m.noise) + 30} class="br-t" text-anchor={narrow ? 'end' : 'start'}>signal lost in the noise</text>
 		{/if}
@@ -134,10 +137,10 @@
 	</div>
 
 	<div class="reads" aria-live="polite">
-		<div class="big"><span class="k">SNR</span><span class={['v', 'mono', m.snr >= 9.5 ? 'ok' : m.snr < 3 ? 'low' : '']}>{m.snr.toFixed(1)} dB</span></div>
+		<div class="big"><span class="k"><AbbrText text="SNR" /></span><span class={['v', 'mono', m.snr >= 9.5 ? 'ok' : m.snr < 3 ? 'low' : '']}>{db(m.snr)} dB</span></div>
 		<div class="big"><span class="k">Lost inside the receiver</span><span class="v mono">{m.lost.toFixed(1)} dB</span></div>
 		{#if change}
-			<p class="small chg">{change.what}: SNR {change.delta >= 0 ? '+' : '−'}{Math.abs(change.delta).toFixed(2)} dB</p>
+			<p class="small chg">{change.what}: <AbbrText text="SNR" /> {change.delta >= 0 ? '+' : '−'}{Math.abs(change.delta).toFixed(2)} dB</p>
 		{/if}
 	</div>
 
@@ -155,7 +158,7 @@
 
 	{#if found.off !== undefined || found.on !== undefined}
 		<p class="small sens">
-			Sensitivity on 2 m (10 dB SNR):
+			Sensitivity on 2 m (10 dB <AbbrText text="SNR" />):
 			{#if found.off !== undefined}<b>{fmt(found.off)} µV</b> without the preamp{/if}{#if found.off !== undefined && found.on !== undefined},{/if}
 			{#if found.on !== undefined}<b>{fmt(found.on)} µV</b> with it{/if}. Smaller is better.
 		</p>
@@ -163,7 +166,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as mi (mi.id)}
-			<li class={{ done: achieved[mi.id] }}><span aria-hidden="true">{achieved[mi.id] ? '✓' : '○'}</span> {mi.text}</li>
+			<li class={{ done: achieved[mi.id] }}><span aria-hidden="true">{achieved[mi.id] ? '✓' : '○'}</span> <AbbrText text={mi.text} /></li>
 		{/each}
 	</ul>
 </div>
@@ -239,6 +242,10 @@
 	.br-t {
 		font: 700 12px var(--font-mono);
 		fill: var(--ink);
+		/* a halo, so the figure stays readable where the dashed line crosses it */
+		paint-order: stroke;
+		stroke: var(--surface-2);
+		stroke-width: 4px;
 	}
 	.reads {
 		display: flex;

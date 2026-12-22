@@ -22,8 +22,16 @@ const QUANTITIES: [string, string][] = [
 	['Power', 'watt (W)'],
 	['Energy', 'joule (J)'],
 	['Electric charge', 'coulomb (C)'],
-	['Frequency', 'hertz (Hz)']
+	['Frequency', 'hertz (Hz)'],
+	['Capacitance', 'farad (F)'],
+	['Inductance', 'henry (H)']
 ];
+
+/** Extra line for the quantities where radio people mostly use a different, practical unit. */
+const PRACTICAL_UNITS: Record<string, string> = {
+	Energy: ' For batteries and electricity bills you will also meet Wh and kWh.',
+	'Electric charge': ' Batteries are usually rated in ampere-hours (Ah) instead.'
+};
 
 function prefixConversion(r: Rng) {
 	const pairs: [string, string, string][] = [
@@ -52,7 +60,7 @@ function prefixConversion(r: Rng) {
 		unit: `${to}${unit}`,
 		tolerance: 0.001,
 		distractors: [answer * 10, answer / 10, value * Math.pow(10, -diff)],
-		explain: `1 ${from}${unit} = 10<sup>${diff}</sup> ${to}${unit}${diff > 0 ? ' (moving to a smaller prefix makes the number bigger)' : ' (moving to a bigger prefix makes the number smaller)'}. So ${value} ${from}${unit} = ${num(answer, 4)} ${to}${unit}.`
+		explain: `1 ${from}${unit} = 10<sup>${String(diff).replace('-', '−')}</sup> ${to}${unit}${diff > 0 ? ' (moving to a smaller prefix makes the number bigger)' : ' (moving to a bigger prefix makes the number smaller)'}. So ${value} ${from}${unit} = ${num(answer, 4)} ${to}${unit}.`
 	};
 }
 
@@ -75,8 +83,9 @@ export default defineBank('electricity', 'A3', [
 				prompt: `A ${V} V supply is connected across a ${ohms(R)} resistor. What current flows? Answer in ${unit}.`,
 				answer: ans,
 				unit,
-				distractors: [sig(V * R * factor, 3), sig((R / V) * factor, 3), sig(ans / 1000, 3)],
-				explain: `I = V / R = ${V} V / ${R} Ω = ${si(I, 'A')}.`
+				// upside-down formula, and slips of the decimal point or prefix
+				distractors: [sig(R / V, 3), sig(ans * 10, 3), sig(ans / 10, 3), sig(ans * 1000, 3)],
+				explain: `I = V / R = ${V} V / ${num(R)} Ω = ${num(I)} A${unit === 'A' ? '' : ` = ${num(ans)} ${unit}`}.`
 			};
 		}
 	},
@@ -114,7 +123,7 @@ export default defineBank('electricity', 'A3', [
 				answer: sig(R, 3),
 				unit: 'Ω',
 				distractors: [sig(V * I, 3), sig(I / V, 3), sig(R / 1000, 3)],
-				explain: `R = V / I = ${V} V / ${I} A = ${si(R, 'Ω')}.`
+				explain: `R = V / I = ${V} V / ${I} A = ${num(R)} Ω${R >= 1000 ? ` (${ohms(R)})` : ''}.${I < 1 ? ' Change milliamps to amps before dividing.' : ''}`
 			};
 		}
 	},
@@ -186,7 +195,7 @@ export default defineBank('electricity', 'A3', [
 			const h = sig(Ah / I, 3);
 			return {
 				type: 'numeric',
-				prompt: `A ${Ah} Ah battery powers a receiver drawing a steady ${I} A. Roughly how many hours will it last (ideal battery)?`,
+				prompt: `${Ah === 18 ? 'An' : 'A'} ${Ah} Ah battery powers a receiver drawing a steady ${I} A. Roughly how long will it last (ideal battery)? Answer in hours.`,
 				answer: h,
 				unit: 'h',
 				distractors: [sig(Ah * I, 3), sig(I / Ah, 3), sig(h / 2, 3)],
@@ -208,7 +217,7 @@ export default defineBank('electricity', 'A3', [
 			const h = sig(Ah / avg, 3);
 			return {
 				type: 'numeric',
-				prompt: `Field day! Your radio draws ${rx} A on receive and ${tx} A on transmit. You transmit ${share * 100}% of the time. How long will a ${Ah} Ah battery last (ideal battery)? Answer in hours.`,
+				prompt: `Field day! Your radio draws ${rx} A on receive and ${tx} A on transmit. You transmit ${share * 100}% of the time. How long will ${Ah === 18 ? 'an' : 'a'} ${Ah} Ah battery last (ideal battery)? Answer in hours.`,
 				answer: h,
 				unit: 'h',
 				tolerance: 0.03,
@@ -228,11 +237,11 @@ export default defineBank('electricity', 'A3', [
 			const kWh = sig((P * t) / 1000, 3);
 			return {
 				type: 'numeric',
-				prompt: `A ${P} W linear amplifier power supply runs for ${t} hours. How much energy does it use? Answer in kWh.`,
+				prompt: `A station power supply draws a steady ${P} W from the mains for ${t} hours. How much energy does it use? Answer in kWh.`,
 				answer: kWh,
 				unit: 'kWh',
 				distractors: [sig(P * t, 3), sig(P / t / 1000, 3), sig((P * t) / 100, 3)],
-				explain: `Energy = power × time = ${P} W × ${t} h = ${P * t} Wh = ${num(kWh)} kWh.`
+				explain: `Energy = power × time = ${P} W × ${t} h = ${num(P * t)} Wh = ${num(kWh)} kWh.`
 			};
 		}
 	},
@@ -289,7 +298,7 @@ export default defineBank('electricity', 'A3', [
 				prompt: `What is the SI unit of <b>${q.toLowerCase()}</b>?`,
 				choices,
 				correct,
-				explain: `${q} is measured in ${unit}.`
+				explain: `The SI unit of ${q.toLowerCase()} is the ${unit}.${PRACTICAL_UNITS[q] ?? ''}`
 			};
 		}
 	},
@@ -328,6 +337,53 @@ export default defineBank('electricity', 'A3', [
 		choices: ['Negative', 'Positive', 'No charge', 'It depends on the material'],
 		correct: 0,
 		explain: 'Electrons are negative, protons positive. In metals it is the electrons that move and carry the current.'
+	},
+	{
+		id: 'el-carriers',
+		type: 'mc',
+		difficulty: 1,
+		block: 'atoms',
+		prompt: 'Which particles move along a copper wire to make an electric current?',
+		choices: ['Electrons', 'Protons', 'Whole copper atoms', 'Neutrons'],
+		correct: 0,
+		explain: 'In metals the charge carriers are the loosely held electrons. The protons stay locked in the centres of the atoms, and the atoms themselves stay put.'
+	},
+	{
+		id: 'el-centi',
+		type: 'numeric',
+		difficulty: 1,
+		block: 'units',
+		prompt: 'One amateur band is called “70 cm”. How long is 70 cm in metres? Answer in m.',
+		answer: 0.7,
+		unit: 'm',
+		tolerance: 0.001,
+		distractors: [7, 0.07, 700],
+		explain: 'c means centi, one hundredth (10<sup>−2</sup>), so 70 cm = 70 / 100 m = 0.7 m.'
+	},
+	{
+		id: 'el-short-circuit',
+		type: 'mc',
+		difficulty: 2,
+		block: 'voltage',
+		prompt: 'The two terminals of a battery are accidentally joined by a thick wire. What mainly limits the current?',
+		choices: [
+			'The battery’s internal resistance',
+			'The battery’s capacity in Ah',
+			'Nothing at all: the current is infinite',
+			'The emf falling to zero the moment the wire touches'
+		],
+		correct: 0,
+		explain: 'With a short circuit there is no load, so only the internal resistance r (plus the little resistance of the wire) is left: I = E / r. That can be hundreds of amps, which is why battery leads are fused.'
+	},
+	{
+		id: 'el-resistance-double',
+		type: 'mc',
+		difficulty: 2,
+		block: 'ohms-law',
+		prompt: 'The voltage across a resistor stays the same, but the resistor is swapped for one of <b>twice</b> the resistance. The current will:',
+		choices: ['Halve', 'Double', 'Stay the same', 'Fall to a quarter'],
+		correct: 0,
+		explain: 'I = V / R: current is inversely proportional to resistance, so twice the resistance gives half the current.'
 	},
 	{
 		id: 'el-conductor',

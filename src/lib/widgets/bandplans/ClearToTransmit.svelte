@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 
 	const w = useWidget();
@@ -118,10 +119,10 @@
 			<div class="facts">
 				<span class={['where', card.where]}>{WHERE[card.where]}</span>
 				<span class="fact"><span class="k">Frequency</span><b class="mono">{card.f} MHz</b></span>
-				{#if card.mode}<span class="fact"><span class="k">Mode</span><b>{card.mode}</b></span>{/if}
-				<span class="fact"><span class="k">Power</span><b class="mono">{card.power}</b></span>
+				{#if card.mode}<span class="fact"><span class="k">Mode</span><b><AbbrText text={card.mode} /></b></span>{/if}
+				<span class="fact"><span class="k">Power</span><b class="mono"><AbbrText text={card.power} /></b></span>
 			</div>
-			{#if card.context}<p class="ctx">{card.context}</p>{/if}
+			{#if card.context}<p class="ctx"><AbbrText text={card.context} /></p>{/if}
 		</div>
 		{#if !answer}
 			<div class="row" style="--gap: 0.5rem">
@@ -132,9 +133,9 @@
 			<div class={['fb', answer.ok ? 'good' : 'bad']} aria-live="polite">
 				<p class="small">
 					<b>{answer.ok ? 'Right' : 'Not quite'}: {answer.c.go ? 'go ahead' : 'not here'}.</b>
-					{answer.c.why}
+					<AbbrText text={answer.c.why} />
 				</p>
-				<p class="tiny">Revisit: <a href="#{answer.c.block[0]}">{answer.c.block[1]}</a>{answer.ok ? '' : ' · this one comes back at the end'}</p>
+				<p class="tiny">Revisit: <a href="#{answer.c.block[0]}"><AbbrText text={answer.c.block[1]} interactive={false} /></a>{answer.ok ? '' : ' · this one comes back at the end'}</p>
 			</div>
 			<button class="btn small primary" onclick={next}>{left === 1 && answer.ok ? 'Finish' : 'Next situation →'}</button>
 		{/if}

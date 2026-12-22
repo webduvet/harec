@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import type { Story, Step, RuleId, Speaker } from '#lib/content/data/emergency-stories';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	/** A scripted radio story: a receive log, decisions to make, details to note. Used by the listening-watch and storm-shift widgets. */
 	let { story }: { story: Story } = $props();
@@ -128,16 +129,27 @@
 	const why = $derived(
 		step?.kind === 'decide' ? (solvedWith !== null ? step.options[solvedWith] : wrong.length ? step.options[wrong.at(-1)!] : null) : null
 	);
+	/** the term the open decision asks about: its tooltip would give the answer away */
+	const asking = $derived(step?.kind === 'decide' && solvedWith === null ? step.asks : undefined);
 </script>
+
+{#snippet tip(text: string, interactive = true)}
+	{#if asking}
+		{#each text.split(asking) as part, i (i)}{#if i}{asking}{/if}<AbbrText text={part} {interactive} />{/each}
+	{:else}
+		<AbbrText {text} {interactive} />
+	{/if}
+{/snippet}
 
 <div class="rs">
 	<header class="scene">
 		<div class="row" style="--gap: 0.4rem">
 			{#if S.scenes.length > 1}<span class="eyebrow">{S.need ? 'Part' : 'Scenario'} {sceneIdx + 1} of {S.scenes.length}</span>{/if}
-			{#each scene.chips as c (c)}<span class="chip">{c}</span>{/each}
+			<!-- one inner span: a chip is a flex box, which would space out the tagged words -->
+			{#each scene.chips as c (c)}<span class="chip"><span>{@render tip(c)}</span></span>{/each}
 		</div>
 		<h4>{scene.title}</h4>
-		<p class="small">{scene.setting}</p>
+		<p class="small">{@render tip(scene.setting)}</p>
 	</header>
 
 	<div class="grid">
@@ -145,9 +157,9 @@
 			<p class="logtitle">Receive log</p>
 			{#each log as e, i (i)}
 				{#if e.kind === 'act'}
-					<div class="entry act"><span class="t"></span><span class="msg">→ {e.text}</span></div>
+					<div class="entry act"><span class="t"></span><span class="msg">→ {@render tip(e.text)}</span></div>
 				{:else if e.step.kind === 'narr'}
-					<div class="entry narr"><span class="t mono">{e.step.t ?? ''}</span><span class="msg">{e.step.text}</span></div>
+					<div class="entry narr"><span class="t mono">{e.step.t ?? ''}</span><span class="msg">{@render tip(e.step.text)}</span></div>
 				{:else if e.step.kind === 'line'}
 					{const s = $derived(e.step)}
 					<div class={['entry', 'line', s.who, s.faint && 'faint']}>
@@ -173,7 +185,7 @@
 								{:else if g.slot && filled[g.slot] === g.text}
 									<mark class="got">{g.text}</mark>
 								{:else}
-									{g.text}
+									{@render tip(g.text)}
 								{/if}
 							{/each}
 						</span>
@@ -185,24 +197,24 @@
 
 		<div class="act-panel" aria-live="polite">
 			{#if step?.kind === 'decide'}
-				<p class="prompt"><b>{step.prompt}</b></p>
+				<p class="prompt"><b>{@render tip(step.prompt)}</b></p>
 				<div class="opts">
 					{#each step.options as o, i (i)}
 						{const isWrong = $derived(wrong.includes(i))}
 						{const isRight = $derived(solvedWith === i)}
 						<button class={['opt', isWrong && 'no', isRight && 'yes']} disabled={isWrong || (solvedWith !== null && !isRight)} aria-pressed={isRight} onclick={() => choose(i)}>
-							<span class="mk" aria-hidden="true">{isRight ? '✓' : isWrong ? '✗' : ''}</span>{o.text}
+							<span class="mk" aria-hidden="true">{isRight ? '✓' : isWrong ? '✗' : ''}</span><span>{@render tip(o.text, false)}</span>
 						</button>
 					{/each}
 				</div>
 				{#if why}
-					<p class={['fb', solvedWith !== null ? 'good' : 'bad']}><b>{solvedWith !== null ? '✓' : '✗ Not that.'}</b> {why.why}{solvedWith === null ? ' Pick again.' : ''}</p>
+					<p class={['fb', solvedWith !== null ? 'good' : 'bad']}><b>{solvedWith !== null ? '✓' : '✗ Not that.'}</b> {@render tip(why.why)}{solvedWith === null ? ' Pick again.' : ''}</p>
 				{/if}
 			{:else if step?.kind === 'capture'}
 				<p class="prompt"><b>{step.prompt}</b></p>
 				{#if solvedWith !== null}<p class="fb good"><b>✓ All noted.</b> Write down everything you hear: who, where, what’s wrong, how many people, and when.</p>{/if}
 			{:else if sceneOver && !(storyOver && S.need)}
-				<p class="fb end">{scene.end}</p>
+				<p class="fb end">{@render tip(scene.end)}</p>
 			{/if}
 
 			<div class="row" style="--gap: 0.5rem">
@@ -214,7 +226,7 @@
 			</div>
 			{#if storyOver && S.need}
 				<p class={['fb', goalMet ? 'good' : 'bad']}>
-					{scene.end} <b>{firstTry} of {decisions.length} right first time.</b>
+					{@render tip(scene.end)} <b>{firstTry} of {decisions.length} right first time.</b>
 					{goalMet ? 'You know what to do on a stormy night.' : `You need ${S.need} for the challenge: press Reset and try again.`}
 				</p>
 			{/if}
@@ -251,7 +263,7 @@
 					<ol>
 						{#each decisions as d, i (i)}
 							{const r = $derived(results[i])}
-							<li class={[r]}><span class="mk" aria-hidden="true">{r === 'first' ? '✓' : r === 'retry' ? '↻' : '○'}</span>{d}<span class="sr-only">{r === 'first' ? ' (right first time)' : r === 'retry' ? ' (right after a retry)' : ''}</span></li>
+							<li class={[r]}><span class="mk" aria-hidden="true">{r === 'first' ? '✓' : r === 'retry' ? '↻' : '○'}</span><span>{#if r}<AbbrText text={d} />{:else}{d}{/if}</span><span class="sr-only">{r === 'first' ? ' (right first time)' : r === 'retry' ? ' (right after a retry)' : ''}</span></li>
 						{/each}
 					</ol>
 				</div>
@@ -348,6 +360,11 @@
 	}
 	.line.ncs .who {
 		background: color-mix(in srgb, var(--series-2) 55%, transparent);
+	}
+	/* the log is dark in both themes, so the usual pale hover highlight would hide the text */
+	.log :global(.abbr:hover),
+	.log :global(.abbr:focus-visible) {
+		background: #ffffff1f;
 	}
 	.faint .msg {
 		font-style: italic;

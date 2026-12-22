@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { levelText, wattsText } from '#lib/content/data/decibels';
 
 	const w = useWidget();
@@ -61,8 +62,8 @@
 		const c = CARDS[selected];
 		if (cursor === c.dbw) {
 			placed[c.w] = true;
-			status = { kind: 'good', text: `Right! ${c.why}` };
 			const next = CARDS.findIndex((x) => !placed[x.w]);
+			status = { kind: 'good', text: `Right! ${c.why}${next < 0 ? ' All nine cards are hung.' : ''}` };
 			selected = next >= 0 ? next : null;
 		} else {
 			status = { kind: 'bad', text: `Not ${levelText(cursor)}. ${c.hint}` };
@@ -116,11 +117,15 @@
 				<button class="btn small" onclick={() => move(10)} aria-label="Marker up 10 dB">+10</button>
 			</div>
 			<button class="btn primary" disabled={selected === null} onclick={hang}>
-				{selected === null ? 'Pick a card first' : `Hang ${wattsText(CARDS[selected].w)} at ${levelText(cursor)}`}
+				{done === CARDS.length
+					? 'All nine are hung ✓'
+					: selected === null
+						? 'Pick a card first'
+						: `Hang ${wattsText(CARDS[selected].w)} at ${levelText(cursor)}`}
 			</button>
 		</div>
-		<label class="row tog" style="--gap: 0.4rem"><input type="checkbox" bind:checked={dbm} /> <span class="small">Show the dBm scale too</span></label>
-		<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+		<label class="row tog" style="--gap: 0.4rem"><input type="checkbox" bind:checked={dbm} /> <span class="small">Show the <AbbrText text="dBm" interactive={false} /> scale too</span></label>
+		<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 	</div>
 
 	<!-- svelte-ignore a11y_click_events_have_key_events -->

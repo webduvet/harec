@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
-	import { parseNumber } from '#lib/quiz/format';
+	import { parseNumber, plain, sig } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 	import { plotPath } from '#lib/waves/wave';
 	import { amLines, amPowerShare } from '#lib/waves/modulation-math';
 
@@ -31,6 +33,8 @@
 	let pairIdx = 0;
 	let answer = $state('');
 	let verdict = $state<'right' | 'wrong' | 'shown' | null>(null);
+	/** the depth in % that was last checked, and the fraction it was converted from (if it was one) */
+	let checked = $state({ value: 0, fraction: null as number | null });
 
 	// what the screen shows: your transmitter, or the mystery one
 	const carrier = $derived(mysteryOn ? (pair[0] + pair[1]) / 2 : CARRIER);
@@ -123,9 +127,12 @@
 
 	function checkMystery(e: Event) {
 		e.preventDefault();
-		let v = parseNumber(answer.replace('%', ''));
-		if (v === null) return;
-		if (v <= 1.5 && /[.,]/.test(answer)) v *= 100; // typed as a fraction, e.g. 0.5
+		const typed = parseNumber(answer, '%');
+		if (typed === null) return; // the note under the box already says why
+		// no mystery signal is below 20 %, so a bare number up to 1.5 is a fraction: 0.5 means 50 %
+		const fraction = typed > 0 && typed <= 1.5 && !answer.includes('%');
+		const v = fraction ? sig(typed * 100, 6) : typed;
+		checked = { value: v, fraction: fraction ? typed : null };
 		const ok = Math.abs(v - m * 100) <= 2;
 		verdict = ok ? 'right' : 'wrong';
 		if (ok) solvedMystery = true;
@@ -158,7 +165,16 @@
 			</p>
 			<div class="row" style="--gap: 0.4rem; align-items: center">
 				<label class="small" for="am-m"><b>m =</b></label>
-				<input id="am-m" class="mono" bind:value={answer} inputmode="decimal" autocomplete="off" aria-label="Modulation depth in percent" disabled={verdict === 'right' || verdict === 'shown'} />
+				<input
+					id="am-m"
+					class="mono"
+					bind:value={answer}
+					oninput={() => verdict === 'wrong' && (verdict = null)}
+					inputmode="text"
+					autocomplete="off"
+					aria-label="Modulation depth in percent"
+					disabled={verdict === 'right' || verdict === 'shown'}
+				/>
 				<span class="mono">%</span>
 				{#if verdict === 'right' || verdict === 'shown'}
 					<button type="button" class="btn small primary" onclick={nextMystery}>New mystery →</button>
@@ -166,13 +182,15 @@
 					<button class="btn small primary" disabled={!answer.trim()}>Check</button>
 					<button type="button" class="btn small ghost" onclick={() => (verdict = 'shown')}>Show me</button>
 				{/if}
+				{#if !verdict}<NumberNote text={answer} unit="%" />{/if}
 			</div>
 			{#if verdict}
 				<p class={['small', 'status', verdict === 'right' ? 'good' : verdict === 'wrong' ? 'bad' : 'info']} aria-live="polite">
 					{#if verdict === 'wrong'}
-						Not quite. Use m = (V max − V min) ÷ (V max + V min).
+						Not quite: {checked.fraction === null ? `${plain(checked.value, 4)} %` : `${plain(checked.fraction)} (read as a fraction: ${plain(checked.value, 4)} %)`} is too
+						{checked.value > m * 100 ? 'high' : 'low'}. Count the divisions for V max and V min again, then use m = (V max − V min) ÷ (V max + V min).
 					{:else}
-						{verdict === 'right' ? '✓ Right! ' : ''}V max = {fmt1(pair[0])} div, V min = {fmt1(pair[1])} div. m = ({fmt1(pair[0])} − {fmt1(pair[1])}) ÷ ({fmt1(pair[0])} + {fmt1(pair[1])}) =
+						{verdict === 'right' ? '✓ Right! ' : ''}{verdict === 'right' && checked.fraction !== null ? `(${plain(checked.fraction)} as a fraction is ${plain(checked.value, 4)} %.) ` : ''}V max = {fmt1(pair[0])} div, V min = {fmt1(pair[1])} div. m = ({fmt1(pair[0])} − {fmt1(pair[1])}) ÷ ({fmt1(pair[0])} + {fmt1(pair[1])}) =
 						{fmt1(pair[0] - pair[1])} ÷ {fmt1(pair[0] + pair[1])} = {Math.round(m * 100)} %.
 					{/if}
 				</p>
@@ -262,7 +280,7 @@
 						<text x={(PX0 + PX1) / 2} y="208" class="ptick" text-anchor="middle">offset from the carrier (kHz)</text>
 						<text x="4" y="16" class="ptick">dB</text>
 					</svg>
-					<p class="tiny muted">Strength in dB below the carrier: −20 dB is 100 times less power, −40 dB 10 000 times less.</p>
+					<p class="tiny muted">Strength in <Abbr t="dB" /> below the carrier: −20 dB is 100 times less power, −40 dB 10 000 times less.</p>
 				</figure>
 				<div class="power" aria-label="Power split: carrier {Math.round(power.carrier * 100)} percent, sidebands {Math.round(power.sidebands * 100)} percent">
 					<p class="cap">Where the transmitter’s power goes</p>
@@ -335,8 +353,6 @@
 	.cap {
 		font-size: 0.7rem;
 		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
 		color: var(--muted);
 		margin: 0 0 0.3rem;
 	}

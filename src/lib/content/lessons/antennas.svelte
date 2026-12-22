@@ -29,7 +29,7 @@
 	} from '#lib/antennas/antennas-draw';
 	import { DBW_TABLE } from '#lib/antennas/antennas-model';
 
-	const F_MHZ = { sym: 'f', name: 'Frequency, in megahertz', unit: 'MHz' };
+	const F_MHZ = { sym: 'f', name: 'Frequency', unit: 'megahertz (MHz)' };
 	const HALF = {
 		ell_free: { sym: 'ℓ free', name: 'Half a wavelength in free space', unit: 'metres (m)' },
 		ell: { sym: 'ℓ', name: 'Length to cut the whole half-wave wire (both legs together)', unit: 'metres (m)' },
@@ -79,7 +79,7 @@
 	<p>
 		People call it an antenna, an aerial or a radiator. Whatever the word, no other part of a station does more to decide who hears you. A great
 		radio on a poor antenna sounds poor; a simple radio on a good antenna can work the world. An antenna works both ways. When you transmit, it turns the
-		<Abbr t="RF" /> current from the feeder into a radio wave. When you receive, a passing wave pushes a tiny RF current back into it.
+		<Abbr t="RF" /> current from the feeder into a radio wave. When you receive, a passing wave pushes a tiny <Abbr t="RF" /> current back into it.
 	</p>
 	<p>
 		You met the launch in <a href="/learn/radio-waves#launch">Radio waves</a>: the transmitter shoves the wire’s electrons back and forth
@@ -158,8 +158,8 @@
 	</Callout>
 	<Drill title="Near-field radio in your pocket">
 		<p>
-			Contactless bank cards, tap-to-pay phones, ski passes and <Abbr t="RFID" /> tags work only when you hold them a few centimetres from the
-			reader. That is deliberate: they use the near field, which fades so fast that a thief a few metres away hears almost nothing.
+			Contactless bank cards, tap-to-pay phones and many other <Abbr t="RFID" /> tags work only close to the reader, often just a few
+			centimetres. That is deliberate: they use the near field, which fades so fast that a thief a few metres away hears almost nothing.
 		</p>
 	</Drill>
 	<Check qid="an-near-field-public" />
@@ -173,11 +173,11 @@
 	ref="§15.3, 15.7"
 >
 	<p>
-		The <b>feed point</b> is where the feed line connects to the antenna. The ratio of RF voltage to RF current there is the antenna’s
+		The <b>feed point</b> is where the feed line connects to the antenna. The ratio of <Abbr t="RF" /> voltage to <Abbr t="RF" /> current there is the antenna’s
 		<b>feed-point impedance</b>, a lot like R = V ÷ I from <a href="/learn/electricity#ohms-law">Ohm’s law</a>. It is set by the antenna itself
 		(its shape, the frequency and where you connect), not by the transmitter or the coax. The happiest case is when it equals the coax’s
 		impedance, 50 Ω: then all the power goes in and nothing bounces back (<a href="/learn/feedlines#standing-waves">standing waves</a>).
-		Otherwise you need a matching device, which comes up in the next few sections.
+		The further it is from that, the more you need a matching device, which comes up in the next few sections.
 	</p>
 	<p>
 		The simplest antenna is a wire <b>half a wavelength</b> long. A wire that long <b>resonates</b>: it “rings” at that frequency, the way a
@@ -208,8 +208,8 @@
 	</Callout>
 	<Callout kind="warn">
 		<p>
-			Never touch the end of a wire antenna while anyone could transmit. The RF voltage there can be hundreds or thousands of volts and give a
-			nasty RF burn.
+			Never touch the end of a wire antenna while anyone could transmit. The <Abbr t="RF" /> voltage there can be hundreds or thousands of volts and give a
+			nasty <Abbr t="RF" /> burn.
 		</p>
 	</Callout>
 	<h3>How long is half a wave?</h3>
@@ -254,8 +254,8 @@
 	<Drill title="Height changes the impedance">
 		<p>
 			The 73–74 Ω figure is for a dipole far from anything. Real ground reflects part of the wave back at the wire, nudging the impedance up or down with
-			height. At ordinary heights expect 40 to 70 Ω; below a quarter wavelength up it is always lower. A small mismatch to 50 Ω coax is nothing
-			to worry about.
+			height. At ordinary heights expect 40 to 70 Ω, and a wire hung very low (under about a fifth of a wavelength) reads well below the free-space
+			figure. A small mismatch to 50 Ω coax is nothing to worry about.
 		</p>
 	</Drill>
 	<Check qid="an-hw-voltage-ends" />
@@ -276,14 +276,14 @@
 		Real antennas send more in some directions than others. Their <b>radiation pattern</b> shows how much, always measured in the far field.
 		And the pattern works both ways: an antenna <b>hears best in the same directions it transmits best</b>.
 	</p>
-	<p>A pattern is a 3-D shape, so we draw two flat slices of it:</p>
+	<p>A pattern is a 3-D shape, so we draw two flat slices of it (each bulge you see in a slice is called a <b>lobe</b>):</p>
 	<ul>
 		<li><b>Azimuth plot</b>: the horizontal plane, seen from above like a map. Which compass directions?</li>
 		<li><b>Elevation plot</b>: the vertical plane, seen from the side. How high above the horizon (0°) towards straight up (90°)?</li>
 	</ul>
 	<p>
 		The rings are in decibels below the strongest direction (<a href="/learn/decibels#three-and-ten">−3 dB is half the power, −10 dB a
-		tenth</a>), so the outer 0 dB ring is the antenna’s best direction.
+		tenth</a>), so the outer 0 <Abbr t="dB" /> ring is the antenna’s best direction.
 	</p>
 	<Callout kind="analogy" title="An inner tube on a stick">
 		<p>
@@ -354,13 +354,13 @@
 	ref="§15.4, 15.8, 15.10, 15.11"
 >
 	<p>
-		Antennas can be made of anything that conducts; copper wire and aluminium tube are favourites. RF current flows only in a thin skin at the
+		Antennas can be made of anything that conducts; copper wire and aluminium tube are favourites. <Abbr t="RF" /> current flows only in a thin skin at the
 		surface of a conductor (the <b>skin effect</b> from <a href="/learn/feedlines#coax">Coax, connectors and waveguide</a>), so a hollow tube works as well as a solid rod, and it’s lighter and stiffer.
 	</p>
 	<h3>Centre-fed dipole</h3>
 	<p>
 		Two quarter-wave legs, fed in the middle where the impedance is low (30 to 80 Ω, depending on height). Use 50 Ω coax with a
-		<b>1:1 choke balun</b> at the feed point, which keeps RF off the outside of the coax (<a href="/learn/feedlines#baluns">baluns</a>). You
+		<b>1:1 choke balun</b> at the feed point, which keeps <Abbr t="RF" /> off the outside of the coax (<a href="/learn/feedlines#baluns">baluns</a>). You
 		can also feed it with twin line cut to a length that happens to give a good match on one band.
 	</p>
 	<div class="fig">{@html centreFed}</div>
@@ -368,8 +368,8 @@
 	<p>
 		Feed the same wire at one end and that end can come right to the house. But the end is the high-voltage point: a few thousand ohms. An
 		<b><Abbr t="EFHW" /></b> therefore uses a high-ratio transformer, typically a <b>49:1 unun</b>, to bring that down to suit 50 Ω coax
-		(2450 Ω ÷ 49 = 50 Ω). It needs an RF earth (a ground rod or a short counterpoise wire) on the transformer, and an <Abbr t="ATU" /> is often
-		still needed. Strung horizontally its pattern is much like a dipole’s; bent, it is rounder.
+		(2450 Ω ÷ 49 = 50 Ω). It may also need an <Abbr t="RF" /> earth on the transformer (a ground rod, or a short “counterpoise” wire that stands
+		in for the earth), and with a fixed transformer like this an <Abbr t="ATU" /> is usually needed too. Strung horizontally its pattern is much like a dipole’s; bent, it is rounder.
 	</p>
 	<div class="fig">{@html efhw}</div>
 	<Callout kind="analogy" title="A bicycle’s low gear">
@@ -379,7 +379,7 @@
 		</p>
 	</Callout>
 	<p class="small muted">
-		A 9:1 unun is a different job: it suits a “random-length” wire rather than a true half-wave, and needs an ATU.
+		A 9:1 unun is a different job: it suits a “random-length” wire rather than a true half-wave, and needs an <Abbr t="ATU" />.
 	</p>
 	<Callout kind="warn">
 		<p>
@@ -394,7 +394,7 @@
 		impedance is about <b>300 Ω</b> (four times as much), which suits 300 Ω ribbon or ladder line. That figure isn’t fixed: make one conductor
 		thicker than the other, change the gap between them, or add a third conductor, and the impedance moves. Its other gift is a wider <b>bandwidth</b>:
 		the range of frequencies the antenna covers with an acceptable match. As you tune away from resonance its <Abbr t="SWR" /> rises more slowly.
-		Folded dipoles in tubing are popular on VHF and UHF. They don’t work well on harmonics.
+		Folded dipoles in tubing are popular on <Abbr t="VHF" /> and <Abbr t="UHF" />. They don’t work well on harmonics.
 	</p>
 	<div class="fig">{@html folded}</div>
 	<Callout kind="exam">
@@ -402,8 +402,8 @@
 	</Callout>
 	<Drill title="How thin is the skin?">
 		<p>
-			At 14 MHz almost all the current in a copper wire flows in the outer couple of hundredths of a millimetre. The higher the frequency, the
-			thinner the skin, which is why silver-plated and thick conductors are used at VHF and above.
+			At 14 MHz most of the current in a copper wire flows in the outer couple of hundredths of a millimetre. The higher the frequency, the
+			thinner the skin, which is why silver-plated and thick conductors are used at <Abbr t="VHF" /> and above.
 		</p>
 	</Drill>
 	<Drill title="Narrow on purpose: the small magnetic loop">
@@ -434,12 +434,12 @@
 		Resonance is exact at one frequency only, so no antenna is resonant across a whole band. That’s fine: <b>being resonant doesn’t make a wire
 		radiate any better</b>. Whatever power reaches a wire that is a bit too long or too short, it sends out just the same. Resonance only makes
 		the matching easy. A small mismatch needs nothing at all. A big one can upset a modern transmitter, which wants close to 50 Ω, and wastes
-		power in a long, lossy feeder; that’s when you add an ATU or a transformer.
+		power in a long, lossy feeder; that’s when you add an <Abbr t="ATU" /> or a transformer.
 	</p>
 	<Callout kind="tip">
 		<p>
-			An ATU at the radio makes the <i>transmitter</i> see 50 Ω. It doesn’t change the antenna, and it doesn’t remove the mismatch on the feeder
-			(<a href="/learn/feedlines#atu">more on ATUs</a>).
+			An <Abbr t="ATU" /> at the radio makes the <i>transmitter</i> see 50 Ω. It doesn’t change the antenna, and it doesn’t remove the mismatch on the feeder
+			(<a href="/learn/feedlines#atu">more on tuning units</a>).
 		</p>
 	</Callout>
 	<Widget id="wire-cutter" title="Cut it to resonance" challenge="Complete all four missions.">
@@ -455,13 +455,14 @@
 	<h3>One wire, many bands</h3>
 	<ul>
 		<li>
-			<b>Doublet and ATU.</b> A plain dipole that isn’t resonant on the bands you use is often called a <b>doublet</b>. Cut one to about half a
-			wave on your lowest band (40 m of wire for 3.6 MHz), feed it with <a href="/learn/feedlines#twin-line">ladder line</a> into an ATU, and it
+			<b>Doublet and <Abbr t="ATU" />.</b> A plain dipole that you also use on bands where it isn’t resonant is often called a <b>doublet</b>. Cut one to about half a
+			wave on your lowest band (40 m of wire for 3.6 MHz), feed it with <a href="/learn/feedlines#twin-line">ladder line</a> into an <Abbr t="ATU" />, and it
 			works on 7, 10 and 14 MHz too. Its pattern changes from band to band.
 		</li>
 		<li>
-			<b>G5RV-type.</b> A dipole fed through a length of parallel line that works as an impedance transformer, then coax. On a handful of HF
-			bands its SWR is low enough to use as it is; an ATU in the shack stretches it to most of the rest.
+			<b><Abbr t="G5RV" />-type.</b> A dipole fed through a length of parallel line that works as an impedance transformer, then coax. On several
+			<Abbr t="HF" /> bands its <Abbr t="SWR" /> stays below about 4:1 even without an <Abbr t="ATU" />, though a radio may still turn its power
+			down at that level. With an <Abbr t="ATU" /> in the shack it covers most of the <Abbr t="HF" /> bands.
 		</li>
 		<li>
 			<b>Trap dipole.</b> Each leg has a <b>trap</b>: a coil and a capacitor in parallel, tuned to the higher band (<a
@@ -475,7 +476,7 @@
 	</Callout>
 	<p>
 		One twist: below their tuned frequency, the traps behave like small coils, which make the wire electrically longer. So on the lower band the
-		outer pieces can be <b>shorter</b> than you’d expect. More traps give more bands, possibly without an ATU, and the pattern is different on
+		outer pieces can be <b>shorter</b> than you’d expect. More traps give more bands, possibly without an <Abbr t="ATU" />, and the pattern is different on
 		each band.
 	</p>
 	<Callout kind="exam">
@@ -492,7 +493,8 @@
 	</Drill>
 	<Drill title="G5RV and friends">
 		<p>
-			The G5RV was designed by Louis Varney in the 1950s. A popular variant, the ZS6BKW, changes the lengths for a better match on more bands.
+			The <Abbr t="G5RV" /> was devised by Louis Varney, whose call sign was <Abbr t="G5RV" />. A popular variant, the ZS6BKW (another call sign), changes the
+			lengths for a better match on more bands.
 			Both cope well when strung as an inverted V, with the middle high and the ends sloping down.
 		</p>
 	</Drill>
@@ -528,7 +530,7 @@
 	<div class="fig">{@html groundPlane}</div>
 	<p>
 		Seen from above, the pattern is a circle: <b>omnidirectional</b>. Seen from the side, it is strongest at a <b>low angle, about 20°</b> over
-		good ground (real ground soaks up the very lowest angles). Low angles reach far, so verticals are popular for long-distance HF.
+		good ground (real ground soaks up the very lowest angles). Low angles reach far, so verticals are popular for long-distance <Abbr t="HF" />.
 	</p>
 	<div class="pair">
 		<div class="fig">{@html gpElevation}</div>
@@ -536,13 +538,13 @@
 	</div>
 	<p>
 		They have practical pluses too: a small footprint, and a quarter-wave is shorter than the half-wave height a horizontal dipole needs to work
-		well. It needn’t be exactly λ/4, either: lay good radials, put an ATU right at its foot, and one vertical of whatever height suits your
-		garden can cover several HF bands.
+		well. It needn’t be exactly λ/4, either: lay good radials, put an <Abbr t="ATU" /> right at its foot, and one vertical of whatever height suits your
+		garden can cover several <Abbr t="HF" /> bands.
 	</p>
 	<table class="feel">
 		<thead><tr><th>Radials</th><th>Where you meet them</th><th>Feed impedance</th></tr></thead>
 		<tbody>
-			<tr><td>On (or in) the ground</td><td>HF verticals; needs plenty of radials</td><td class="mono">about 35 Ω</td></tr>
+			<tr><td>On (or in) the ground</td><td><Abbr t="HF" /> verticals; needs plenty of radials</td><td class="mono">about 35 Ω</td></tr>
 			<tr>
 				<td>Raised up (a counterpoise)</td>
 				<td><span class="nowrap">2 m</span> and <span class="nowrap">70 cm</span>; a few λ/4 radials, drooped <b>downwards</b> about <span class="nowrap">25–30°</span></td>
@@ -551,7 +553,7 @@
 		</tbody>
 	</table>
 	<p>
-		Raised radials have one catch: RF tends to wander back down the outside of the coax, so the real pattern is harder to predict. A choke on the
+		Raised radials have one catch: <Abbr t="RF" /> tends to wander back down the outside of the coax, so the real pattern is harder to predict. A choke on the
 		coax just below the radials helps.
 	</p>
 	<Callout kind="exam">
@@ -604,8 +606,8 @@
 	<p>
 		A Yagi is directional, a <b>beam</b>, so it sits on a <b>rotator</b> that turns it on the mast. Two-element versions exist (the driven
 		element plus a reflector or a director), but three elements is the common sweet spot.
-		Its feed point is low, about <b>20 Ω</b>, so it is often fed through a balun with a folded driven element (which raises the impedance) or a
-		<b>gamma match</b> (an adjustable rod alongside the driven element, giving an almost perfect 50 Ω).
+		Its feed point is low, about <b>20 Ω</b>, so it needs help to suit 50 Ω coax. One way is a folded driven element (which raises the impedance) with
+		a balun. Another is a <b>gamma match</b>: an adjustable rod alongside the driven element, giving an almost perfect 50 Ω.
 	</p>
 	<p>
 		The pattern is strong in front, weak behind, and almost deaf to the sides, along the elements. That works on receive too: a beam turned away
@@ -613,7 +615,7 @@
 	</p>
 	<p>
 		The <b>front-to-back ratio</b> says how much stronger the front is than the back. In decibels it is just a subtraction. On a plot with the
-		front at 0 dB, read the back lobe: at −24 dB, the front-to-back ratio is 24 dB.
+		front at 0 <Abbr t="dB" />, read the back lobe: at −24 dB, the front-to-back ratio is 24 dB.
 	</p>
 	<Formula block tex={'\\text{F/B} = G_{\\text{front}} - G_{\\text{back}}'} symbols={FB} label="all in dB" />
 	<p>
@@ -631,7 +633,7 @@
 	<div class="fig">{@html yagiHeight}</div>
 	<p>
 		Want more gain? Add directors. Each one narrows the beam a little more, but each adds less than the one before while the boom keeps growing.
-		That is why very long Yagis live on VHF and UHF, where the elements are short and light.
+		That is why very long Yagis live on <Abbr t="VHF" /> and <Abbr t="UHF" />, where the elements are short and light.
 	</p>
 	<Callout kind="exam">
 		<p>
@@ -653,7 +655,7 @@
 	</Drill>
 	<Drill title="Who invented it?">
 		<p>
-			Look along an old rooftop TV aerial and you are looking at a Japanese idea from the 1920s. Shintaro Uda worked it out at a university in
+			Look along an old rooftop <Abbr t="TV" /> aerial and you are looking at a Japanese idea from the 1920s. Shintaro Uda worked it out at a university in
 			Sendai with his colleague Hidetsugu Yagi. Yagi’s papers in English made his the famous name, which is why careful writers say Yagi–Uda.
 			Wartime radar used it long before television put it on millions of roofs.
 		</p>
@@ -676,46 +678,53 @@
 	</Callout>
 	<ul>
 		<li>
-			<b>Directivity</b>: how much stronger the best direction is than a reference antenna fed the same power. It is the same on receive.
+			<b>Directivity</b>: how much stronger the best direction is than a reference antenna <i>radiating</i> the same total power. It ignores
+			losses, and it is the same on receive.
 		</li>
 		<li>
 			<b>Efficiency</b>: the share of the power fed in that actually leaves as radio waves; the rest warms the antenna and the ground. Full-size
 			dipoles and Yagis manage over 95 %. A small magnetic loop on a low band can turn a third to three-quarters of the power into heat, and
 			antennas close to the ground lose some in the soil.
 		</li>
-		<li><b>Gain</b>: directivity minus losses. Always a little less than the directivity.</li>
+		<li>
+			<b>Gain</b>: directivity minus losses, which is how you compare when both antennas are <i>fed</i> the same power. Never more than the
+			directivity: a big antenna loses very little, a lossy one a lot.
+		</li>
 	</ul>
 	<p>Gain needs a yardstick, and there are two:</p>
 	<ul>
-		<li><b><Abbr t="dBi" /></b>: compared with the isotropic antenna. The isotropic antenna is 0 dBi.</li>
-		<li><b><Abbr t="dBd" /></b>: compared with a half-wave dipole in free space. The dipole itself is <b>2.15 dBi</b>, which is 0 dBd.</li>
+		<li><b><Abbr t="dBi" /></b>: compared with the isotropic antenna. The isotropic antenna is 0 <Abbr t="dBi" />.</li>
+		<li><b><Abbr t="dBd" /></b>: compared with a half-wave dipole in free space. The dipole itself is <b>2.15 <Abbr t="dBi" /></b>, which is 0 <Abbr t="dBd" />.</li>
 	</ul>
 	<Formula block tex={'G_{\\text{dBi}} = G_{\\text{dBd}} + 2.15'} />
 	<Callout kind="analogy" title="Measuring from the floor or from a step">
 		<p>
-			Measure a player’s height from the floor, or from the top of a 2.15-unit step: same player, two numbers. The one from the floor (dBi) is
+			Measure a player’s height from the floor, or from the top of a 2.15-unit step: same player, two numbers. The one from the floor (<Abbr t="dBi" />) is
 			always bigger.
 		</p>
 	</Callout>
 	<p>
-		A 3-element Yagi has about 7 dBd, which is about 9 dBi, in free space. Over the ground, antennas gain a few dB more, because the ground
-		reflection adds to the main lobe: a dipole half a wavelength above perfect (or very good) ground reaches about 8 dBi; over ordinary ground
+		A 3-element Yagi has about 7 <Abbr t="dBd" />, which is about 9 <Abbr t="dBi" />, in free space. Over the ground, antennas gain a few <Abbr t="dB" /> more, because the ground
+		reflection adds to the main lobe: a dipole half a wavelength above perfect (or very good) ground reaches about 8 <Abbr t="dBi" />; over ordinary ground
 		a little less.
 	</p>
 	<Widget id="gain-squeeze" title="Same power, different shapes" challenge="Complete all three missions.">
 		<GainSqueeze />
 	</Widget>
 	<Callout kind="memory">
-		<p><b>i is for isotropic</b>, the smaller yardstick, so the dBi number is always the bigger one.</p>
+		<p><b>i is for isotropic</b>, the smaller yardstick, so the <Abbr t="dBi" /> number is always the bigger one.</p>
 	</Callout>
 	<Callout kind="warn">
 		<p>
-			Don’t stand in front of a high-gain antenna in use, and never point one at people or animals. Keep clear of small HF magnetic loops: their
+			Don’t stand in front of a high-gain antenna in use, and never point one at people or animals. Keep clear of small <Abbr t="HF" /> magnetic loops: their
 			fields are concentrated in and around them. Mounting antennas high is the simplest protection.
 		</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>dBi = dBd + 2.15. Isotropic is 0 dBi; a half-wave dipole is 2.15 dBi. Gain = directivity less losses.</p>
+		<p>
+			<Abbr t="dBi" /> = <Abbr t="dBd" /> + 2.15. Isotropic is 0 <Abbr t="dBi" />; a half-wave dipole is 2.15 <Abbr t="dBi" />. Gain = directivity less
+			losses.
+		</p>
 	</Callout>
 	<Drill title="Gain as a formula">
 		<p>
@@ -725,7 +734,7 @@
 		<Formula block tex={'G = \\eta \\times D \\qquad\\qquad \\eta = \\frac{P_{\\text{rad}}}{P_{\\text{in}}}'} symbols={GAIN} />
 		<p>
 			A small loop aims its power almost as well as a dipole: D ≈ 1.5, against the dipole’s 1.64. If it radiates only 40 W of the 100 W fed in,
-			η = 0.4, so G = 0.4 × 1.5 = 0.6: less than an isotropic antenna, about −2 dBi.
+			η = 0.4, so G = 0.4 × 1.5 = 0.6: less than an isotropic antenna, about −2 <Abbr t="dBi" />.
 		</p>
 	</Drill>
 	<Check qid="an-dbi-dbd" />
@@ -748,14 +757,14 @@
 	</p>
 	<div class="fig">{@html capture}</div>
 	<p class="small muted caption">
-		Both antennas seen from where the wave comes from: it is heading straight at you, out of the page. The dashed shapes are the capture areas.
+		Both antennas seen from where the wave comes from: it travels straight away from you, into the page. The dashed shapes are the capture areas.
 	</p>
 	<h3>Dishes</h3>
 	<p>
 		A <b>parabolic dish</b> reflects a parallel wave from a distant station so that it all meets at one spot, the <b>focal point</b>, where a
-		small feed antenna sits. On transmit it works backwards: the feed’s signal leaves the dish as a narrow, parallel beam. Dishes are used on UHF
+		small feed antenna sits. On transmit it works backwards: the feed’s signal leaves the dish as a narrow, parallel beam. Dishes are used on <Abbr t="UHF" />
 		and microwaves, for satellites and space communication, and the gain climbs fast as the wavelength shrinks. A 1 m dish on 13 cm (2.4 GHz,
-		the band many amateurs use to reach the QO-100 satellite) has about 25 dBi, some 300 times an isotropic antenna, in a beam under 10° wide.
+		the band many amateurs use to reach the <Abbr t="QO-100" /> satellite) has about 25 <Abbr t="dBi" />, some 300 times an isotropic antenna, in a beam under 10° wide.
 		Transmitting feeds may be connected by <a href="/learn/feedlines#coax">waveguide</a>.
 	</p>
 	<div class="fig">{@html dish}</div>
@@ -766,7 +775,7 @@
 	<h3>Horns</h3>
 	<p>
 		A <b>horn</b> is a waveguide flared open like a trumpet. Its wide mouth gives it a big capture area, so it is highly directional with good
-		gain. Horns are microwave antennas: at HF one would be enormous.
+		gain. Horns are microwave antennas: at <Abbr t="HF" /> one would be enormous.
 	</p>
 	<div class="fig">{@html horn}</div>
 	<Callout kind="warn">
@@ -793,33 +802,34 @@
 >
 	<p>
 		You met <Abbr t="EIRP" /> in <a href="/learn/decibels#effective-power">Decibels</a>: one number for the whole station (transmitter,
-		amplifier, feeder, antenna) in its best direction. Now that you know dBi and dBd, here is the full picture:
+		amplifier, feeder, antenna) in its best direction. Now that you know <Abbr t="dBi" /> and <Abbr t="dBd" />, here is the full picture:
 	</p>
 	<ul>
 		<li>
-			<b>EIRP</b>, effective isotropic radiated power: the power an isotropic antenna would need to match your signal in your best direction.
+			<b><Abbr t="EIRP" /></b>, effective isotropic radiated power: the power an isotropic antenna would need to match your signal in your best direction.
 		</li>
 		<li><b><Abbr t="ERP" /></b>, effective radiated power: the power a half-wave dipole in free space would need.</li>
 	</ul>
-	<p>They differ by exactly 2.15 dB. The recipe is <a href="/learn/decibels#chain">the decibel chain</a> you already know:</p>
+	<p class="small muted">You may also see both names written with “equivalent” in place of “effective”.</p>
+	<p>They differ by exactly 2.15 <Abbr t="dB" />. The recipe is <a href="/learn/decibels#chain">the decibel chain</a> you already know:</p>
 	<Formula block tex={'\\text{EIRP} = P_{\\text{TX}} + G_{\\text{amp}} - L_{\\text{cable}} + G_{\\text{dBi}}'} symbols={CHAIN} label="powers in dBW" />
 	<Formula block tex={'\\text{ERP} = P_{\\text{TX}} + G_{\\text{amp}} - L_{\\text{cable}} + G_{\\text{dBd}}'} symbols={CHAIN} label="powers in dBW" />
 	<p class="small muted">
-		G<sub>dBi</sub> is the antenna gain G<sub>ant</sub> from Decibels, in dBi; for ERP use the same gain in dBd. G<sub>amp</sub> is the one new
+		G<sub>dBi</sub> is the antenna gain G<sub>ant</sub> from Decibels, in <Abbr t="dBi" />; for <Abbr t="ERP" /> use the same gain in <Abbr t="dBd" />. G<sub>amp</sub> is the one new
 		term: an amplifier between the radio and the feeder.
 	</p>
 	<Formula block tex={'\\text{ERP} = \\text{EIRP} - 2.15'} label="in dBW" />
-	<p>The exam uses these dBW values (<a href="/learn/decibels#dbw">from Decibels</a>):</p>
+	<p>The exam uses these <Abbr t="dBW" /> values (<a href="/learn/decibels#dbw">from Decibels</a>):</p>
 	<table class="mini">
 		<tbody>
-			<tr><th>dBW</th>{#each DBW_TABLE as [d] (d)}<td class="mono">{d}</td>{/each}</tr>
+			<tr><th><Abbr t="dBW" /></th>{#each DBW_TABLE as [d] (d)}<td class="mono">{d}</td>{/each}</tr>
 			<tr><th>watts</th>{#each DBW_TABLE as [d, wt] (d)}<td class="mono nowrap">{fmtW(wt)}</td>{/each}</tr>
 		</tbody>
 	</table>
 	<div class="card example">
-		<p><b>Worked example</b>: 25 W into 2 dB of feeder loss and a 2 m Yagi of 14 dBi.</p>
-		<p class="mono small">EIRP = 14 dBW − 2 dB + 14 dBi = 26 dBW = 400 W</p>
-		<p class="mono small">ERP = 26 − 2.15 = 23.85 dBW ≈ 240 W</p>
+		<p><b>Worked example</b>: 25 W into 2 dB of feeder loss and a 2 m Yagi of 14 <Abbr t="dBi" />.</p>
+		<p class="mono small"><Abbr t="EIRP" /> = 14 <Abbr t="dBW" /> − 2 dB + 14 <Abbr t="dBi" /> = 26 <Abbr t="dBW" /> = 400 W</p>
+		<p class="mono small"><Abbr t="ERP" /> = 26 − 2.15 = 23.85 <Abbr t="dBW" /> ≈ 240 W</p>
 	</div>
 	<p>
 		What does that mean? Only about 16 W actually reaches the antenna, and it can’t radiate more than that. But in its best direction, a distant
@@ -830,8 +840,8 @@
 		<p>The same litres per minute, squeezed into a jet that reaches the far end of the garden. The nozzle adds no water.</p>
 	</Callout>
 	<p>
-		ERP compares with a dipole in free space. A real dipole at a sensible height has several dB more than that, so EIRP is often the clearer
-		comparison. EIRP also lets you work out the field strength in front of the antenna, which the Safety module uses.
+		<Abbr t="ERP" /> compares with a dipole in free space. A real dipole at a sensible height has several dB more than that, so <Abbr t="EIRP" /> is often
+		the clearer comparison. <Abbr t="EIRP" /> also lets you work out the field strength in front of the antenna, which the Safety module uses.
 	</p>
 	<Widget id="station-builder" title="Build a station: EIRP and ERP" challenge="Complete all three missions.">
 		<StationBuilder />
@@ -839,15 +849,18 @@
 	<Callout kind="ireland" title="Ireland: where EIRP is the limit">
 		<p>
 			Irish power limits are mostly given as <Abbr t="PEP" /> at the transmitter (or final amplifier) output (<a
-				href="/learn/bandplans#power-limits">see Band plans</a>). The exception is the 60 m range, 5.3515–5.3665 MHz: <b>15 W EIRP</b>, which is
-			12 dBW. That limit includes your feeder loss and your antenna’s gain.
+				href="/learn/bandplans#power-limits">see Band plans</a>). The exception is the 60 m range, 5.3515–5.3665 MHz: <b>15 W <Abbr t="EIRP" /></b>, which is
+			12 <Abbr t="dBW" />. That limit includes your feeder loss and your antenna’s gain.
 		</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>EIRP uses dBi; ERP uses dBd. They differ by 2.15 dB, so ERP = EIRP − 2.15. Learn the dBW table.</p>
+		<p>
+			<Abbr t="EIRP" /> uses <Abbr t="dBi" />; <Abbr t="ERP" /> uses <Abbr t="dBd" />. They differ by 2.15 dB, so <Abbr t="ERP" /> = <Abbr t="EIRP" /> − 2.15.
+			Learn the <Abbr t="dBW" /> table.
+		</p>
 	</Callout>
 	<Callout kind="tip">
-		<p>A big EIRP is not more power. The antenna never radiates more than it is fed: it only aims it.</p>
+		<p>A big <Abbr t="EIRP" /> is not more power. The antenna never radiates more than it is fed: it only aims it.</p>
 	</Callout>
 	<Check qid="an-eirp-calc" />
 	<Check qid="an-erp-calc" />

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const BATTERIES = [
@@ -14,12 +15,27 @@
 	let tx = $state(20);
 	let duty = $state(30);
 	const target = 6;
+	/** an "activation" with no transmitting would not be one */
+	const MIN_DUTY = 10;
+	const MAX_AH = 18;
 
 	const b = $derived(BATTERIES[bIdx]);
 	const usableAh = $derived(b.ah * b.usable);
 	const avg = $derived(rx * (1 - duty / 100) + tx * (duty / 100));
 	const hours = $derived(usableAh / avg);
-	const ok = $derived(hours >= target && b.ah <= 18);
+	const ok = $derived(hours >= target && b.ah <= MAX_AH && duty >= MIN_DUTY);
+	const status = $derived.by(() => {
+		if (ok) return `✓ Plan works: about ${hours.toFixed(1)} h from ${b.ah === 18 ? 'an' : 'a'} ${b.ah} Ah battery.`;
+		if (hours < target) {
+			const short = `Not yet: ${hours.toFixed(1)} h is short of ${target} h.`;
+			const save = 'less transmit current (less power) or less time transmitting';
+			if (b.ah > MAX_AH) return `${short} The challenge also wants a battery of ${MAX_AH} Ah or less, so pick one of those and use ${save}.`;
+			if (b.ah === MAX_AH) return `${short} ${MAX_AH} Ah is the biggest battery allowed, so try ${save}.`;
+			return `${short} Try a bigger battery (up to ${MAX_AH} Ah), ${save}.`;
+		}
+		if (b.ah > MAX_AH) return `That lasts long enough, but the challenge is a battery of ${MAX_AH} Ah or less: it is much lighter to carry.`;
+		return `It lasts long enough, but you are hardly transmitting. Plan for at least ${MIN_DUTY} % of the time on transmit.`;
+	});
 	$effect(() => {
 		if (ok) w.complete();
 	});
@@ -41,7 +57,7 @@
 		<label>
 			Transmit current <span class="mono">{tx} A</span>
 			<input type="range" min="2" max="22" step="1" bind:value={tx} />
-			<span class="tiny muted">≈ {tx < 5 ? '5–10 W QRP' : tx < 12 ? '25–50 W' : '100 W'} output on a typical rig</span>
+			<span class="tiny muted">≈ <AbbrText text={tx < 5 ? '5–10 W QRP' : tx < 15 ? '25–75 W' : '100 W'} interactive={false} /> output on a typical rig</span>
 		</label>
 		<label>
 			Time spent transmitting <span class="mono">{duty} %</span>
@@ -49,6 +65,13 @@
 			<span class="tiny muted">{duty <= 20 ? 'Mostly listening: casual operating' : duty <= 50 ? 'Busy contact rate' : 'Contest or digital-mode marathon'}</span>
 		</label>
 	</div>
+	<p class="tiny muted chem">
+		<AbbrText
+			text={b.chem.startsWith('LiFePO4')
+				? 'LiFePO4 batteries can safely give about 90 % of their rated capacity.'
+				: `${b.ah === 7 ? 'SLA' : 'Leisure'} lead-acid batteries should only be run down to about half, so count on 50 %.`}
+		/>
+	</p>
 
 	<div class="out">
 		<div class="calc mono small">
@@ -56,11 +79,12 @@
 			usable = {b.ah} Ah × {b.usable} = <b>{usableAh.toFixed(1)} Ah</b><br />
 			runtime ≈ {usableAh.toFixed(1)} / {avg.toFixed(2)} = <b>{hours.toFixed(1)} h</b>
 		</div>
-		<div class="gauge" aria-label="Runtime {hours.toFixed(1)} hours, target {target} hours">
+		<div class="gauge" role="img" aria-label="Runtime {hours.toFixed(1)} hours, target {target} hours">
 			<span class={['fill', { good: hours >= target }]} style:width="{pct * 100}%"></span>
 			<span class="target" style:left="{(target / 12) * 100}%"><span class="tiny">{target} h activation</span></span>
 		</div>
 		<div class="ticks tiny muted"><span>0 h</span><span>3</span><span>6</span><span>9</span><span>12 h+</span></div>
+		<p class={['small', 'status', { good: ok }]} aria-live="polite">{status}</p>
 	</div>
 </div>
 
@@ -80,6 +104,16 @@
 	}
 	.out {
 		margin-top: 1rem;
+	}
+	.chem {
+		margin: 0.75rem 0 0;
+	}
+	.status {
+		margin: 0.75rem 0 0;
+	}
+	.status.good {
+		color: var(--ok);
+		font-weight: 600;
 	}
 	.calc {
 		background: var(--surface-2);

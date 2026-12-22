@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { plotPath } from '#lib/waves/wave';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 
 	const w = useWidget();
 	const R = 10; // both lamps
@@ -37,8 +38,16 @@
 	});
 
 	let matchedPeaks = $state<number[]>([]);
+	// a match counts once it is held for a moment, not when the battery slider merely sweeps past it
 	$effect(() => {
-		if (matched && !matchedPeaks.includes(peak)) matchedPeaks = [...matchedPeaks, peak];
+		const p = peak;
+		if (!matched) return;
+		const timer = setTimeout(() => {
+			if (!matchedPeaks.includes(p)) matchedPeaks = [...matchedPeaks, p];
+		}, 500);
+		return () => clearTimeout(timer);
+	});
+	$effect(() => {
 		if (matchedPeaks.length >= 2) w.complete();
 	});
 
@@ -53,6 +62,9 @@
 	const vPath = $derived(plotPath((c) => peak * Math.sin(2 * Math.PI * c), 0, 2, GX, vY));
 	const pPath = $derived(plotPath((c) => (peak * Math.sin(2 * Math.PI * c)) ** 2 / R, 0, 2, GX, pY));
 	const cursor = $derived(GX(((t / 2) % 2 + 2) % 2));
+	// the two line labels keep at least 13 px apart, even when their lines almost coincide
+	const avgLabelY = $derived(pY(pAvg) + 4);
+	const dcLabelY = $derived(Math.abs(pY(pDc) + 4 - avgLabelY) >= 13 ? pY(pDc) + 4 : avgLabelY + (pDc > pAvg ? -13 : 13));
 	const fmt = (v: number) => (v < 10 ? v.toFixed(2) : v.toFixed(1));
 </script>
 
@@ -60,7 +72,8 @@
 	<svg viewBox="0 0 120 130" class="lamp" aria-hidden="true">
 		<circle cx="60" cy="52" r={20 + glow * 38} fill="var(--glow)" opacity={glow * 0.75} />
 		<circle cx="60" cy="52" r="26" fill={glow > 0.02 ? 'var(--glow)' : 'var(--surface-2)'} fill-opacity={0.25 + glow * 0.75} stroke="var(--ink-2)" stroke-width="2" />
-		<path d="M50 60 q5 -18 10 0 q5 18 10 0" fill="none" stroke="var(--ink-2)" stroke-width="2" />
+		<!-- a zig-zag filament: a wavy one reads as the “AC” symbol, wrong on the DC lamp -->
+		<path d="M53 78 L50 56 L54 47 L57 56 L60 47 L63 56 L66 47 L70 56 L67 78" fill="none" stroke="var(--ink-2)" stroke-width="1.5" />
 		<rect x="47" y="78" width="26" height="18" rx="3" fill="var(--surface-2)" stroke="var(--ink-2)" stroke-width="2" />
 		<text x="60" y="120" text-anchor="middle" class="lamp-t">{label}</text>
 	</svg>
@@ -100,26 +113,35 @@
 		<line x1={GX0} y1={pY(0)} x2={GX1} y2={pY(0)} class="zero" />
 		<path d={pPath} class="p" />
 		<line x1={GX0} y1={pY(pAvg)} x2={GX1} y2={pY(pAvg)} class="avg" />
-		<text x={GX1 + 8} y={pY(pAvg) + 4} class="lbl">AC average</text>
+		<text x={GX1 + 8} y={avgLabelY} class="lbl">AC average</text>
 		{#if !matched}
 			<line x1={GX0} y1={pY(pDc)} x2={GX1} y2={pY(pDc)} class="dcline" />
-			<text x={GX1 + 8} y={pY(pDc) + (pDc > pAvg ? -2 : 12)} class="lbl">DC lamp</text>
+			<text x={GX1 + 8} y={dcLabelY} class="lbl">DC lamp</text>
 		{/if}
 		{#if !reduced}<line x1={cursor} y1="24" x2={cursor} y2="210" class="cursor" />{/if}
 	</svg>
 	<p class="tiny muted legend">
-		<span class="sw v"></span> AC voltage (slowed right down) <span class="sw p"></span> heat it makes in the lamp
-		<span class="sw a"></span> average heat <span class="sw d"></span> DC lamp's heat
+		<!-- each entry's text sits in one span, so the flex gap does not split words around an abbreviation -->
+		<span class="sw v"></span> <span><Abbr t="AC" /> voltage (slowed right down)</span> <span class="sw p"></span> heat it makes in the lamp
+		<span class="sw a"></span> average heat <span class="sw d"></span> <span><Abbr t="DC" /> lamp's heat</span>
 	</p>
 
-	{#if matched}
-		<p class="small aha">
-			<b>Matched!</b> {dc.toFixed(2)} V of DC heats the lamp exactly as much as AC with a {peak} V peak. {dc.toFixed(2)} ÷ {peak} ≈
-			<b>0.707</b>. That number is the same for every sine wave: this DC-equivalent is the <b>rms</b> value.
-		</p>
-	{:else}
-		<p class="small muted">Adjust the battery until the DC lamp makes the same average heat as the AC lamp.</p>
-	{/if}
+	<div aria-live="polite">
+		{#if matched}
+			<p class="small aha">
+				<b>Matched!</b> {dc.toFixed(2)} V of <Abbr t="DC" /> heats the lamp as much as <Abbr t="AC" /> with a {peak} V peak. {dc.toFixed(2)} ÷ {peak} ≈
+				<b>0.707</b>. That number is the same for every sine wave: this DC-equivalent is the <b><Abbr t="rms" /></b> value.
+			</p>
+		{:else}
+			<p class="small muted">
+				{#if pDc > pAvg}
+					The <Abbr t="DC" /> lamp makes <b>more</b> heat than the <Abbr t="AC" /> lamp: turn the battery down.
+				{:else}
+					The <Abbr t="DC" /> lamp makes <b>less</b> heat than the <Abbr t="AC" /> lamp: turn the battery up.
+				{/if}
+			</p>
+		{/if}
+	</div>
 	<p class="tiny muted">Matched: {matchedPeaks.length ? matchedPeaks.map((p) => `${p} V peak ✓`).join(' · ') : 'none yet'}</p>
 </div>
 

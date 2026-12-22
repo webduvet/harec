@@ -132,7 +132,11 @@ export function spell(abbr: string, full: string): { text: string; hl: boolean }
 }
 
 const AUTO_KEYS = [...Object.keys(GLOSSARY), ...QCODES.map((q) => q.code)].sort((a, b) => b.length - a.length);
-const AUTO_RE = new RegExp(`(?<![A-Za-z0-9])(${AUTO_KEYS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![A-Za-z0-9])`, 'g');
+const AUTO_RE = new RegExp(
+	// an optional plural "s" (LEDs, SDRs); Ø counts as a letter so call-sign suffixes are not mistaken for words
+	`(?<![A-Za-z0-9Ø])(${AUTO_KEYS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})s?(?![A-Za-z0-9Ø])`,
+	'g'
+);
 
 /** Split plain text into runs, marking known abbreviations and Q-codes (case-sensitive, whole words). */
 export function splitAbbr(text: string): { text: string; abbr?: string }[] {
@@ -140,9 +144,39 @@ export function splitAbbr(text: string): { text: string; abbr?: string }[] {
 	let last = 0;
 	for (const m of text.matchAll(AUTO_RE)) {
 		if (m.index > last) out.push({ text: text.slice(last, m.index) });
-		out.push({ text: m[0], abbr: m[0] });
+		out.push({ text: m[0], abbr: m[1] });
 		last = m.index + m[0].length;
 	}
 	if (last < text.length) out.push({ text: text.slice(last) });
 	return out;
+}
+
+/** Tooltip text for an abbreviation or Q-code. */
+export function abbrTitle(t: string): string | undefined {
+	const e = lookupAbbr(t);
+	return e ? `${e.full}${e.note ? `: ${e.note}` : ''}` : undefined;
+}
+
+const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/**
+ * Add hover explanations to the abbreviations inside an HTML string (a quiz explanation or choice),
+ * leaving tags, SVG figures and existing <abbr> elements alone.
+ */
+export function annotateAbbrHtml(html: string): string {
+	let skip = 0;
+	return html
+		.split(/(<[^>]*>)/)
+		.map((part, i) => {
+			if (i % 2) {
+				const tag = /^<(\/?)(svg|abbr)\b/i.exec(part);
+				if (tag && !part.endsWith('/>')) skip += tag[1] ? -1 : 1;
+				return part;
+			}
+			if (skip) return part;
+			return splitAbbr(part)
+				.map((r) => (r.abbr ? `<abbr title="${escapeAttr(abbrTitle(r.abbr) ?? '')}">${r.text}</abbr>` : r.text))
+				.join('');
+		})
+		.join('');
 }

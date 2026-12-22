@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 	import { CASES, CAUSES, CAUSE_ORDER, TOOLS, TOOL_ORDER, OPENING, toolInText, type Cause, type Tool } from '#lib/content/data/emc-cases';
 
@@ -26,10 +27,11 @@
 	let partly = $state<Tool[]>([]);
 	let fixed = $state<Tool | null>(null);
 	let solved = $state<string[]>([]);
+	/** counts every case opened, so a repeated case still gets a new number */
+	let caseNo = $state(1);
 	let note = $state<{ ok: boolean; part?: boolean; text: string } | null>(null);
 
 	const c = $derived(CASES.find((x) => x.id === caseId)!);
-	const caseNo = $derived(solved.length + (fixed ? 0 : 1));
 
 	function pickCause(k: Cause) {
 		cause = k;
@@ -53,6 +55,7 @@
 		}
 	}
 	function load(id: string) {
+		caseNo++;
 		caseId = id;
 		clues = 0;
 		cause = null;
@@ -66,7 +69,9 @@
 		const left = OPENING.filter((id) => !solved.includes(id));
 		if (left.length) return load(left[0]);
 		const rng = makeRng(randomSeed());
-		load(rng.pick(CASES.filter((x) => x.id !== caseId)).id);
+		// cases you haven’t solved yet come first
+		const fresh = CASES.filter((x) => !solved.includes(x.id));
+		load(rng.pick(fresh.length ? fresh : CASES.filter((x) => x.id !== caseId)).id);
 	}
 	$effect(() => {
 		if (solved.length >= GOAL) w.complete();
@@ -75,7 +80,7 @@
 
 <div class="det">
 	<div class="head">
-		<span class="small muted">Case {Math.min(caseNo, 99)}</span>
+		<span class="small muted">Case {caseNo}</span>
 		<div class="dots" aria-label="Solved {solved.length} of {GOAL}" role="img">
 			{#each Array.from({ length: GOAL }, (_, i) => i) as i (i)}
 				<span class={['dot', i < solved.length && 'on']}></span>
@@ -85,11 +90,11 @@
 	</div>
 
 	<article class="card">
-		<h4>{c.title}</h4>
-		<p class="story">{c.story}</p>
+		<h4><AbbrText text={c.title} /></h4>
+		<p class="story"><AbbrText text={c.story} /></p>
 		<ul class="clues" aria-live="polite">
 			{#each c.clues.slice(0, clues) as cl, i (i)}
-				<li class="small"><span class="tag">Clue {i + 1}</span> {cl}</li>
+				<li class="small"><span class="tag">Clue {i + 1}</span> <AbbrText text={cl} /></li>
 			{/each}
 		</ul>
 		{#if clues < 3 && !fixed}
@@ -105,7 +110,7 @@
 					class={['btn', 'small', 'choice', causeOk && k === c.cause && 'ok', cause === k && !causeOk && 'wrong']}
 					aria-pressed={cause === k}
 					disabled={causeOk && k !== c.cause}
-					onclick={() => pickCause(k)}>{CAUSES[k].long}</button
+					onclick={() => pickCause(k)}><span><AbbrText text={CAUSES[k].long} interactive={false} /></span></button
 				>
 			{/each}
 		</div>
@@ -120,7 +125,7 @@
 						class={['chip', 'tool', fixed === t && 'good', tried.includes(t) && 'tried', partly.includes(t) && 'partly']}
 						aria-pressed={fixed === t}
 						disabled={!!fixed && fixed !== t}
-						onclick={() => pickTool(t)}>{TOOLS[t]}</button
+						onclick={() => pickTool(t)}><span><AbbrText text={TOOLS[t]} interactive={false} /></span></button
 					>
 				{/each}
 			</div>
@@ -128,14 +133,14 @@
 	{/if}
 
 	{#if note}
-		<p class={['small', 'note', note.ok ? 'good' : note.part ? 'part' : 'bad']} aria-live="polite">{note.text}</p>
+		<p class={['small', 'note', note.ok ? 'good' : note.part ? 'part' : 'bad']} aria-live="polite"><AbbrText text={note.text} /></p>
 	{/if}
 
 	{#if fixed}
 		<div class="verdict" aria-live="polite">
-			<p class="small"><b>Case closed.</b> {c.verdict}</p>
+			<p class="small"><b>Case closed.</b> <AbbrText text={c.verdict} /></p>
 			{#if c.good.length > 1}
-				<p class="tiny muted">Also works: {c.good.filter((t) => t !== fixed).map(toolInText).join('; ')}.</p>
+				<p class="tiny muted">Also works: <AbbrText text={c.good.filter((t) => t !== fixed).map(toolInText).join('; ')} />.</p>
 			{/if}
 			<button class="btn small primary" onclick={next}>{solved.length >= OPENING.length ? 'New case' : 'Next case'}</button>
 		</div>

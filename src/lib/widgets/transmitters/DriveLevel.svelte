@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { useNarrow } from './narrow.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -21,17 +23,18 @@
 	const over = $derived(Math.max(0, level - THR) / (100 - THR)); // 0…1
 	const watts = $derived(level <= THR ? 100 * (level / THR) ** 2 : 100);
 	const alc = $derived(Math.round(over * 100));
-	const ghost2 = $derived(Math.max(level > THR ? -45 + 25 * over : -90, proc ? -30 : -90));
+	const sigDb = $derived(watts > 0 ? 10 * Math.log10(watts / 100) : -90);
+	/** the processor's mess sits about 30 dB under the signal, so with no signal there is none */
+	const ghost2 = $derived(Math.max(level > THR ? -45 + 25 * over : -90, proc ? sigDb - 30 : -90));
 	const ghost3 = $derived(ghost2 - 8);
 	const ghosts = $derived(ghost2 > -55);
-	const sigDb = $derived(watts > 0 ? 10 * Math.log10(watts / 100) : -90);
 	/** extra width (Hz, each side) of the distorted signal's skirt */
 	const skirt = $derived(over * 260 + (proc ? 120 : 0));
 
 	const MISSIONS = [
 		{ id: 'clean', text: 'Get at least 90 W out with zero ALC.', test: () => watts >= 90 && alc === 0 && !proc },
 		{ id: 'ghosts', text: 'Turn the audio up too far (80 or more) and find the ghosts.', test: () => level >= 80 },
-		{ id: 'proc', text: 'At a sensible level, switch the speech processor on. What does it do to data?', test: () => proc && level <= THR }
+		{ id: 'proc', text: 'At a sensible level (at least 50 W, zero ALC), switch the speech processor on. What does it do to data?', test: () => proc && watts >= 50 && level <= THR }
 	];
 	let achieved = $state<Record<string, boolean>>({});
 	$effect(() => {
@@ -41,6 +44,17 @@
 
 	const status = $derived.by(() => {
 		const wt = Math.round(watts);
+		if (level === 0) return { kind: 'info', text: 'No audio, so no signal at all: an SSB transmitter sends nothing without audio. Turn the audio up.' };
+		if (proc && level > THR)
+			return {
+				kind: 'bad',
+				text: `Two faults at once: too much audio (${wt} W, ALC ${alc} %) and the speech processor on. Switch the processor off and turn the audio down until the ALC reads zero.`
+			};
+		if (proc && watts < 50)
+			return {
+				kind: 'info',
+				text: `Speech processor on, but only ${wt < 1 ? 'under 1' : wt} W out. Turn the audio up to a sensible level (at least 50 W, ALC still zero), then judge what the processor does.`
+			};
 		if (proc)
 			return {
 				kind: 'bad',
@@ -87,7 +101,7 @@
 
 <div class="dl">
 	<p class="small scen">
-		FT8 on 20 m: your software sends an <b>800 Hz</b> tone and the radio is on <b>upper sideband at 14.074 MHz</b>, so your signal goes out at
+		<Abbr t="FT8" /> on 20 m: your software sends an <b>800 Hz</b> tone and the radio is on <b>upper sideband at 14.074 MHz</b>, so your signal goes out at
 		14.0748 MHz. Set the computer’s audio level.
 	</p>
 
@@ -150,7 +164,7 @@
 
 	<div class="meters">
 		<div class="meter">
-			<span class="small">RF output <b class="mono">{Math.round(watts)} W</b></span>
+			<span class="small"><Abbr t="RF" /> output <b class="mono">{Math.round(watts)} W</b></span>
 			<div class="bar" role="img" aria-label="RF output {Math.round(watts)} watts of a rated 100">
 				<span class="fill" style:width="{(watts / 120) * 100}%"></span>
 				<span class="mark" style:left="{(100 / 120) * 100}%"></span>
@@ -158,7 +172,7 @@
 			<span class="tiny muted scale"><span>0</span><span style:left="{(100 / 120) * 100}%">rated 100 W</span><span class="end">120 W</span></span>
 		</div>
 		<div class="meter">
-			<span class="small">ALC <b class="mono">{alc} %</b> <span class="tiny muted">keep at 0 for data</span></span>
+			<span class="small"><Abbr t="ALC" /> <b class="mono">{alc} %</b> <span class="tiny muted">keep at 0 for data</span></span>
 			<div class="bar" role="img" aria-label="ALC {alc} percent">
 				<span class={['fill', 'alc', alc > 0 && 'on', alc > 40 && 'hi']} style:width="{alc}%"></span>
 			</div>
@@ -166,11 +180,11 @@
 		</div>
 	</div>
 
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={[achieved[m.id] && 'done']}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={[achieved[m.id] && 'done']}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

@@ -5,6 +5,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import QCodeFlashcards from '#lib/widgets/QCodeFlashcards.svelte';
 	import QCodeSpeedMatch from '#lib/widgets/QCodeSpeedMatch.svelte';
 	import QsoDecoder from '#lib/widgets/QsoDecoder.svelte';
@@ -21,7 +22,7 @@
 				<tr class={{ extra: !q.core }}>
 					<td class="mono code">{q.code}</td>
 					<td>{q.question}</td>
-					<td>{q.answer}{#if q.tip}<div class="tip tiny">{q.tip}</div>{/if}</td>
+					<td>{q.answer}{#if q.tip}<div class="tip tiny"><AbbrText text={q.tip} /></div>{/if}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -46,22 +47,23 @@
 	</Callout>
 	<Drill title="Where the Q came from" level="rabbit">
 		<p>
-			The first dozen Q-codes appeared in British maritime lists around 1909 and went international with the 1912 Radiotelegraph Convention,
-			the same year as the Titanic disaster. Some of those originals, like QRK, QRL, QRM and QRN, are still on the air every day. Aviation and
-			maritime services use other blocks of Q-codes (aviation QA…–QN…, maritime QO…–QQ…).
+			Q-codes first appeared in British maritime lists around 1909 and went international with the 1912 Radiotelegraph Convention, the same
+			year as the Titanic disaster. Some of those early codes, like <Abbr t="QRK" />, <Abbr t="QRL" />, <Abbr t="QRM" /> and <Abbr t="QRN" />,
+			are still on the air every day. Aviation and maritime services use other blocks of Q-codes (aviation QA…–QN…, maritime QO…–QQ…).
 		</p>
 	</Drill>
+	<Check qid="qc-why-q" />
 </Block>
 
 <Block id="ask-or-tell" title="Asking or telling" gist="The same code is a question when followed by ? (or asked in a questioning tone) and a statement without it." ref="§26.2">
 	<p>Every Q-code works two ways:</p>
 	<ul>
-		<li><b>QRL?</b> “Is this frequency in use?” <span class="muted">(question: the code + question mark)</span></li>
-		<li><b>QRL</b> “The frequency is in use.” <span class="muted">(statement or answer)</span></li>
+		<li><b><Abbr t="QRL" />?</b> “Is this frequency in use?” <span class="muted">(question: the code + question mark)</span></li>
+		<li><b><Abbr t="QRL" /></b> “The frequency is in use.” <span class="muted">(statement or answer)</span></li>
 	</ul>
 	<p>
-		On <Abbr t="CW" /> you send the <span class="mono">?</span> character. On phone you simply say it as a question: “QSL?”, meaning “did you copy that?”. You can also
-		add details: <span class="mono">QSY 7025</span> = “change to 7.025 MHz”, <span class="mono">QRX 5</span> = “wait 5 minutes”.
+		On <Abbr t="CW" /> you send the <span class="mono">?</span> character. On phone you simply say it as a question: “<Abbr t="QSL" />?”, meaning “did you copy that?”. You can also
+		add details: <span class="mono"><Abbr t="QSY" /> 7025</span> = “change to 7025 kHz” (that is 7.025 MHz), <span class="mono"><Abbr t="QRX" /> 5</span> = “wait 5 minutes”.
 	</p>
 	<Callout kind="tip">
 		<p>
@@ -76,14 +78,15 @@
 	{@render codeTable('signal')}
 	<Callout kind="memory">
 		<p>
-			Q<b>R</b>M = <b>M</b>an-made interference (other stations, electrical gadgets). QR<b>N</b> = <b>N</b>atural noise (static, lightning).
+			QR<b>M</b> = <b>M</b>an-made interference (other stations, electrical gadgets). QR<b>N</b> = <b>N</b>atural noise (static, lightning).
 			QS<b>B</b> = signal <b>B</b>obbing up and down (fading).
 		</p>
 	</Callout>
 	<p>
-		<Abbr t="QSB" /> links straight to propagation: fading is caused by the ionosphere shifting under the signal’s path (more in
-		<a href="/learn/propagation#fading">Fading (QSB)</a>). Readability is also the R in an <Abbr t="RST" /> report, which you will meet in
-		<a href="/learn/operating#rst">Signal reports: RST</a>.
+		<Abbr t="QSB" /> links straight to propagation: on the shortwave bands, fading mostly comes from the ionosphere (the layer high up that bends
+		radio waves back to Earth) moving, so the signal arriving at you keeps changing (more in <a href="/learn/propagation#fading">Fading (QSB)</a>).
+		Readability is also the R in an <Abbr t="RST" /> report, which you will meet in <a href="/learn/operating#rst">Signal reports: RST</a>.
+		<Abbr t="QRK" /> and the R of <Abbr t="RST" /> both run from 1 to 5, but the official wording of the steps is not identical.
 	</p>
 	<Check qid="qc-qrm-vs-qrn" />
 </Block>
@@ -96,8 +99,8 @@
 	</Widget>
 	<Callout kind="memory">
 		<p>
-			Pairs help: <b>QRO</b> / <b>QRP</b> = more / less power (O for “Oomph”, P for “Petite”). <b>QRQ</b> / <b>QRS</b> = quicker / slower
-			sending. <b>QRV</b> = ready, <b>QRT</b> = terminate.
+			Pairs help: <b><Abbr t="QRO" /></b> / <b><Abbr t="QRP" /></b> = more / less power (O for “Oomph”, P for “Petite”). <b><Abbr t="QRQ" /></b> / <b><Abbr t="QRS" /></b> = quicker / slower
+			sending. <b><Abbr t="QRV" /></b> = ready, <b><Abbr t="QRT" /></b> = terminate.
 		</p>
 	</Callout>
 	<Check qid="qc-meaning" />
@@ -106,8 +109,9 @@
 <Block id="station-codes" title="Where, who and confirmed: QTH, QSO, QSL" gist="Location, contact and confirmation. The three codes you will hear in almost every QSO." ref="§26.1">
 	{@render codeTable('station')}
 	<p>
-		These three have become ordinary words. A <b>QSL card</b> is a postcard, or an electronic record in an online log, confirming a contact. Collecting
-		them from rare countries (“<Abbr t="DXCC" /> entities”) is a lifelong hobby for many.
+		These three have become ordinary words. A <b><Abbr t="QSL" /> card</b> is a postcard, or an electronic record in an online log, confirming a contact. Collecting
+		them from rare countries (“<Abbr t="DXCC" /> entities”) is a lifelong hobby for many. You may also hear “<Abbr t="QSL" /> via bureau”: the
+		card will travel through the QSL bureau, a card-forwarding service run by national radio societies.
 	</p>
 	<Check qid="qc-which-code" />
 </Block>
@@ -116,9 +120,13 @@
 	{@render codeTable('distress')}
 	<p>
 		If you ever hear distress traffic: <b>stop transmitting, listen, write down everything</b> (time, frequency, call signs, position, nature of the
-		emergency), and pass it to the emergency services, unless you are trained and authorised to handle it.
-		<a href="/learn/emergency#hear-distress">If you hear a call for help</a> covers this properly.
+		emergency), follow any instructions you are given, and pass the message to the emergency services, unless you are trained and authorised to
+		handle it. <a href="/learn/emergency#hear-distress">If you hear a call for help</a> covers this properly.
 	</p>
+	<Callout kind="ireland">
+		<p>In Ireland, pass the message on by phoning <b>999</b> or <b>112</b>.</p>
+	</Callout>
+	<Check qid="qc-quf" />
 </Block>
 
 <Block id="abbreviations" title="Operating abbreviations" gist="CQ, DE, K, R, PSE, UR, RST… The shorthand that glues Q-codes into sentences." ref="§26.3">
@@ -130,16 +138,28 @@
 			{/each}
 		</tbody>
 	</table>
+	<p class="small muted">Rows in grey are useful extras rather than core syllabus.</p>
+	<p>
+		Several Q-codes have also turned into everyday words: <Abbr t="QRG" /> is “the frequency”, <Abbr t="QTH" /> “location”,
+		<Abbr t="QSO" /> “a radio contact”, <Abbr t="QSY" /> “a change of frequency”, <Abbr t="QRX" /> “just a moment, stand by” and
+		<Abbr t="QSL" /> “I confirm”. “Being <Abbr t="QRV" />” is being ready, and “going <Abbr t="QRT" />” is closing down the station.
+	</p>
 	<Callout kind="exam">
 		<p>
-			The call format is <span class="mono">THEM DE ME K</span>: the station being called first, then DE (“from”), then the caller, then K (“over”).
-			So <span class="mono">EI2ABC DE G4XYZ K</span> is G4XYZ calling EI2ABC.
+			The call format is <span class="mono">THEM <Abbr t="DE" /> ME <Abbr t="K" /></span>: the station being called first, then <Abbr t="DE" /> (“from”), then the caller, then K (“over”).
+			So <span class="mono">EI2ABC <Abbr t="DE" /> G4XYZ <Abbr t="K" /></span> is G4XYZ calling EI2ABC.
 		</p>
 	</Callout>
 	<Check qid="qc-de" />
 </Block>
 
 <Block id="in-the-wild" title="Q-codes in the wild" gist="Put it all together: decode a real-style CW contact, then race the clock." ref="§26">
+	<p>
+		A contact often starts like this. First check that the frequency is free: send <span class="mono"><Abbr t="QRL" />?</span>, listen, and ask
+		once more to be sure. If nobody answers, call anyone: <span class="mono"><Abbr t="CQ" /></span> three times, <span class="mono"><Abbr t="DE" /></span>, your
+		call sign three times, <span class="mono"><Abbr t="K" /></span>. A station that answers sends your call sign, <Abbr t="DE" />, its own call sign, then
+		<span class="mono"><Abbr t="KN" /></span> (“over to you only”). After that the two of you swap greetings, signal reports, names and locations.
+	</p>
 	<p>Here is a short, typical <Abbr t="CW" /> contact between Ireland and France. You will find that you can follow most of it already.</p>
 	<Widget id="qso-decoder" title="Decode the QSO" challenge="Decode every code in the contact with no more than 3 mistakes.">
 		<QsoDecoder />

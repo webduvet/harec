@@ -85,7 +85,7 @@ export default defineBank('licence', 'B10', [
 				[16, 24],
 				[18, 18],
 				[20, 19],
-				[27, 18],
+				[26, 18],
 				[18, 25]
 			]);
 			const need = EXAM_IE.passPerPart;
@@ -938,7 +938,7 @@ export default defineBank('licence', 'B10', [
 					'An amplifier sold in a shop to anyone who walks in off the street',
 					'A walkie-talkie set from a toy shop'
 				]),
-				explain: `${ok}: equipment built by licensed amateurs, self-assembly kits and equipment modified by licensed amateurs are excluded. Anything sold to the general public needs the mark, however it is sold.`
+				explain: `${ok}: equipment built by licensed amateurs, self-assembly kits and equipment modified by licensed amateurs are excluded. Equipment offered for sale to the general public needs the mark, however it is sold.`
 			};
 		}
 	},

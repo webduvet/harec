@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { IE_BANDS, ieBand, powerLimit, SPOT_60, mhz, type Situation, type Limit } from '#lib/content/data/bandplans';
 
 	const w = useWidget();
@@ -101,16 +102,16 @@
 	<div class={['out', result.kind === 'no' && 'dim', result.kind === 'unknown' && 'neutral']} aria-live="polite">
 		{#if result.kind === 'limit'}
 			<p class="big">
-				<span class="mono">{result.l.w} W {result.l.eirp ? 'EIRP' : 'PEP'}</span>
-				<span class="eq mono">{approx(result.l) ? '≈' : '='} {result.l.dbw} dBW</span>
+				<span class="mono">{result.l.w} W <AbbrText text={result.l.eirp ? 'EIRP' : 'PEP'} /></span>
+				<span class="eq mono">{approx(result.l) ? '≈' : '='} {result.l.dbw} <AbbrText text="dBW" /></span>
 			</p>
 			<p class="small where">
-				{result.l.eirp ? 'Measured as radiated from the antenna (EIRP).' : 'Measured at the transmitter output (or at the amplifier, if you use one).'}
+				<AbbrText text={result.l.eirp ? 'Measured as radiated from the antenna (EIRP).' : 'Measured at the transmitter output (or at the amplifier, if you use one).'} />
 			</p>
-			<p class="small rule">{result.l.rule}</p>
+			<p class="small rule"><AbbrText text={result.l.rule} /></p>
 		{:else}
 			<p class={['big', result.kind === 'no' && 'no']}>{result.kind === 'no' ? 'Not allowed' : 'Not covered here'}</p>
-			<p class="small rule">{result.text}</p>
+			<p class="small rule"><AbbrText text={result.text} /></p>
 		{/if}
 	</div>
 
@@ -132,14 +133,14 @@
 			<line x1={X(barW)} y1="40" x2={X(barW)} y2="70" class="end" />
 			<text x={X(barW) + (X(barW) > VW - 120 ? -6 : 6)} y="60" text-anchor={X(barW) > VW - 120 ? 'end' : 'start'} class={['bl', X(barW) > VW - 120 && 'inside']}>{barW} W</text>
 		{/if}
-		<text x="30" y="102" class="lab">every 10 dBW is ×10 watts</text>
+		<text x="30" y="102" class="lab">every +10 dB is ×10 watts</text>
 	</svg>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
 			<li class={{ done: got[m.id] }}>
 				<span aria-hidden="true">{got[m.id] ? '✓' : '○'}</span>
-				{m.text}{#if m.id === 'ten' && !got.ten}<span class="muted">{` (${tens.length}/3)`}</span>{/if}
+				<AbbrText text={m.text} />{#if m.id === 'ten' && !got.ten}<span class="muted">{` (${tens.length}/3)`}</span>{/if}
 			</li>
 		{/each}
 	</ul>

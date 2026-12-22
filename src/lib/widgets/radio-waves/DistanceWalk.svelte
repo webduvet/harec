@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { plotPath } from '#lib/waves/wave';
-	import { si } from '#lib/quiz/format';
+	import { parseNumber, si } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
 
 	const w = useWidget();
 	// readings at 1 km (far field): E = 100 mV/m, H = E ÷ 377, S = E × H
@@ -23,7 +24,7 @@
 	const CT = $derived(narrow ? 96 : 44); // top of the chart
 	const CH = $derived(narrow ? 170 : 150);
 	const GY = $derived(CT + CH + 118); // ground line of the walk
-	const VH = $derived(GY + 18);
+	const VH = $derived(GY + (narrow ? 23 : 18));
 	const X = $derived((km: number) => XL + ((km - 1) / 9) * (XR - XL));
 	const Y = $derived((pct: number) => CT + ((100 - pct) / 100) * CH);
 	const eCurve = $derived(plotPath((k) => 100 / k, 1, 10, X, Y, 200));
@@ -43,19 +44,28 @@
 	let predE = $state('');
 	let predS = $state('');
 	let predicted = $state<null | 'right' | 'wrong'>(null);
-	function checkPrediction() {
-		const e = Number(predE.replace(',', '.'));
-		const s = Number(predS.replace(',', '.'));
+	/** why the last check did not count, or what to look at again */
+	let feedback = $state('');
+	function checkPrediction(event: SubmitEvent) {
+		event.preventDefault();
+		predicted = null;
+		feedback = '';
+		if (!predE.trim() || !predS.trim()) return void (feedback = 'Type both percentages first, one for E and one for S.');
+		const e = parseNumber(predE, '%');
+		const s = parseNumber(predS, '%');
+		if (e === null || s === null) return void (feedback = 'Not checked yet: see the note under the box.');
 		predicted = Math.abs(e - 20) <= 0.5 && Math.abs(s - 4) <= 0.5 ? 'right' : 'wrong';
+		if (predicted === 'right') return;
+		if (Math.abs(e - 0.2) < 0.001 || Math.abs(s - 0.04) < 0.001) feedback = 'Give percentages: for one fifth type 20, not 0.2.';
+		else if (Math.abs(e - 20) > 0.5) feedback = '5 km is 5 times as far as 1 km. Field strength goes as 1/d: 100 % ÷ 5.';
+		else if (Math.abs(s - 20) <= 0.5 || Math.abs(s - 10) <= 0.5) feedback = 'E is right. Power density goes as 1/d²: divide by 5 × 5, not by 5.';
+		else feedback = 'E is right. Power density goes as 1/d²: 100 % ÷ (5 × 5).';
 	}
-	const predictHint = $derived.by(() => {
-		const e = Number(predE.replace(',', '.'));
-		const s = Number(predS.replace(',', '.'));
-		if (Math.abs(e - 20) > 0.5) return '5 km is 5 times as far as 1 km. Field strength goes as 1/d: 100 % ÷ 5.';
-		if (Math.abs(s - 20) <= 0.5 || Math.abs(s - 10) <= 0.5) return 'Power density goes as 1/d²: divide by 5 × 5, not by 5.';
-		if (Math.abs(s - 4) > 0.5) return 'Power density goes as 1/d²: 100 % ÷ (5 × 5).';
-		return '';
-	});
+	/** a new entry has not been checked yet: the old verdict no longer applies */
+	function edited() {
+		predicted = null;
+		feedback = '';
+	}
 
 	const MISSIONS = [
 		{ id: 'half', text: 'Walk to where the field strength E has dropped to half.', aha: 'Twice as far: E is 50 %, but look at the power density: only 25 %!', test: () => tenth === 20 },
@@ -148,25 +158,35 @@
 
 	<!-- wide: buttons either side of the slider; narrow: the slider gets a full row, the buttons go underneath -->
 	<div class="walk">
-		<button class="btn small" onclick={() => nudge(-1)} aria-label="Walk 1 km closer">− 1 km</button>
-		<button class="btn small" onclick={() => nudge(-0.1)} aria-label="Step 0.1 km closer">− 0.1 km</button>
+		<button class="btn small" onclick={() => nudge(-1)} disabled={d <= 1} aria-label="Walk 1 km closer">− 1 km</button>
+		<button class="btn small" onclick={() => nudge(-0.1)} disabled={d <= 1} aria-label="Step 0.1 km closer">− 0.1 km</button>
 		<input type="range" min="1" max="10" step="0.1" bind:value={d} aria-label="Your distance from the antenna in km" />
-		<button class="btn small" onclick={() => nudge(0.1)} aria-label="Step 0.1 km further">+ 0.1 km</button>
-		<button class="btn small" onclick={() => nudge(1)} aria-label="Walk 1 km further">+ 1 km</button>
+		<button class="btn small" onclick={() => nudge(0.1)} disabled={d >= 10} aria-label="Step 0.1 km further">+ 0.1 km</button>
+		<button class="btn small" onclick={() => nudge(1)} disabled={d >= 10} aria-label="Walk 1 km further">+ 1 km</button>
 	</div>
 
 	<div class="predict">
 		<p class="small"><b>Predict:</b> at <b>5 km</b>, what percentage of the 1 km readings will you measure?</p>
-		<div class="row" style="--gap: 0.6rem; align-items: center">
-			<label class="small">E <input type="text" inputmode="decimal" bind:value={predE} aria-label="Predicted field strength at 5 km, in percent" /> %</label>
-			<label class="small">S <input type="text" inputmode="decimal" bind:value={predS} aria-label="Predicted power density at 5 km, in percent" /> %</label>
-			<button class="btn small primary" onclick={checkPrediction} disabled={!predE || !predS}>Check</button>
+		<form class="row" style="--gap: 0.6rem; align-items: flex-start" onsubmit={checkPrediction}>
+			<div class="field">
+				<label class="small">E <input type="text" inputmode="text" autocomplete="off" bind:value={predE} oninput={edited} aria-label="Predicted field strength at 5 km, in percent" /> %</label>
+				<NumberNote text={predE} unit="%" />
+			</div>
+			<div class="field">
+				<label class="small">S <input type="text" inputmode="text" autocomplete="off" bind:value={predS} oninput={edited} aria-label="Predicted power density at 5 km, in percent" /> %</label>
+				<NumberNote text={predS} unit="%" />
+			</div>
+			<button class="btn small primary" type="submit">Check</button>
+		</form>
+		<div aria-live="polite">
+			{#if predicted === 'right'}
+				<p class="small good">✓ Right! {tenth === 50 ? 'And there you are: see the meters.' : achieved.predict ? '' : 'Now walk to 5.0 km and see.'}</p>
+			{:else if predicted === 'wrong'}
+				<p class="small bad">Not quite. {feedback}</p>
+			{:else if feedback}
+				<p class="small bad">{feedback}</p>
+			{/if}
 		</div>
-		{#if predicted === 'right'}
-			<p class="small good" aria-live="polite">✓ Right! {tenth === 50 ? 'And there you are: see the meters.' : achieved.predict ? '' : 'Now walk to 5.0 km and see.'}</p>
-		{:else if predicted === 'wrong'}
-			<p class="small bad" aria-live="polite">Not quite. {predictHint}</p>
-		{/if}
 	</div>
 	<p class="tiny muted">These rules hold in the far field: about one wavelength or more from the antenna.</p>
 
@@ -337,8 +357,11 @@
 	.predict p {
 		margin: 0 0 0.4rem;
 	}
+	.field {
+		max-width: 16rem;
+	}
 	.predict input {
-		width: 4.5rem;
+		width: 6rem;
 		display: inline-block;
 	}
 	.good {

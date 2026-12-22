@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import SineWheel from '#lib/widgets/SineWheel.svelte';
 	import ScopeLab from '#lib/widgets/ScopeLab.svelte';
 	import WaveRuler from '#lib/widgets/WaveRuler.svelte';
@@ -38,25 +39,25 @@
 <Block id="ac-dc" title="Back and forth: AC" gist="DC flows one way. AC keeps reversing, smoothly and regularly, many times a second." ref="§5">
 	<p>
 		You met <Abbr t="DC" /> and <Abbr t="AC" /> in <a href="/learn/electricity#current">Current</a>. The current from a battery always flows the
-		same way round the circuit: that is DC, direct current. <b>Alternating current</b> (AC) keeps swapping direction: one way, then the other,
+		same way round the circuit: that is <Abbr t="DC" />, direct current. <b>Alternating current</b> (<Abbr t="AC" />) keeps swapping direction: one way, then the other,
 		then back again, over and over.
 	</p>
 	<Callout kind="analogy">
 		<p>
-			Think of a saw. The blade only moves back and forth and ends up exactly where it started, but it cuts on every stroke. With AC the electrons
+			Think of a saw. The blade only moves back and forth and ends up exactly where it started, but it cuts on every stroke. With <Abbr t="AC" /> the electrons
 			in the wire only shuffle back and forth a tiny distance, yet they deliver energy all the time.
 		</p>
 	</Callout>
-	<p>AC is everywhere in radio:</p>
+	<p><Abbr t="AC" /> is everywhere in radio:</p>
 	<ul>
-		<li><b>The mains</b> in your house is AC.</li>
-		<li><b>Sound</b> from a microphone becomes an AC voltage that copies the vibration of the air.</li>
+		<li><b>The mains</b> in your house is <Abbr t="AC" />.</li>
+		<li><b>Sound</b> from a microphone becomes an <Abbr t="AC" /> voltage that copies the vibration of the air.</li>
 		<li>
-			<b>Every radio signal</b> is AC: the current in a transmitting antenna reverses millions of times a second. That is what makes it radiate.
+			<b>Every radio signal</b> is <Abbr t="AC" />: the current in a transmitting antenna reverses millions of times a second. That is what makes it radiate.
 		</li>
 	</ul>
 	<p>
-		The AC we care about is not random: it changes in a smooth, perfectly regular pattern called a <b>sine wave</b>. The rest of this module is
+		The <Abbr t="AC" /> we care about is not random: it changes in a smooth, perfectly regular pattern called a <b>sine wave</b>. The rest of this module is
 		about that shape and the numbers that describe it.
 	</p>
 	<Check qid="ac-what-is-ac" />
@@ -65,7 +66,7 @@
 <Block id="sine" title="The sine wave" gist="Follow a point round a turning wheel and plot its height: that is a sine wave. One turn = one cycle = 360°." ref="§5.1, 5.1.1, 5.1.4">
 	<p>
 		Paint a dot on the rim of a wheel and turn it steadily. Watch only how high the dot is: it rises, slows at the top, falls, slows at the bottom
-		and rises again. Plot that height against time and you get a <b>sine wave</b>. It is not just a picture: a generator really is a coil
+		and rises again. Plot that height against time and you get a <b>sine wave</b>. It is not just a picture: the simplest generator is a coil
 		turning in a magnetic field, and its voltage follows exactly this pattern.
 	</p>
 	<p>
@@ -107,7 +108,7 @@
 		<tbody>
 			<tr><td class="mono">50 Hz</td><td>The mains in Europe</td><td class="mono">20 ms</td></tr>
 			<tr><td class="mono">440 Hz</td><td>The note A that orchestras tune to</td><td class="mono">2.3 ms</td></tr>
-			<tr><td class="mono">15 kHz</td><td>A high whine most teenagers can hear, and most adults can’t</td><td class="mono">67 µs</td></tr>
+			<tr><td class="mono">15 kHz</td><td>A very high whine that many older people can no longer hear</td><td class="mono">67 µs</td></tr>
 			<tr><td class="mono">14 MHz</td><td>The 20 m amateur band: 14 million cycles a second</td><td class="mono">71 ns</td></tr>
 			<tr><td class="mono">145 MHz</td><td>The 2 m band, used by handheld radios</td><td class="mono">6.9 ns</td></tr>
 			<tr><td class="mono">2.4 GHz</td><td>Wi-Fi and your microwave oven</td><td class="mono">0.4 ns</td></tr>
@@ -121,8 +122,8 @@
 	</Callout>
 	<p>
 		The tool that lets you <i>see</i> a signal is the <b>oscilloscope</b>. It draws voltage up the screen against time across it, on a grid of
-		squares called <span class="key">divisions</span>. Two knobs set the scale: <b>TIME/DIV</b> says how much time each square across is worth,
-		and <b>VOLTS/DIV</b> how many volts each square up is worth.
+		squares called <span class="key">divisions</span> (<Abbr t="DIV" /> for short). Two knobs set the scale: <b><Abbr t="DIV" text="TIME/DIV" /></b> says how much time each square across is
+		worth, and <b><Abbr t="DIV" text="VOLTS/DIV" /></b> how many volts each square up is worth.
 	</p>
 	<Widget id="scope-lab" title="Read the oscilloscope" challenge="Measure 3 signals on your own: period, frequency and peak voltage.">
 		<ScopeLab />
@@ -171,15 +172,15 @@
 
 <Block id="rms" title="Peak, peak-to-peak and rms" gist="Peak is the top of the wave, peak-to-peak is top to bottom, and rms is the DC that would make the same heat: 0.707 × peak." ref="§5.1.4–5.1.5">
 	<p>
-		An AC voltage never sits still, so which number do you use in a calculation? Not the average: over a whole cycle the positive half and the
-		negative half cancel, so the average is <b>zero</b>. Yet a toaster on AC certainly gets hot! We need a better way to describe it.
+		An <Abbr t="AC" /> voltage never sits still, so which number do you use in a calculation? Not the average: over a whole cycle the positive half and the
+		negative half cancel, so the average is <b>zero</b>. Yet a toaster on <Abbr t="AC" /> certainly gets hot! We need a better way to describe it.
 	</p>
 	<div class="fig">{@html readings}</div>
 	<ul>
 		<li><b>Peak</b> (V<sub>pk</sub>): from zero up to the top of the wave.</li>
 		<li><b>Peak-to-peak</b> (V<sub>pp</sub>): from the very bottom to the very top, twice the peak. Easy to read on an oscilloscope.</li>
 		<li>
-			<b><Abbr t="rms" /></b> (V<sub>rms</sub>): the <b>DC voltage that would produce the same heat</b> in a resistor. This is the useful one.
+			<b><Abbr t="rms" /></b> (V<sub><Abbr t="rms" /></sub>): the <b><Abbr t="DC" /> voltage that would produce the same heat</b> in a resistor. This is the useful one.
 		</li>
 	</ul>
 	<Widget id="rms-match" title="Match the heat" challenge="Match the DC lamp to two different AC signals.">
@@ -189,27 +190,28 @@
 	<Formula block tex={'V_{\\text{rms}} = 0.707 \\times V_{\\text{pk}} \\qquad\\qquad V_{\\text{pk}} = 1.414 \\times V_{\\text{rms}}'} />
 	<Formula block tex={'V_{\\text{pp}} = 2 \\times V_{\\text{pk}} = 2.828 \\times V_{\\text{rms}}'} />
 	<p>
-		The rms value is what an ordinary AC voltmeter shows. And because rms is the DC-equivalent, every DC formula you know (such as
-		<a href="/learn/electricity#power">P = V²/R</a>) works for AC, as long as you feed it rms values:
+		The <Abbr t="rms" /> value is what an ordinary <Abbr t="AC" /> voltmeter shows. And because <Abbr t="rms" /> is the <Abbr t="DC" />-equivalent, the
+		<Abbr t="DC" /> formulas you know for resistors (such as <a href="/learn/electricity#power">P = V²/R</a>) work for <Abbr t="AC" /> too, as long as
+		you feed them <Abbr t="rms" /> values:
 	</p>
 	<Formula block tex={'P = \\frac{V_{\\text{rms}}^2}{R}'} />
 	<div class="card flat example">
 		<p class="eyebrow">Example</p>
 		<p>
 			A signal with a 50 V peak goes into a 50 Ω dummy load (the big resistor from
-			<a href="/learn/resistors#resistor">Kinds of resistor</a>). V<sub>rms</sub> = 0.707 × 50 = 35.35 V. P = 35.35 × 35.35 ÷ 50 = <b>25 W</b>.
+			<a href="/learn/resistors#resistor">Kinds of resistor</a>). V<sub><Abbr t="rms" /></sub> = 0.707 × 50 = 35.35 V. P = 35.35 × 35.35 ÷ 50 = <b>25 W</b>.
 			Plugging in the peak instead would give 50 W, twice too much.
 		</p>
 	</div>
 	<Callout kind="memory">
 		<p>
-			0.707 and 1.414 are a pair: one undoes the other. Peak → rms, multiply by 0.707 (gets smaller). rms → peak, multiply by 1.414 (gets
+			0.707 and 1.414 are a pair: one undoes the other. Peak → <Abbr t="rms" />, multiply by 0.707 (gets smaller). <Abbr t="rms" /> → peak, multiply by 1.414 (gets
 			bigger). Peak-to-peak is simply double the peak.
 		</p>
 	</Callout>
 	<Drill title="Don't mix it up: the half-cycle average">
 		<p>
-			Averaged over just <i>one half</i> of a cycle (all positive), a sine wave comes to <b>0.636 × peak</b>. That is a different thing from rms
+			Averaged over just <i>one half</i> of a cycle (all positive), a sine wave comes to <b>0.636 × peak</b>. That is a different thing from <Abbr t="rms" />
 			(0.707 × peak), and it is not the heating value.
 		</p>
 		<Formula block tex={'V_{\\text{avg}} = 0.636 \\times V_{\\text{pk}}'} />
@@ -218,17 +220,17 @@
 		<p>
 			Heat depends on voltage <i>squared</i> (P = V² ÷ R), so negative halves heat just as well as positive ones. If you <b>square</b> a sine wave
 			and take its <b>mean</b>, you get exactly half of the peak squared. Take the square <b>root</b> to get back to volts: √½ = 0.707. Root of
-			the mean of the square: <b>r.m.s.</b> The graph in the widget above shows exactly this: the heat curve averages to half its peak.
+			the mean of the square: <b>r.m.s.</b>, or <Abbr t="rms" />. The graph in the widget above shows exactly this: the heat curve averages to half its peak.
 		</p>
 	</Drill>
 	<Check qid="ac-rms-power" />
 </Block>
 
 <Block id="mains" title="The mains supply" gist="230 V rms at 50 Hz in Europe: about 325 V peak, 650 V peak-to-peak, 20 ms per cycle." ref="§5.2">
-	<p>The most familiar AC of all is the mains. Here are its numbers, worked out with the rules above:</p>
+	<p>The most familiar <Abbr t="AC" /> of all is the mains. Here are its numbers, worked out with the rules above:</p>
 	<table class="feel">
 		<tbody>
-			<tr><th>rms voltage</th><td class="mono">230 V</td><td>what the label on the socket means</td></tr>
+			<tr><th><Abbr t="rms" /> voltage</th><td class="mono">230 V</td><td>what the label on the socket means</td></tr>
 			<tr><th>Peak voltage</th><td class="mono">1.414 × 230 ≈ 325 V</td><td>reached twice every cycle</td></tr>
 			<tr><th>Peak-to-peak</th><td class="mono">2.828 × 230 ≈ 650 V</td><td>top to bottom</td></tr>
 			<tr><th>Frequency</th><td class="mono">50 Hz</td><td>50 full cycles a second</td></tr>
@@ -299,9 +301,9 @@
 	<Widget id="harmonic-hunter" title="Harmonic hunter" challenge="Complete all three missions.">
 		<HarmonicHunter />
 	</Widget>
-	<Drill title="Why are the old short-wave (HF) bands spaced like that?" level="rabbit">
+	<Drill title="Why are the old short-wave bands spaced like that?" level="rabbit">
 		<p>
-			Look at the classic bands: 3.5, 7, 14, 21 and 28 MHz. They are all harmonics of 3.5 MHz! When they were set up, transmitters had poor
+			Look at the classic short-wave, or <Abbr t="HF" />, bands: 3.5, 7, 14, 21 and 28 MHz. They are all harmonics of 3.5 MHz! When they were set up, transmitters had poor
 			filters, so it helped if a station’s 2nd or 4th harmonic landed inside another amateur band instead of on someone else’s service.
 		</p>
 	</Drill>
@@ -310,14 +312,14 @@
 
 <Block id="carrier" title="Carrying information" gist="A pure sine wave carries nothing but its own presence. Change it in step with voice or data and it becomes a carrier: that is modulation." ref="§5.5">
 	<p>
-		In <a href="/learn/regulations#emissions">ITU &amp; CEPT Regulations</a> you saw a carrier being switched, dimmed and shifted to send
-		information. Now you know what that carrier is: a sine wave. A perfect sine wave is the same, cycle after cycle. Tune to one and you hear a steady whistle that tells you only that someone is
+		In <a href="/learn/regulations#emissions"><AbbrText text="ITU & CEPT Regulations" interactive={false} /></a> you saw a carrier being switched, dimmed and shifted to send
+		information. Now you know what that carrier is: a sine wave. A perfect sine wave is the same, cycle after cycle. A receiver set for Morse or single sideband turns it into a steady whistle, which tells you only that someone is
 		transmitting: no words, no call sign. Operators send a plain carrier for a moment while tuning up, but always identify afterwards.
 	</p>
 	<p>
 		To send information, you change something about the wave in step with your voice or data. The sine wave becomes the <b>carrier</b>, and its
 		frequency is what you set on the radio’s dial. Changing it is called <b>modulation</b>: switch it on and off (<Abbr t="CW" />, Morse), vary
-		its strength (<Abbr t="AM" />) or vary its frequency (<Abbr t="FM" />). You met the carrier, AM, FM and <Abbr t="SSB" /> in
+		its strength (<Abbr t="AM" />) or vary its frequency (<Abbr t="FM" />). You met the carrier, <Abbr t="AM" />, <Abbr t="FM" /> and <Abbr t="SSB" /> in
 		<a href="/learn/regulations#emissions">Emission designators</a>; the Modulation module goes deeper.
 	</p>
 	<Widget id="carrier-preview" title="What a carrier can carry">

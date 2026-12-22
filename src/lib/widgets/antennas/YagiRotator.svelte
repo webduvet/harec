@@ -2,6 +2,8 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { yagiDb } from '#lib/antennas/antennas-model';
 	import { azimuthPath, azPoint, dbR, yagiElements } from '#lib/antennas/antennas-draw';
+	import { readNumber } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
 
 	const w = useWidget();
 
@@ -15,7 +17,8 @@
 	let frontPick = $state<1 | 2 | null>(null);
 	let notes = $state<{ heading: number; level: number }[]>([]);
 	let fbText = $state('');
-	let fbResult = $state<'ok' | 'bad' | null>(null);
+	/** the verdict on the last Check; cleared as soon as the answer or the notes change */
+	let fbResult = $state<{ ok: boolean; text: string } | null>(null);
 
 	const norm = (b: number) => ((b % 360) + 360) % 360;
 	const off = (a: number, b: number) => {
@@ -34,6 +37,16 @@
 	const dbTxt = (lv: number) => `${lv >= 0 ? '+' : '−'}${Math.abs(lv).toFixed(1)} dB`;
 	/** bar width: S1 (−48 dB) … S9+30 */
 	const barPct = (lv: number) => Math.max(0, Math.min(100, ((lv + 54) / 84) * 100));
+	/** meter scale: each label sits at the level it names */
+	const SCALE: [number, string][] = [
+		[-48, 'S1'],
+		[-36, 'S3'],
+		[-24, 'S5'],
+		[-12, 'S7'],
+		[0, 'S9'],
+		[10, '+10'],
+		[20, '+20']
+	];
 	const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 	const compass = (b: number) => COMPASS[Math.round(norm(b) / 22.5) % 16];
 
@@ -62,15 +75,16 @@
 		{ id: 'fb', text: 'Measure the front-to-back ratio: note A’s reading facing it, then facing exactly away, and type the difference.' }
 	];
 	let achieved = $state<Record<string, boolean>>({});
-	$effect(() => {
-		const t: Record<string, boolean> = {
-			front: frontPick === 2,
-			pointA: off(heading, 60) <= 10,
-			nullN: levels.B >= -6 && yagiDb(20 - heading) <= -20,
-			fb: fbResult === 'ok'
-		};
+	function tick(t: Record<string, boolean>) {
 		for (const k of Object.keys(t)) if (t[k] && !achieved[k]) achieved[k] = true;
 		if (MISSIONS.every((m) => achieved[m.id])) w.complete();
+	}
+	$effect(() => tick({ front: frontPick === 2, fb: fbResult?.ok === true }));
+	$effect(() => {
+		// count only where the rotator stops, so swinging past a heading does not tick it off
+		const t = { pointA: off(heading, 60) <= 10, nullN: levels.B >= -6 && yagiDb(20 - heading) <= -20 };
+		const settle = setTimeout(() => tick(t), 450);
+		return () => clearTimeout(settle);
 	});
 
 	/** numbered circles until the front is found, then "back" and "front" tags a little further out */
@@ -91,25 +105,26 @@
 	const backNote = $derived(notes.find((n) => off(n.heading, 240) <= 3));
 	function note() {
 		notes = [...notes.filter((n) => n.heading !== heading), { heading, level: levels.A }].slice(-4);
+		fbResult = null;
 	}
 	function checkFb() {
-		const v = Number(fbText.replace(',', '.'));
-		if (!frontNote || !backNote || !Number.isFinite(v)) {
-			fbResult = 'bad';
-			return;
-		}
-		fbResult = Math.abs(v - (frontNote.level - backNote.level)) <= 1.5 ? 'ok' : 'bad';
+		fbResult = judgeFb();
 	}
-	const fbFeedback = $derived.by(() => {
-		if (fbResult === 'ok' && frontNote && backNote)
-			return `Yes: ${signed(frontNote.level)} − (${signed(backNote.level)}) = ${(frontNote.level - backNote.level).toFixed(1)} dB. That is about 4 S-units: signals from behind are over 200 times weaker.`;
-		if (fbResult === 'bad') {
-			if (!frontNote) return 'First note A’s reading with the beam facing it (60°, within 3°).';
-			if (!backNote) return 'Now face exactly away from A (240°, within 3°) and note the reading again.';
-			return 'Not quite: subtract the back reading from the front reading, in dB.';
-		}
-		return '';
-	});
+	function judgeFb(): { ok: boolean; text: string } {
+		const no = (text: string) => ({ ok: false, text });
+		if (!frontNote) return no('First note A’s reading with the beam facing it (60°, within 3°).');
+		if (!backNote) return no('Now face exactly away from A (240°, within 3°) and note the reading again.');
+		const read = readNumber(fbText, 'dB');
+		if (read.value === null) return no(fbText.trim() ? 'I can’t check that yet: type the difference as a number of decibels.' : 'Type the difference in the box first.');
+		const ratio = frontNote.level - backNote.level;
+		if (Math.abs(read.value - ratio) <= 1.5)
+			return {
+				ok: true,
+				text: `Yes: ${signed(frontNote.level)} − (${signed(backNote.level)}) = ${ratio.toFixed(1)} dB. That is about 4 S-units: signals from behind are over 200 times weaker.`
+			};
+		if (Math.abs(read.value + ratio) <= 1.5) return no('Right size, wrong sign: take the back reading away from the front reading (front − back).');
+		return no('Not quite: subtract the back reading from the front reading, in dB.');
+	}
 </script>
 
 <div class="yr">
@@ -159,7 +174,9 @@
 						<div class="track"><div class={['fill', s.id === 'N' && 'noisy']} style="width: {barPct(levels[s.id])}%"></div></div>
 					</div>
 				{/each}
-				<div class="scale tiny mono"><span>S1</span><span>S3</span><span>S5</span><span>S7</span><span>S9</span><span>+10</span><span>+20</span></div>
+				<div class="scale tiny mono" aria-hidden="true">
+					{#each SCALE as [lv, t] (t)}<span style="left: {barPct(lv)}%">{t}</span>{/each}
+				</div>
 				<p class="tiny muted">Each S-unit is 6 dB, four times the power. Above S9 the meter counts dB over S9.</p>
 			</div>
 
@@ -202,11 +219,21 @@
 				{/if}
 				<div class="row" style="--gap: .35rem">
 					<label class="small" for="yr-fb">Front-to-back ratio</label>
-					<input id="yr-fb" class="num mono" inputmode="decimal" bind:value={fbText} aria-label="Front-to-back ratio in dB" />
+					<input
+						id="yr-fb"
+						class="num mono"
+						inputmode="decimal"
+						autocomplete="off"
+						bind:value={fbText}
+						oninput={() => (fbResult = null)}
+						onkeydown={(e) => e.key === 'Enter' && checkFb()}
+						aria-label="Front-to-back ratio in dB"
+					/>
 					<span class="small">dB</span>
 					<button class="btn small primary" onclick={checkFb}>Check</button>
+					<NumberNote text={fbText} unit="dB" />
 				</div>
-				{#if fbFeedback}<p class={['small', fbResult === 'ok' ? 'good' : 'wrong']} aria-live="polite">{fbFeedback}</p>{/if}
+				{#if fbResult}<p class={['small', fbResult.ok ? 'good' : 'wrong']} aria-live="polite">{fbResult.text}</p>{/if}
 			</div>
 		</div>
 	</div>
@@ -341,10 +368,13 @@
 		background: repeating-linear-gradient(45deg, var(--bad) 0 5px, color-mix(in srgb, var(--bad) 60%, transparent) 5px 9px);
 	}
 	.scale {
-		display: flex;
-		justify-content: space-between;
+		position: relative;
+		height: 1.4em;
 		color: color-mix(in srgb, var(--night-ink) 70%, transparent);
-		padding-left: calc(6 / 84 * 100%);
+	}
+	.scale span {
+		position: absolute;
+		transform: translateX(-50%);
 	}
 	.hd {
 		display: flex;

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { resistorShape } from '#lib/circuits/network';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { vCell, vResistor } from '#lib/circuits/measurements-figs';
 	import { advice, MISSIONS, POINTS, reading, solve, START, type BenchState, type Mode, type Pt } from '#lib/circuits/measurements-bench';
 
@@ -212,7 +214,7 @@
 				<div class="chips" role="group" aria-label="Meter dial">
 					{#each DIAL as d (d.mode)}
 						<button type="button" class={['chip-b', s.mode === d.mode && 'on']} aria-pressed={s.mode === d.mode} onclick={() => set('mode', d.mode)}>
-							<b class="mono">{d.sym}</b>{#if d.name}&nbsp;<span class="tiny">{d.name}</span>{/if}
+							<b class="mono">{d.sym}</b>{#if d.name}&nbsp;<span class="tiny"><AbbrText text={d.name} interactive={false} /></span>{/if}
 						</button>
 					{/each}
 				</div>
@@ -226,7 +228,7 @@
 				</div>
 			</div>
 			<div class="group">
-				<span class="small"><b>Black probe</b> (COM) on</span>
+				<span class="small"><b>Black probe</b> (<Abbr t="COM" />) on</span>
 				<div class="chips" role="group" aria-label="Black probe position">
 					{#each POINTS as p (p)}
 						<button type="button" class={['pchip', s.black === p && 'on black']} aria-pressed={s.black === p} onclick={() => set('black', s.black === p ? null : p)}>{p}</button>
@@ -238,7 +240,7 @@
 				<button type="button" class="btn small" onclick={() => set('link', !s.link)}>{s.link ? 'Lift the link' : 'Refit the link'}</button>
 				{#if !s.fuse}<button type="button" class="btn small primary" onclick={replaceFuse}>Unplug the leads and replace the fuse</button>{/if}
 			</div>
-			<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+			<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 		</div>
 	</div>
 	<ul class="missions">

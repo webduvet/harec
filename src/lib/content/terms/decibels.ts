@@ -1,6 +1,7 @@
 import type { TermsFile } from '../glossary';
 
 export const GLOSSARY: TermsFile['GLOSSARY'] = {
+	dB: { full: 'Decibel', note: 'A tenth of a bel: it says how many times bigger or smaller one power is than another, on a scale where you add instead of multiply.' },
 	dBW: { full: 'Decibels relative to one watt', note: 'A real power, given as dB above or below 1 W: 0 dBW = 1 W, 20 dBW = 100 W.' },
 	dBm: { full: 'Decibels relative to one milliwatt', note: 'A real power, given as dB above or below 1 mW: 0 dBm = 1 mW, 30 dBm = 1 W.' },
 	dBi: { full: 'Decibels relative to an isotropic antenna', note: 'Antenna gain compared with an imaginary antenna that radiates equally in every direction.' },

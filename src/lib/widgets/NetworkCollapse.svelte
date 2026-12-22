@@ -16,7 +16,8 @@
 		type Group,
 		type Net
 	} from '#lib/circuits/network';
-	import { si } from '#lib/quiz/format';
+	import { readNumber, si } from '#lib/quiz/format';
+	import NumberNote from '#lib/components/NumberNote.svelte';
 
 	const w = useWidget();
 	const GOAL = 3;
@@ -35,6 +36,10 @@
 	let selected = $state<string | null>(null);
 	let answer = $state('');
 	let feedback = $state<string | null>(null);
+	/** the last Check could not read the box: its message stands in for the live note until the answer is edited */
+	let unread = $state(false);
+	/** confirmation of the step just done */
+	let notice = $state('');
 	let log = $state<{ text: string; own: boolean }[]>([]);
 	let shown = $state(0);
 	let solvedOwn = $state(0);
@@ -49,7 +54,12 @@
 		selected = path;
 		answer = '';
 		feedback = null;
+		unread = false;
+		notice = '';
 	}
+	/** Resistor shorthand ("4k7", "4.7 kΩ", "2R2", "1M"), or null if it is not written that way. */
+	const shorthand = (text: string) => (/[kKMRr]/.test(text) ? parseOhms(text) : null);
+	const short = $derived(shorthand(answer));
 	function onSvgClick(e: MouseEvent) {
 		const t = (e.target as Element).closest?.('[data-path]');
 		if (t) choose(t.getAttribute('data-path') ?? '');
@@ -58,6 +68,7 @@
 	function merge(own: boolean) {
 		if (!group || selected === null) return;
 		log = [...log, { text: explainGroup(group), own }];
+		notice = `${own ? '✓ Correct:' : 'Shown:'} ${groupName(group)} = ${ohmsText(req(group))}.`;
 		const path = selected === '' ? [] : selected.split('.').map(Number);
 		net = replaceAt(net, path, { kind: 'r', name: mergedName(group), ohms: req(group), merged: true });
 		selected = null;
@@ -70,15 +81,29 @@
 	function check(e: Event) {
 		e.preventDefault();
 		if (!group) return;
-		const v = parseOhms(answer);
-		if (v === null) return void (feedback = 'Type a resistance, for example 47, 4.7k or 4k7.');
+		const read = readNumber(answer, 'Ω');
+		const v = short ?? read.value;
+		unread = v === null;
+		if (v === null) {
+			feedback = !answer.trim()
+				? 'Type your answer first, for example 47, 4.7k or 4k7.'
+				: read.problem.startsWith('Is that comma')
+					? read.problem
+					: 'I can’t read that as a resistance. Try 47, 4.7k, 4k7 or 4.7×10^3.';
+			return;
+		}
 		const truth = req(group);
-		if (Math.abs(v - truth) / truth <= 0.01) merge(true);
-		else if (group.kind === 'p' && v > Math.min(...group.parts.map(req)))
-			feedback = 'Too big: resistors in parallel always total less than the smallest one.';
-		else if (group.kind === 's' && v < Math.max(...group.parts.map(req)))
-			feedback = 'Too small: resistors in series always total more than the largest one.';
-		else feedback = group.kind === 'p' ? 'Not quite. Did you remember to flip the answer (1 ÷ …) at the end?' : 'Not quite. Check the prefixes: is everything in Ω?';
+		const near = (x: number, y: number, tol = 0.01) => Math.abs(x - y) <= Math.abs(y) * tol;
+		const parts = group.parts.map(req);
+		if (near(v, truth)) return merge(true);
+		if (near(v * 1000, truth) || near(v / 1000, truth)) feedback = 'Right digits, wrong size: check the k. 1 kΩ is 1000 Ω.';
+		else if (group.kind === 'p' && near(v, 1 / truth, 0.05)) feedback = 'That is 1 ÷ R, not R yet. Flip it: work out 1 ÷ your number.';
+		else if (group.kind === 'p' && v >= Math.min(...parts)) feedback = 'Too big: resistors in parallel always total less than the smallest one.';
+		else if (group.kind === 's' && v <= Math.max(...parts)) feedback = 'Too small: resistors in series always total more than the largest one.';
+		else if (group.kind === 's') feedback = 'Not quite. Add up every value in the group, all in ohms.';
+		else if (parts.every((p) => p === parts[0])) feedback = 'Not quite. Equal resistors in parallel: divide one value by how many there are.';
+		else if (parts.length === 2) feedback = 'Not quite. Use product over sum: multiply the two values, then divide by their sum.';
+		else feedback = 'Not quite. Add up the “one over” values, then flip the total (1 ÷ …).';
 	}
 	function showMe() {
 		shown++;
@@ -90,6 +115,7 @@
 		log = [];
 		shown = 0;
 		selected = null;
+		notice = '';
 	}
 </script>
 
@@ -101,6 +127,8 @@
 
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="drawing" onclick={onSvgClick}>{@html svg}</div>
+
+	<p class="small notice" aria-live="polite">{done ? '' : notice}</p>
 
 	{#if !done}
 		<div class="row groups">
@@ -117,12 +145,23 @@
 					{group.kind === 's' ? 'These are in series.' : 'These are in parallel.'} What single resistor could replace <b>{groupName(group)}</b>?
 				</label>
 				<div class="row">
-					<input id="nc-answer" bind:value={answer} placeholder="e.g. 47 or 4k7" autocomplete="off" class="mono" />
+					<input
+						id="nc-answer"
+						bind:value={answer}
+						oninput={() => {
+							if (unread) feedback = null;
+							unread = false;
+						}}
+						placeholder="e.g. 47 or 4k7"
+						autocomplete="off"
+						class="mono"
+					/>
 					<span class="mono">Ω</span>
 					<button class="btn primary small">Check</button>
 					<button type="button" class="btn ghost small" onclick={showMe}>Show me</button>
+					{#if short === null && !unread}<NumberNote text={answer} unit="Ω" />{/if}
 				</div>
-				{#if feedback}<p class="small bad">{feedback}</p>{/if}
+				<p class="small bad" aria-live="polite">{feedback ?? ''}</p>
 			</form>
 		{/if}
 	{:else}
@@ -181,6 +220,17 @@
 	.bad {
 		color: var(--bad);
 		margin: 0;
+	}
+	.bad:empty {
+		display: none;
+	}
+	.notice {
+		color: var(--ok);
+		font-weight: 700;
+		margin: 0;
+	}
+	.notice:not(:empty) {
+		margin-bottom: 0.5rem;
 	}
 	.result {
 		background: var(--ok-soft);

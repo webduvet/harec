@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import WaveBuilder from '#lib/widgets/WaveBuilder.svelte';
 	import MysteryTones from '#lib/widgets/MysteryTones.svelte';
 	import Sampler from '#lib/widgets/Sampler.svelte';
@@ -18,6 +19,9 @@
 		v: { sym: 'v', name: 'The square wave’s voltage at this moment', unit: 'volts (V)' },
 		theta: { sym: 'θ', name: 'How far through the cycle we are', unit: 'degrees (°)' }
 	};
+	const CAPTURE = {
+		f_max: { sym: 'f_max', name: 'Highest frequency that can be captured at this sample rate', unit: 'hertz (Hz)' }
+	};
 	const LEVELS = {
 		N: { sym: 'N', name: 'Number of different levels the converter can tell apart', unit: 'a plain number' },
 		b: { sym: 'b', name: 'Resolution: how many bits each sample has', unit: 'bits' }
@@ -25,31 +29,36 @@
 
 	// time and frequency views of the same signal: 2 Hz (amplitude 3) + 9 Hz (amplitude 1)
 	const sum = (t: number) => 3 * Math.sin(2 * Math.PI * 2 * t) + Math.sin(2 * Math.PI * 9 * t);
-	const timePath = plotPath(sum, 0, 1, (t) => 20 + t * 300, (v) => 80 - v * 15, 600);
-	const FX = (f: number) => 30 + f * 24;
+	const timePath = plotPath(sum, 0, 1, (t) => 26 + t * 294, (v) => 80 - v * 15, 600);
+	const FX = (f: number) => 34 + f * 24;
 	const FY = (a: number) => 140 - a * 30;
-	const domainsFig = `<svg viewBox="0 0 640 175" role="img" aria-label="Left: one second of the signal, a slow wave with fast ripples on it. Right: its spectrum, a tall spike at 2 hertz and a short spike at 9 hertz." style="width:100%;max-width:640px">
-		<text x="20" y="14" font-size="11" font-weight="700" fill="var(--muted)">TIME DOMAIN (oscilloscope)</text>
-		<line x1="20" y1="80" x2="320" y2="80" stroke="var(--line-strong)" />
+	// two separate drawings, so that they stack (and stay readable) on a narrow screen
+	const figStyle = 'style="flex:1 1 260px;min-width:0;max-width:330px"';
+	const yLabel = (text: string) => `<text transform="translate(14 80) rotate(-90)" font-size="10" text-anchor="middle" fill="var(--muted)">${text}</text>`;
+	const timeFig = `<svg viewBox="0 0 330 175" role="img" aria-label="One second of the signal: a slow wave with fast ripples on it." ${figStyle}>
+		<text x="26" y="14" font-size="11" font-weight="700" fill="var(--muted)">TIME DOMAIN (oscilloscope)</text>
+		${yLabel('voltage →')}
+		<line x1="26" y1="80" x2="320" y2="80" stroke="var(--line-strong)" />
 		<path d="${timePath}" fill="none" stroke="var(--series)" stroke-width="2" />
-		<text x="20" y="160" font-size="10" fill="var(--muted)">0 s</text><text x="320" y="160" font-size="10" text-anchor="end" fill="var(--muted)">1 s</text>
-		<text x="170" y="172" font-size="10" text-anchor="middle" fill="var(--muted)">time →</text>
-		<g transform="translate(330 0)">
-			<text x="20" y="14" font-size="11" font-weight="700" fill="var(--muted)">FREQUENCY DOMAIN (spectrum)</text>
-			<line x1="20" y1="140" x2="300" y2="140" stroke="var(--line-strong)" />
-			<rect x="${FX(2) - 5}" y="${FY(3)}" width="10" height="${140 - FY(3)}" rx="2" fill="var(--series)" />
-			<rect x="${FX(9) - 5}" y="${FY(1)}" width="10" height="${140 - FY(1)}" rx="2" fill="var(--series)" />
-			<text x="${FX(2) + 10}" y="${FY(3) + 10}" font-size="11" fill="var(--ink)">2 Hz, size 3</text>
-			<text x="${FX(9) - 10}" y="${FY(1) + 10}" font-size="11" text-anchor="end" fill="var(--ink)">9 Hz, size 1</text>
-			${[0, 2, 4, 6, 8, 10].map((f) => `<text x="${FX(f)}" y="156" font-size="10" text-anchor="middle" fill="var(--muted)">${f}</text>`).join('')}
-			<text x="160" y="172" font-size="10" text-anchor="middle" fill="var(--muted)">frequency (Hz) →</text>
-		</g>
+		<text x="26" y="160" font-size="10" fill="var(--muted)">0 s</text><text x="320" y="160" font-size="10" text-anchor="end" fill="var(--muted)">1 s</text>
+		<text x="173" y="172" font-size="10" text-anchor="middle" fill="var(--muted)">time →</text>
+	</svg>`;
+	const spectrumFig = `<svg viewBox="0 0 330 175" role="img" aria-label="The spectrum of the same signal: a tall spike at 2 hertz and a short spike at 9 hertz." ${figStyle}>
+		<text x="26" y="14" font-size="11" font-weight="700" fill="var(--muted)">FREQUENCY DOMAIN (spectrum)</text>
+		${yLabel('amplitude →')}
+		<line x1="26" y1="140" x2="310" y2="140" stroke="var(--line-strong)" />
+		<rect x="${FX(2) - 5}" y="${FY(3)}" width="10" height="${140 - FY(3)}" rx="2" fill="var(--series)" />
+		<rect x="${FX(9) - 5}" y="${FY(1)}" width="10" height="${140 - FY(1)}" rx="2" fill="var(--series)" />
+		<text x="${FX(2) + 10}" y="${FY(3) + 10}" font-size="11" fill="var(--ink)">2 Hz, size 3</text>
+		<text x="${FX(9) - 10}" y="${FY(1) + 10}" font-size="11" text-anchor="end" fill="var(--ink)">9 Hz, size 1</text>
+		${[0, 2, 4, 6, 8, 10].map((f) => `<text x="${FX(f)}" y="156" font-size="10" text-anchor="middle" fill="var(--muted)">${f}</text>`).join('')}
+		<text x="168" y="172" font-size="10" text-anchor="middle" fill="var(--muted)">frequency (Hz) →</text>
 	</svg>`;
 </script>
 
 <Block id="shapes" title="Not every wave is a sine" gist="Square waves, sawtooths and speech are all made of many sine waves added together. Sharp edges need lots of harmonics." ref="§6.1">
 	<p>
-		In <a href="/learn/ac-signals#harmonics">AC &amp; Sine Waves</a> you met the perfect sine wave and its harmonics. Real signals are often
+		In <a href="/learn/ac-signals#harmonics"><AbbrText text="AC" interactive={false} /> &amp; Sine Waves</a> you met the perfect sine wave and its harmonics. Real signals are often
 		messier. Some still repeat the same shape over and over: they are <b>periodic</b>, like the mains or a steady whistle. Others never repeat
 		exactly: talking, music and noise are <b>non-periodic</b>.
 	</p>
@@ -70,19 +79,20 @@
 	</Widget>
 	<p>
 		Notice what the sharp corners needed: the higher harmonics. The <b>sharper the edge, the more high harmonics it contains</b>. This matters on
-		air. If a <Abbr t="CW" /> transmitter switches its carrier on and off instantly, those hard edges spray harmonics either side of the signal
-		and other operators hear <b>key clicks</b>. Good transmitters round off the start and end of every dot and dash slightly, so the signal stays
-		narrow.
+		air. A square wave fed straight to an antenna would also transmit its 3rd, 5th, 7th… harmonics, and interfere with whoever is using those
+		frequencies. Even the way a carrier is switched matters: if a <Abbr t="CW" /> transmitter switches it on and off instantly, those hard edges
+		contain lots of high frequencies. They spread the signal out onto neighbouring frequencies, where other operators hear <b>key clicks</b>. Good
+		transmitters round off the start and end of every dot and dash slightly, so the signal stays narrow.
 	</p>
 	<p>
 		Digital data signals that jump between a few fixed levels are not sine waves either, and their sharp steps need filtering for the same reason.
 	</p>
 	<h3>The frequencies in a voice</h3>
 	<p>
-		A young, healthy ear hears from about <b>20 Hz</b> (a deep rumble) to about <b>20 kHz</b> (a faint whine). Speech uses less: the part that
-		carries the words sits between roughly <b>300 Hz and 3 kHz</b>. That is why voice modes such as <Abbr t="SSB" /> only send that slice (many
-		radios pass about 300 Hz to 3 kHz, a slice 2.7 kHz wide). The voice sounds a bit thin, like a phone call, but it is perfectly clear and the signal stays narrow,
-		so more stations fit on a band.
+		A young, healthy ear hears from about <b>20 Hz</b> (a deep rumble) to about <b>20 kHz</b> (a faint whine). Speech uses less: what matters most
+		for understanding the words sits between about <b>300 Hz and 2.7 kHz</b> (you will often see it rounded to 300 Hz–3 kHz). That is why voice
+		modes such as <Abbr t="SSB" /> send only that slice, less than 3 kHz wide. The voice sounds a bit thin, like a phone call, but it is perfectly
+		clear and the signal stays narrow, so more stations fit on a band.
 	</p>
 	<Drill title="Why exactly odd harmonics for a square wave?">
 		<p>
@@ -105,7 +115,7 @@
 			signal becomes one spike: its position is the frequency, its height is the amplitude.
 		</li>
 	</ul>
-	<div class="fig">{@html domainsFig}</div>
+	<div class="fig">{@html timeFig}{@html spectrumFig}</div>
 	<p>
 		Both pictures above show the <i>same</i> one second of signal: a 2 Hz sine of size 3 added to a 9 Hz sine of size 1. In the time view you
 		have to squint to see the two ingredients. In the frequency view they are obvious.
@@ -122,7 +132,7 @@
 	</p>
 	<p>
 		Computers use a quick version of it, the <b>fast Fourier transform</b> (<Abbr t="FFT" />). It works on a block of measurements (samples)
-		taken from the signal, which you'll meet properly in “Snapshots of a wave” below. FFTs are everywhere: they draw the spectrum and waterfall
+		taken from the signal, which you'll meet properly in “Snapshots of a wave” below. <Abbr t="FFT" text="FFTs" /> are everywhere: they draw the spectrum and waterfall
 		on a modern radio, decode data signals, and run inside every phone.
 	</p>
 	<Widget id="mystery-tones" title="Find the hidden tones" challenge="Solve 3 mysteries: name every tone hiding in the signal.">
@@ -131,7 +141,7 @@
 	<Drill title="Filters without the FFT" level="rabbit">
 		<p>
 			Not every digital job needs a trip into the frequency domain. Digital filters called <Abbr t="FIR" /> and <Abbr t="IIR" /> work directly
-			on the stream of samples in the time domain: each output number is a weighted mix of recent input numbers (and, for IIR, recent outputs
+			on the stream of samples in the time domain: each output number is a weighted mix of recent input numbers (and, for <Abbr t="IIR" />, recent outputs
 			too). You'll meet filters properly in a later module.
 		</p>
 	</Drill>
@@ -156,8 +166,8 @@
 		results back into a voltage, for example for a loudspeaker. The output doesn't have to be sound: it can be a picture (a spectrum or waterfall)
 		or text decoded from a data signal.
 	</p>
-	<p>You already use this every day. A music CD stores each second of each channel as 44 100 numbers. Your phone does DSP constantly.</p>
-	<h3>What DSP does in a radio</h3>
+	<p>You already use this every day. A music <Abbr t="CD" /> stores each second of each channel as 44 100 numbers. Your phone does <Abbr t="DSP" /> constantly.</p>
+	<h3>What <Abbr t="DSP" /> does in a radio</h3>
 	<ul>
 		<li><b>Filters</b> with shapes no coil-and-capacitor filter could manage, narrowed or widened at the turn of a knob.</li>
 		<li><b>Noise reduction</b>, and <b>notch filters</b> that find and remove an annoying whistle.</li>
@@ -165,9 +175,9 @@
 		<li><b>Displays</b>: spectrum and waterfall pictures of a whole band.</li>
 	</ul>
 	<p>
-		DSP can work at different points in a radio: on the <b>audio</b> (<Abbr t="AF" />, audio frequency), on an <b>intermediate frequency</b>
+		<Abbr t="DSP" /> can work at different points in a radio: on the <b>audio</b> (<Abbr t="AF" />, audio frequency), on an <b>intermediate frequency</b>
 		(<Abbr t="IF" />: a fixed in-between frequency that a radio converts signals to before filtering and processing them; classic receivers use
-		for example 455 kHz or 10.7 MHz, while DSP radios usually pick a low IF of about 12 to 200 kHz), or even directly on the <b>radio frequency</b> (<Abbr t="RF" />) from the antenna. DSP working on RF or IF signals is the heart
+		for example 455 kHz or 10.7 MHz, while <Abbr t="DSP" /> radios usually pick a low <Abbr t="IF" /> of about 12 to 200 kHz), or even directly on the <b>radio frequency</b> (<Abbr t="RF" />) from the antenna. <Abbr t="DSP" /> working on <Abbr t="RF" /> or <Abbr t="IF" /> signals is the heart
 		of software-defined radio, at the end of this module.
 	</p>
 	<Drill title="Why bother with numbers?">
@@ -183,7 +193,7 @@
 
 <Block id="sampling" title="Snapshots of a wave" gist="Sampling measures the voltage at regular instants. Sample more than twice per cycle of the highest frequency, or false signals (aliases) appear." ref="§6.3.1, 6.3.3–6.3.5">
 	<p>
-		An ADC does its job in two steps. The first is <b>sampling</b>: measuring the voltage at regular, very short intervals, like taking photos of
+		An <Abbr t="ADC" /> does its job in two steps. The first is <b>sampling</b>: measuring the voltage at regular, very short intervals, like taking photos of
 		a moving wave. How many samples it takes each second is the <b>sample rate</b>, counted in hertz (samples per second).
 	</p>
 	<Callout kind="analogy">
@@ -199,13 +209,13 @@
 	</p>
 	<Formula block tex={'f_s \\geq 2 \\times f_{\\text{max}}'} label="the minimum sampling rate" />
 	<p>
-		So to capture everything up to 20 kHz (all of human hearing) you need at least 40 000 samples a second. A CD uses 44 100. Looked at the other
-		way round, an ADC can capture frequencies up to <b>half its sample rate</b>:
+		So to capture everything up to 20 kHz (all of human hearing) you need at least 40 000 samples a second. A <Abbr t="CD" /> uses 44 100. Looked at the other
+		way round, an <Abbr t="ADC" /> can capture frequencies up to <b>half its sample rate</b>:
 	</p>
-	<Formula block tex={'f_{\\text{max}} = \\frac{f_s}{2}'} />
+	<Formula block tex={'f_{\\text{max}} = \\frac{f_s}{2}'} symbols={CAPTURE} />
 	<p>
 		Break the rule and the samples fit a <i>different, lower</i> wave, a frequency that was never there. That false signal is an <b>alias</b>.
-		Once it is in the numbers, no software can tell it from a real signal. So every ADC has an <b>anti-aliasing filter</b> in front of it: a
+		Once it is in the numbers, no software can tell it from a real signal. So every <Abbr t="ADC" /> has an <b>anti-aliasing filter</b> in front of it: a
 		low-pass filter that blocks everything above half the sample rate <i>before</i> sampling.
 	</p>
 	<Widget id="sampler" title="Sample a wave" challenge="Complete all three missions.">
@@ -226,7 +236,7 @@
 	<Drill title="Nyquist rate or Nyquist frequency?" level="rabbit">
 		<p>
 			Two names that are easy to mix up. The <b>Nyquist rate</b> is the minimum sampling rate for a given signal: twice its highest frequency.
-			The <b>Nyquist frequency</b> is a property of an ADC: half its sample rate, the highest frequency it can capture. A 40 kHz ADC has a
+			The <b>Nyquist frequency</b> is a property of an <Abbr t="ADC" />: half its sample rate, the highest frequency it can capture. A 40 kHz <Abbr t="ADC" /> has a
 			Nyquist frequency of 20 kHz. For the exam, know the minimum sampling rate.
 		</p>
 		<p>
@@ -240,13 +250,14 @@
 
 <Block id="quantisation" title="Rounding to the nearest step" gist="Each sample is rounded to one of a fixed set of levels. More bits mean finer steps, less noise and more dynamic range." ref="§6.3.2–6.3.3">
 	<p>
-		The second step inside an ADC is <b>quantisation</b>: rounding each sample to the nearest of a fixed set of levels, so it can be stored as a
+		The second step inside an <Abbr t="ADC" /> is <b>quantisation</b>: rounding each sample to the nearest of a fixed set of levels, so it can be stored as a
 		number.
 	</p>
 	<Callout kind="analogy">
 		<p>
 			Imagine measuring your friends' heights with a stick marked only every 10 cm. Everyone gets rounded to 150, 160 or 170 cm, and the
-			differences between people of 163 and 167 cm vanish. A tape measure marked in millimetres would capture them. An ADC's levels are those
+			differences between people of 166 and 174 cm vanish: both are written down as 170. A tape measure marked in millimetres would capture them. An
+			<Abbr t="ADC" />’s levels are those
 			markings.
 		</p>
 	</Callout>
@@ -262,22 +273,23 @@
 	<p>Rounding leaves small errors in every sample. They sound like a faint hiss: <b>quantisation noise</b>. More bits mean smaller steps and less of it.</p>
 	<p>
 		Something else matters too: the levels stop at a top and a bottom. A signal bigger than the top level gets its peaks chopped flat:
-		<b>clipping</b>, which badly distorts it. Many SDRs light an overload warning when it happens. The span from the weakest signal the ADC can
-		still see above its own noise to the strongest it can take without clipping is its <b>dynamic range</b>, and more bits give more of it.
+		<b>clipping</b>, which badly distorts it. Many <Abbr t="SDR" text="SDRs" /> light an overload warning when it happens. The span from the weakest signal the <Abbr t="ADC" /> can
+		still see above its own noise to the strongest it can take without clipping is its <b>dynamic range</b>, and more bits give more of it. They also
+		give a better <b>signal-to-noise ratio</b> (<Abbr t="SNR" />): the wanted signal stands further above the noise.
 	</p>
 	<Widget id="quantiser" title="Squeeze a wave into levels" challenge="Complete all three missions.">
 		<Quantiser />
 	</Widget>
 	<h3>Two separate qualities</h3>
 	<p>
-		The <b>sample rate</b> decides <i>which frequencies</i> an ADC can handle (up to half the rate). The <b>resolution</b> decides <i>how
+		The <b>sample rate</b> decides <i>which frequencies</i> an <Abbr t="ADC" /> can handle (up to half the rate): its <b>bandwidth</b>. The <b>resolution</b> decides <i>how
 		finely</i> each sample is measured, and so its noise and dynamic range. They're independent: a converter can be very fast but coarse, or
-		slow but very fine. Cheap USB SDR dongles often use 8 bits; good HF transceivers use 14 or 16.
+		slow but very fine. Cheap stick-sized <Abbr t="SDR" /> dongles often use 8 bits; good <Abbr t="HF" /> transceivers use 14 or 16.
 	</p>
 	<Drill title="About 6 dB per bit">
 		<p>
 			Each extra bit roughly doubles the ratio between the biggest signal and the rounding noise. In the units you'll meet in the Decibels
-			module, that is about <b>6 dB per bit</b>, so a 16-bit converter has about 48 dB more range than an 8-bit one.
+			module, that is about <b>6 <Abbr t="dB" /> per bit</b>, so a 16-bit converter has about 48 dB more range than an 8-bit one.
 		</p>
 	</Drill>
 	<Check qid="ds-levels" />
@@ -285,17 +297,17 @@
 
 <Block id="dac" title="Back to analogue" gist="A DAC turns numbers back into voltages and a reconstruction filter smooths the steps. DDS uses an NCO and a DAC to make any wave from numbers." ref="§6.4">
 	<p>
-		A <Abbr t="DAC" /> does the reverse of an ADC: it takes each number and outputs the matching voltage, holding it until the next number
+		A <Abbr t="DAC" /> does the reverse of an <Abbr t="ADC" />: it takes each number and outputs the matching voltage, holding it until the next number
 		arrives. The raw result is a <b>staircase</b>. Those sharp steps are high-frequency junk (remember: sharp edges mean high harmonics), so a
-		low-pass <b>reconstruction filter</b> after the DAC removes everything above half the sample rate and leaves a smooth wave.
+		low-pass <b>reconstruction filter</b> after the <Abbr t="DAC" /> removes everything above half the sample rate and leaves a smooth wave.
 	</p>
 	<Callout kind="memory">
-		<p>Two filters, one rule: <b>anti-aliasing</b> filter <i>before</i> the ADC, <b>reconstruction</b> filter <i>after</i> the DAC. Both are analogue low-pass filters set to half the sample rate.</p>
+		<p>Two filters, one rule: <b>anti-aliasing</b> filter <i>before</i> the <Abbr t="ADC" />, <b>reconstruction</b> filter <i>after</i> the <Abbr t="DAC" />. Both are analogue low-pass filters set to half the sample rate.</p>
 	</Callout>
 	<h3>Direct digital synthesis</h3>
 	<p>
 		A radio constantly needs to <i>make</i> signals: a carrier to transmit, or the steady signal a receiver uses to shift incoming stations to
-		its IF (its <i>local oscillator</i>, which you'll meet properly in the Receivers module). <b>Direct digital synthesis</b>
+		its <Abbr t="IF" /> (its <i>local oscillator</i>, which you'll meet properly in the Receivers module). <b>Direct digital synthesis</b>
 		(<Abbr t="DDS" />) makes them from numbers. It has three parts:
 	</p>
 	<ul>
@@ -303,13 +315,13 @@
 			a <b>numerically controlled oscillator</b> (<Abbr t="NCO" />): logic that works out, for each tick of a very precise clock, the value the
 			wanted wave should have at that instant;
 		</li>
-		<li>a <b>DAC</b> that turns each value into a voltage;</li>
+		<li>a <b><Abbr t="DAC" /></b> that turns each value into a voltage;</li>
 		<li>a <b>reconstruction filter</b> that smooths the steps.</li>
 	</ul>
 	<Callout kind="analogy">
 		<p>
 			A player piano: the paper roll holds the music as holes (the numbers), a motor turns the roll at a perfectly steady speed (the clock), the
-			mechanism reads which keys to press at each moment (the NCO), and the piano strings make the actual sound (the DAC).
+			mechanism reads which keys to press at each moment (the <Abbr t="NCO" />), and the piano strings make the actual sound (the <Abbr t="DAC" />).
 		</p>
 	</Callout>
 	<p>
@@ -326,31 +338,31 @@
 <Block id="sdr" title="Software-defined radio" gist="An SDR samples the radio signal itself and does tuning, filtering and demodulation in software. Some jobs still need real hardware." ref="§6.5">
 	<p>
 		A <b>software-defined radio</b> (<Abbr t="SDR" />) puts everything from this module together. Instead of sampling just the audio, it samples
-		the <i>radio</i> signal (or an <Abbr t="IF" /> close to it) and does the radio's work in software: choosing the frequency, filtering,
+		the <i>radio</i> signal (or a lower <Abbr t="IF" /> made from it) and does the radio's work in software: choosing the frequency, filtering,
 		demodulating, cleaning up, drawing displays. To transmit, software creates the modulated signal and a <Abbr t="DAC" /> or <Abbr t="DDS" />
-		turns it into real RF.
+		turns it into real <Abbr t="RF" />.
 	</p>
 	<p>
 		The processor can be an ordinary computer, the chip inside the radio, or an <Abbr t="FPGA" />: a chip whose logic can be rewired for fast
-		maths such as FFTs. An SDR can be as small as a USB stick or as big as a top-end transceiver.
+		maths such as <Abbr t="FFT" text="FFTs" />. An <Abbr t="SDR" /> can be as small as a memory stick or as big as a top-end transceiver.
 	</p>
 	<h3>What software still can't do</h3>
 	<ul>
 		<li><b>Make power.</b> The final amplifier that drives 100 W into an antenna is real hardware.</li>
 		<li>
-			<b>Protect the ADC.</b> A very strong signal on another band could overload (clip) the ADC before software ever sees it, and anything above
-			half the sample rate would alias. Filters in front of the ADC must be analogue.
+			<b>Protect the <Abbr t="ADC" />.</b> A very strong signal on another band could overload (clip) the <Abbr t="ADC" /> before software ever sees it, and anything above
+			half the sample rate would alias. Filters in front of the <Abbr t="ADC" /> must be analogue.
 		</li>
-		<li><b>Smooth the DAC.</b> The reconstruction filter is analogue too.</li>
+		<li><b>Smooth the <Abbr t="DAC" />.</b> The reconstruction filter is analogue too.</li>
 	</ul>
 	<h3>Seeing a whole band at once</h3>
 	<p>
-		An ordinary receiver listens to one frequency. A <b>broadband</b> SDR digitises a whole slice of spectrum at once, and an FFT turns it into a
+		An ordinary receiver listens to one frequency. A <b>broadband</b> <Abbr t="SDR" /> digitises a whole slice of spectrum at once, and an <Abbr t="FFT" /> turns it into a
 		live picture of every signal on the band. A <b>waterfall</b> stacks those pictures: frequency runs across, each new line appears at the top
-		and older lines slide down, and brightness shows strength. Even very cheap SDRs do this well, because a picture doesn't need hi-fi quality.
+		and older lines slide down, and brightness shows strength. Even very cheap <Abbr t="SDR" text="SDRs" /> do this well, because a picture doesn't need hi-fi quality.
 	</p>
 	<p>
-		You met the main modes (CW, AM and SSB) in <a href="/learn/regulations#emissions">Emissions</a>, and the Modulation module explains them in
+		You met the main modes (<Abbr t="CW" />, <Abbr t="AM" /> and <Abbr t="SSB" />) in <a href="/learn/regulations#emissions">Emissions</a>, and the Modulation module explains them in
 		depth. Here is how they look on a waterfall:
 	</p>
 	<table class="looks">
@@ -366,30 +378,31 @@
 	</Widget>
 	<h3>Two ways to build one</h3>
 	<p>
-		<b>Fully digital (direct sampling).</b> After some analogue filtering, the ADC samples the RF from the antenna directly; everything after it
-		is software. On transmit, the DSP makes the signal and DDS creates it at the final frequency. This works well on <Abbr t="HF" /> (the
+		<b>Fully digital (direct sampling).</b> After some analogue filtering, the <Abbr t="ADC" /> samples the <Abbr t="RF" /> from the antenna directly; everything after it
+		is software. On transmit, the <Abbr t="DSP" /> makes the signal and <Abbr t="DDS" /> creates it at the final frequency. This works well on <Abbr t="HF" /> (the
 		short-wave bands, 3 to 30 MHz): up to 30 MHz needs a bit over 60 million samples a second. On the 2 m band (144 MHz) you'd need more than
-		288 million, and ADCs that fast with enough bits are still difficult and expensive, so designs for <Abbr t="VHF" /> (30 to 300 MHz) and
+		288 million, and <Abbr t="ADC" text="ADCs" /> that fast with enough bits are still difficult and expensive, so designs for <Abbr t="VHF" /> (30 to 300 MHz) and
 		<Abbr t="UHF" /> (300 MHz to 3 GHz) are more of a compromise. The bands get their names properly in
 		<a href="/learn/radio-waves#bands">Radio Waves &amp; the Spectrum</a>.
 	</p>
 	<p>
 		<b>Hybrid.</b> Traditional analogue circuits (a <i>mixer</i>, which shifts a signal to a new frequency; more in the Receivers module) first
-		convert the signal down to a low IF, and the DSP takes over from there. A low IF can be
-		sampled slowly, so an affordable ADC can have lots of bits and therefore excellent dynamic range. The DSP still demodulates every mode, so
-		one receiver handles them all. Transmitting works the same way in reverse: DSP makes the signal at a low IF and analogue mixing moves it up
+		convert the signal down to a low <Abbr t="IF" />, and the <Abbr t="DSP" /> takes over from there. A low <Abbr t="IF" /> can be
+		sampled slowly, so an affordable <Abbr t="ADC" /> can have lots of bits and therefore excellent dynamic range. The <Abbr t="DSP" /> still demodulates every mode, so
+		one receiver handles them all. Transmitting works the same way in reverse: <Abbr t="DSP" /> makes the signal at a low <Abbr t="IF" /> and analogue mixing moves it up
 		to the final frequency.
 	</p>
 	<Callout kind="tip">
 		<p>
-			Since the mid-1990s, more and more of every commercial transceiver has moved into DSP, and new radios do essentially all modulation and
-			demodulation digitally. Many modern HF rigs now sample directly. You can try an SDR without owning one: search for “WebSDR” and tune a
+			Commercial transceivers began using <Abbr t="DSP" /> in hybrid designs around 1995, and all-analogue ones have not been made since about
+			2005. New radios do essentially all modulation and demodulation digitally, and many modern <Abbr t="HF" /> rigs now sample directly. You can
+			try an <Abbr t="SDR" /> without owning one: search for “WebSDR” and tune a
 			receiver somewhere in the world from your browser.
 		</p>
 	</Callout>
 	<Callout kind="warn">
 		<p>
-			An older radio with DSP noise reduction on its audio output is <b>not</b> an SDR. Its DSP never touches the radio or IF signal; it only
+			An older radio with <Abbr t="DSP" /> noise reduction on its audio output is <b>not</b> an <Abbr t="SDR" />. Its <Abbr t="DSP" /> never touches the radio or <Abbr t="IF" /> signal; it only
 			polishes the sound afterwards.
 		</p>
 	</Callout>
@@ -400,6 +413,8 @@
 <style>
 	.fig {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
 		justify-content: center;
 		background: var(--surface-2);
 		border-radius: var(--radius-sm);

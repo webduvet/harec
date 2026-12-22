@@ -73,7 +73,7 @@ export default defineBank('measurements', 'A8', [
 				['a 13.8 V power supply', 13.8],
 				['a 1.5 V AA cell', 1.5],
 				['a 48 V battery bank', 48],
-				['a signal of about 120 mV', 0.12],
+				['a DC voltage of about 120 mV', 0.12],
 				['a 9 V battery', 9],
 				['a 3.3 V supply on a circuit board', 3.3]
 			]);
@@ -360,7 +360,7 @@ export default defineBank('measurements', 'A8', [
 				answer: p,
 				unit: 'W',
 				distractors: [v / 50, 2 * p, p / 2],
-				explain: `With the rms voltage and the resistance, use P = V² ÷ R = ${v} × ${v} ÷ 50 = ${num(p)} W. ${v} ÷ 50 = ${num(v / 50)} is the current in amps, not the power. The reading is already rms, so there is nothing to convert: ${num(p / 2)} W treats it as a peak value, and ${num(2 * p)} W turns it the wrong way.`
+				explain: `With the rms voltage and the resistance, use P = V² ÷ R = ${v} × ${v} ÷ 50 = ${num(p)} W. ${v} ÷ 50 = ${num(v / 50)} is the current in amps, not the power. The reading is already rms, so there is nothing to convert: ${num(p / 2)} W treats it as a peak value, and ${num(2 * p)} W comes from turning it into a peak value first.`
 			};
 		}
 	},
@@ -926,8 +926,8 @@ export default defineBank('measurements', 'A8', [
 				type: 'mc',
 				prompt: `An analyser shows your dipole’s lowest SWR at ${dip} kHz, but you want it at ${want} kHz. What should you do?`,
 				choices: tooLong
-					? ['Shorten the antenna a little at a time', 'Lengthen the antenna', 'Use a longer piece of coax', 'Turn the transmitter power up']
-					: ['Lengthen the antenna a little at a time', 'Shorten the antenna', 'Use a longer piece of coax', 'Turn the transmitter power up'],
+					? ['Shorten the antenna a little at a time', 'Lengthen the antenna a little at a time', 'Use a longer piece of coax', 'Turn the transmitter power up']
+					: ['Lengthen the antenna a little at a time', 'Shorten the antenna a little at a time', 'Use a longer piece of coax', 'Turn the transmitter power up'],
 				correct: 0,
 				explain: tooLong
 					? `A longer antenna resonates lower. The dip is too low (${dip} kHz), so the antenna is too long: trim a little off and sweep again. Coax length and power don’t move the resonance.`

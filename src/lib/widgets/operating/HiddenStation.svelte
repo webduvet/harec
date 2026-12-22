@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { CAST, ME } from '#lib/content/data/operating';
+	import Tagged from './Tagged.svelte';
 
 	const w = useWidget();
 	const A = CAST.stationA;
@@ -184,7 +185,7 @@
 			</button>
 		{/each}
 	</div>
-	<p class="small brief"><b>Mission {mission + 1}:</b> {MISSIONS[mission].text}</p>
+	<p class="small brief"><b>Mission {mission + 1}:</b> <Tagged text={MISSIONS[mission].text} /></p>
 
 	{#if mission < 3}
 		<svg viewBox="0 0 640 270" role="img" aria-label={scene}>
@@ -247,19 +248,19 @@
 		<div class="panels">
 			<div class="panel">
 				<p class="ph">What you hear</p>
-				{#each youHear as line, i (i)}<p class="mono heard">{line}</p>{/each}
+				{#each youHear as line, i (i)}<p class="mono heard"><Tagged text={line} /></p>{/each}
 			</div>
 			{#if mission < 2}
 				<div class={['panel', bBad && 'bad']}>
 					<p class="ph">What B hears</p>
-					<p class="mono heard">{bHear}</p>
+					<p class="mono heard"><Tagged text={bHear} /></p>
 				</div>
 			{:else}
 				<div class="panel">
 					<p class="ph">Your routine</p>
 					<ol class="routine">
 						{#each ROUTINE as r (r.id)}
-							<li class={{ ok: steps.includes(r.id) }}>{steps.includes(r.id) ? r.log : '○ …'}</li>
+							<li class={{ ok: steps.includes(r.id) }}><Tagged text={steps.includes(r.id) ? r.log : '○ …'} /></li>
 						{/each}
 					</ol>
 				</div>
@@ -269,7 +270,7 @@
 		<div class="row acts" style="--gap: 0.4rem">
 			{#if mission === 0}
 				<button class="btn small" onclick={() => listen(false)} disabled={tx === 'you'}>Listen</button>
-				<button class="btn small primary" onclick={callCq} disabled={done[0] && tx === 'you'}>Call CQ now</button>
+				<button class="btn small primary" onclick={callCq} disabled={done[0] && tx === 'you'}><Tagged text="Call CQ now" interactive={false} /></button>
 			{:else if mission === 1}
 				<button class="btn small" onclick={() => listen(false)} disabled={tx === 'B'}>Listen 10 seconds</button>
 				<button class="btn small" onclick={() => listen(true)} disabled={tx === 'B'}>Listen 1 minute</button>
@@ -277,12 +278,12 @@
 			{:else}
 				{#each ROUTINE_ORDER as r (r.id)}
 					<button class={['btn', 'small', steps.includes(r.id) && 'ok']} disabled={steps.includes(r.id)} onclick={() => routine(r.id)}>
-						{steps.includes(r.id) ? '✓ ' : ''}{r.label}
+						{steps.includes(r.id) ? '✓ ' : ''}<Tagged text={r.label} interactive={false} />
 					</button>
 				{/each}
 			{/if}
 		</div>
-		{#if hint}<p class="small hint" aria-live="polite">{hint}</p>{/if}
+		{#if hint}<p class="small hint" aria-live="polite"><Tagged text={hint} /></p>{/if}
 	{:else}
 		<div class="morse">
 			<p class="small">
@@ -307,13 +308,13 @@
 					✓ Right. Any of <b>QRL, C, R, Y</b> or <b>YES</b> says “yes, it’s in use” (all five are lit up). Notice that QRL <i>without</i> the question mark
 					is the answer: “this frequency is busy”.
 				{:else}
-					✗ {WRONG_WHY[reply]}
+					✗ <Tagged text={WRONG_WHY[reply]} />
 				{/if}
 			</p>
 		{/if}
 	{/if}
 
-	{#if note && mission < 3}<p class="small verdict okv" aria-live="polite">{note}</p>{/if}
+	{#if note && mission < 3}<p class="small verdict okv" aria-live="polite"><Tagged text={note} /></p>{/if}
 </div>
 
 <style>

@@ -2,6 +2,11 @@ import { defineBank, choicesFrom } from './define';
 import { CORE_QCODES, ABBREVIATIONS } from '#lib/content/data/qcodes';
 
 const coreAbbr = ABBREVIATIONS.filter((a) => a.core);
+/** the codes already taught when the first “meaning” check appears (station and distress codes come later) */
+const signalAndOperating = CORE_QCODES.filter((q) => q.group === 'signal' || q.group === 'operating');
+const notDistress = CORE_QCODES.filter((q) => q.group !== 'distress');
+/** finish a sentence, unless it already ends in “…”, “?”, “!” or “.” */
+const stop = (s: string) => (/[….?!]["”]?$/.test(s) ? s : `${s}.`);
 
 export default defineBank('qcodes', 'B2', [
 	// ── generators: a fresh variant every time ──────────────────────────
@@ -11,14 +16,14 @@ export default defineBank('qcodes', 'B2', [
 		difficulty: 1,
 		block: 'operating-codes',
 		generate: (r) => {
-			const q = r.pick(CORE_QCODES);
-			const { choices, correct } = choicesFrom(r, q.answer, CORE_QCODES.map((c) => c.answer));
+			const q = r.pick(signalAndOperating);
+			const { choices, correct } = choicesFrom(r, q.answer, signalAndOperating.map((c) => c.answer));
 			return {
 				type: 'mc',
 				prompt: `You receive <b>${q.code}</b> (no question mark). What does it mean?`,
 				choices,
 				correct,
-				explain: `${q.code} as a statement: “${q.answer}”. As a question (${q.code}?) it asks: “${q.question}”${q.tip ? ` Memory hook: ${q.tip}` : ''}`
+				explain: `${q.code} as a statement: “${q.answer}”. As a question (${q.code}?) it asks: “${q.question}”${q.tip ? ` Tip: ${q.tip}` : ''}`
 			};
 		}
 	},
@@ -28,31 +33,31 @@ export default defineBank('qcodes', 'B2', [
 		difficulty: 1,
 		block: 'operating-codes',
 		generate: (r) => {
-			const q = r.pick(CORE_QCODES);
-			const { choices, correct } = choicesFrom(r, q.code, CORE_QCODES.map((c) => c.code));
+			const q = r.pick(notDistress);
+			const { choices, correct } = choicesFrom(r, q.code, notDistress.map((c) => c.code));
 			return {
 				type: 'mc',
 				prompt: `Which Q-code would you send to say: <i>“${q.answer}”</i>?`,
 				choices,
 				correct,
-				explain: `${q.code}: ${q.answer}.${q.tip ? ' ' + q.tip : ''}`
+				explain: `${stop(`${q.code}: ${q.answer}`)}${q.tip ? ' ' + q.tip : ''}`
 			};
 		}
 	},
 	{
 		id: 'qc-ask-form',
 		type: 'gen',
-		difficulty: 2,
+		difficulty: 1,
 		block: 'ask-or-tell',
 		generate: (r) => {
-			const q = r.pick(CORE_QCODES.filter((c) => c.group !== 'distress'));
-			const other = r.pick(CORE_QCODES.filter((c) => c.code !== q.code));
+			// the prompt gives the statement meaning: this check comes before the code tables, and tests only ask vs tell
+			const q = r.pick(notDistress);
 			return {
 				type: 'mc',
-				prompt: `Using Morse (CW), how do you ask: <i>“${q.question}”</i>`,
-				choices: [`${q.code}?`, q.code, `${other.code}?`, `? ${q.code}`],
+				prompt: `On its own, <b>${q.code}</b> is the statement <i>“${q.answer}”</i>. Using Morse (CW), how do you ask: <i>“${q.question}”</i>`,
+				choices: [`${q.code}?`, q.code, `? ${q.code}`, `${q.code} ${q.code}`],
 				correct: 0,
-				explain: `Add a question mark after the code to turn it into a question: ${q.code}?. Without it, ${q.code} is a statement: “${q.answer}”.`
+				explain: `Add a question mark <b>after</b> the code to turn it into a question: <b>${q.code}?</b> Without it, ${q.code} is a statement. Sending the code twice does not make it a question.`
 			};
 		}
 	},
@@ -62,12 +67,12 @@ export default defineBank('qcodes', 'B2', [
 		difficulty: 2,
 		block: 'operating-codes',
 		generate: (r) => {
-			const picks = r.sample(CORE_QCODES.filter((c) => c.group !== 'distress'), 4);
+			const picks = r.sample(notDistress, 4);
 			return {
 				type: 'match',
 				prompt: 'Match each Q-code with its meaning as a statement.',
 				pairs: picks.map((c) => [c.code, c.answer] as [string, string]),
-				explain: picks.map((c) => `${c.code} = ${c.answer}`).join('. ') + '.'
+				explain: stop(picks.map((c) => `${c.code} = ${c.answer}`).join('; '))
 			};
 		}
 	},
@@ -84,7 +89,7 @@ export default defineBank('qcodes', 'B2', [
 				prompt: `What does the operating abbreviation <b>${a.abbr}</b> mean?`,
 				choices,
 				correct,
-				explain: `${a.abbr}: ${a.meaning}.`
+				explain: stop(`${a.abbr}: ${a.meaning}`)
 			};
 		}
 	},
@@ -172,7 +177,7 @@ export default defineBank('qcodes', 'B2', [
 		],
 		correct: 0,
 		explain:
-			'QSX = “I am listening on …”. The DX works “split”: they transmit on one frequency and listen on another, so the pile-up does not cover them.'
+			'QSX 14.205 from the DX means “I am listening on 14.205 MHz”. They work “split”: they transmit on one frequency and listen on another, so the crowd of callers (the “pile-up”) does not cover them.'
 	},
 	{
 		id: 'qc-qrx',
@@ -227,7 +232,7 @@ export default defineBank('qcodes', 'B2', [
 		prompt: '“QTH Galway” means:',
 		choices: ['My location is Galway', 'My name is Galway', 'I am calling Galway', 'Galway is fading'],
 		correct: 0,
-		explain: 'QTH = my location is …. It is also used as everyday slang for “home” or “location”.'
+		explain: 'QTH = “my location is …”. It is also used as an everyday word for “location” or “home”.'
 	},
 	{
 		id: 'qc-qsl-card',
@@ -277,7 +282,7 @@ export default defineBank('qcodes', 'B2', [
 		prompt: '“Thanks for the nice QSO” refers to:',
 		choices: ['The radio contact just made', 'The signal report', 'The QSL card', 'The weather'],
 		correct: 0,
-		explain: 'QSO is used for the contact itself: a two-way communication between stations.'
+		explain: 'QSO is also used for the contact itself: a two-way communication between stations.'
 	},
 	{
 		id: 'qc-phone-question',

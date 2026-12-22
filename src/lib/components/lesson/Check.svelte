@@ -31,6 +31,8 @@
 			const r = await api<Graded & { xp: number; totalXp: number }>(`/api/quiz/${attempt.id}/answer`, { idx: 0, response });
 			feedback = { ...r, block: undefined };
 			student.gain(r.xp, r.totalXp);
+		} catch (e) {
+			student.toast((e as Error).message);
 		} finally {
 			busy = false;
 		}

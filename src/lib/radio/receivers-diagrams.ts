@@ -180,7 +180,8 @@ function describe(s: Spec, opts: DiagramOptions) {
 	});
 	let t = `Block diagram of a ${s.name}: antenna, ${chain.join(', ')}, loudspeaker.`;
 	if (s.agc) t += ' An AGC loop takes the signal after the IF amplifier and turns down the RF and IF amplifiers.';
-	if (s.smeter) t += s.smeter.from === 'agc' ? ' The S-meter reads the AGC.' : ' The S-meter is tapped off after the IF amplifier, before the limiter.';
+	if (s.smeter)
+		t += s.smeter.from === 'agc' ? ' The S-meter reads the AGC.' : ` The S-meter is tapped off after the IF amplifier${opts.blank === 'lim' ? '' : ', before the limiter'}.`;
 	if (opts.caption) t += ' ' + opts.caption;
 	return t;
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { spectrum } from '#lib/waves/dsp';
@@ -27,6 +28,7 @@
 		{ f: 11, a: 1 }
 	]);
 	let fftOn = $state(false);
+	let usedFft = $state(false); // this mystery: did they ever look?
 	let picked = $state<number[]>([]);
 	let result = $state<'right' | 'wrong' | null>(null);
 	let solved = $state(0);
@@ -54,7 +56,7 @@
 		result = want.length === got.length && want.every((f, i) => f === got[i]) ? 'right' : 'wrong';
 		if (result === 'right') {
 			solved++;
-			if (!fftOn) blind++;
+			if (!usedFft) blind++;
 			if (solved >= GOAL) w.complete();
 		}
 	}
@@ -63,7 +65,18 @@
 		picked = [];
 		result = null;
 		fftOn = false;
+		usedFft = false;
 	}
+	function toggleFft() {
+		fftOn = !fftOn;
+		if (fftOn) usedFft = true;
+	}
+	/** what a wrong Check got right, too much and too little */
+	const score = $derived.by(() => {
+		const hits = picked.filter((f) => tones.some((t) => t.f === f)).length;
+		return { hits, extra: picked.length - hits, missing: tones.length - hits };
+	});
+	const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
 </script>
 
 <div class="mt">
@@ -78,17 +91,18 @@
 	</figure>
 
 	<div class="row" style="--gap: 0.5rem; align-items: center">
-		<button class="btn small primary" onclick={() => (fftOn = !fftOn)} aria-pressed={fftOn}>{fftOn ? 'Hide the FFT' : 'Run the FFT'}</button>
+		<button class="btn small primary" onclick={toggleFft} aria-pressed={fftOn}><span><AbbrText text={fftOn ? 'Hide the FFT' : 'Run the FFT'} interactive={false} /></span></button>
 		<span class="small muted">Which frequencies are hiding in there? Pick them below{fftOn ? ', or click the bars' : ''}.</span>
 	</div>
 
 	<figure class={{ off: !fftOn }}>
-		<figcaption class="cap">Frequency domain: the FFT of those samples</figcaption>
+		<figcaption class="cap"><AbbrText text="Frequency domain: the FFT of those samples" /></figcaption>
 		<svg viewBox="0 0 600 170" role="img" aria-label={fftOn ? `Spectrum with peaks at ${tones.map((t) => `${t.f} Hz`).join(', ')}` : 'Spectrum hidden'}>
 			<line x1="20" y1="140" x2="590" y2="140" class="zero" />
 			{#if fftOn}
 				{#each spec as m, f (f)}
-					{#if f > 0 && f <= FMAX}
+					<!-- tones start at 2 Hz, like the buttons below -->
+					{#if f >= 2 && f <= FMAX}
 						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 						<g class={['bin', picked.includes(f) && 'sel']} onclick={() => toggle(f)}>
 							<rect x={BX(f) - 10} y="10" width="20" height="130" fill="transparent" />
@@ -108,22 +122,27 @@
 
 	<div class="chips" role="group" aria-label="Frequencies you think are in the signal">
 		{#each Array.from({ length: FMAX - 1 }, (_, i) => i + 2) as f (f)}
-			<button class={['fchip', 'mono', picked.includes(f) && 'on']} onclick={() => toggle(f)} aria-pressed={picked.includes(f)}>{f}</button>
+			<button class={['fchip', 'mono', picked.includes(f) && 'on']} onclick={() => toggle(f)} aria-pressed={picked.includes(f)} aria-label="{f} hertz" disabled={result === 'right'}>{f}</button>
 		{/each}
 	</div>
-	<div class="row" style="--gap: 0.5rem; align-items: center">
+	<div class="row" style="--gap: 0.5rem; align-items: center" aria-live="polite">
 		{#if result !== 'right'}
 			<button class="btn small primary" onclick={check} disabled={!picked.length}>Check</button>
 		{:else}
 			<button class="btn small primary" onclick={next}>Next mystery →</button>
 		{/if}
 		{#if result === 'right'}
-			<span class="small good">✓ Right: {tones.map((t) => `${t.f} Hz`).join(' + ')}{fftOn ? '' : ', and without the FFT. Impressive!'}</span>
+			<span class="small good">✓ Right: {tones.map((t) => t.f).sort((a, b) => a - b).map((f) => `${f} Hz`).join(' + ')}<AbbrText text={usedFft ? '' : ', and without the FFT. Impressive!'} /></span>
 		{:else if result === 'wrong'}
-			<span class="small bad">Not quite. {fftOn ? 'Each tall bar is one tone.' : 'Hard by eye, isn’t it? Try the FFT.'}</span>
+			<span class="small bad">
+				Not quite: {count(score.hits, 'pick')} right{score.extra ? `, ${score.extra} wrong` : ''}{score.missing ? `, ${count(score.missing, 'tone')} still to find` : ''}.
+				<AbbrText text={fftOn ? 'Each tall bar is one tone.' : 'Hard by eye, isn’t it? Try the FFT.'} />
+			</span>
+		{:else if !picked.length}
+			<span class="small muted">Pick at least one frequency, then press Check.</span>
 		{/if}
 	</div>
-	<p class="tiny muted">Mysteries solved: {solved}/{GOAL}{blind ? ` · ${blind} without the FFT` : ''}</p>
+	<p class="tiny muted">Mysteries solved: {solved}{solved <= GOAL ? `/${GOAL}` : ''}<AbbrText text={blind ? ` · ${blind} without the FFT` : ''} /></p>
 </div>
 
 <style>
@@ -187,6 +206,9 @@
 		cursor: pointer;
 		font-size: 0.85rem;
 		color: var(--ink);
+	}
+	.fchip:disabled {
+		cursor: default;
 	}
 	.fchip.on {
 		background: var(--accent);

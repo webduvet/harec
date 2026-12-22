@@ -348,7 +348,7 @@ export default defineBank('radio-waves', 'A3', [
 		block: 'field-strength',
 		generate: (r) => {
 			const [name, unit, why] = r.pick<[string, string, string]>([
-				['electric field strength (E)', 'V/m', 'volts per metre: how much the push changes for each metre'],
+				['electric field strength (E)', 'V/m', 'volts per metre: how many volts the voltage changes by for each metre, in the direction of the push'],
 				['magnetic field strength (H)', 'A/m', 'amperes per metre'],
 				['power density (S)', 'W/m²', 'watts per square metre: the power landing on each square metre']
 			]);
@@ -540,7 +540,7 @@ export default defineBank('radio-waves', 'A3', [
 				type: 'mc',
 				prompt: `What polarisation does a wave sent from <b>${what}</b> have?`,
 				...choicesFrom(r, pol, [other, 'Elliptical', 'It depends on the frequency']),
-				explain: `The electric field leaves parallel to the antenna, so ${what} sends ${pol.toLowerCase()}ly polarised waves, on any frequency. Elliptical polarisation comes from bounces, for example off the ionosphere, not straight from a straight antenna.`
+				explain: `The electric field leaves parallel to the antenna, so ${what} sends ${pol.toLowerCase()}ly polarised waves, on any frequency. Elliptical polarisation usually comes from reflections on the way, for example off the ionosphere, not directly from one straight antenna.`
 			};
 		}
 	},
@@ -780,7 +780,7 @@ export default defineBank('radio-waves', 'A3', [
 			const ghz = r.pick(['0.43 GHz', '0.6 GHz', '0.9 GHz']);
 			// never the same frequency twice (0.9 GHz and 900 MHz)
 			const wrong = [ghz, ...r.sample(['435 MHz', '700 MHz', '900 MHz', '145 MHz', '50 MHz'].filter((s) => mhz(s) !== mhz(ghz)), 2)];
-			const inMHz = (s: string) => (s.endsWith('GHz') ? `${s} = ${mhz(s)} MHz` : s);
+			const inMHz = (s: string) => (s.endsWith('GHz') ? `${s} = ${num(mhz(s), 4)} MHz` : s);
 			const uhf = wrong.filter((s) => mhz(s) >= 300);
 			const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]);
 			return {

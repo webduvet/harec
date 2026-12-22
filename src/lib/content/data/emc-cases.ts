@@ -105,7 +105,7 @@ export const CASES: EmcCase[] = [
 			'A friend’s receiver tuned to 106.0 MHz hears you loud and clear.'
 		],
 		cause: 'spurious',
-		good: ['tx-filter', 'drive'],
+		good: ['tx-filter'],
 		why: {
 			ferrites: 'You can’t fit ferrites to every radio in a town, and they’re not at fault: there really is a signal on their frequency.',
 			'victim-filter': 'Your signal is actually on 106.0 MHz. No filter at the radio can keep out a signal on the very frequency it’s tuned to.',
@@ -114,7 +114,9 @@ export const CASES: EmcCase[] = [
 			rise: 'This is about harmonics from an overdriven amplifier, not CW keying.',
 			gadget: 'The radios aren’t making any noise: they’re hearing your harmonic on their own frequency.'
 		},
-		partly: {},
+		partly: {
+			drive: 'Backing off the drive lowers the harmonic, but your amplifier has no output filter, so some still goes out. It needs the filter.'
+		},
 		verdict:
 			'Spurious emissions: the 5th harmonic of 21.2 MHz. Back off the drive and put a 30 MHz low-pass filter after the amplifier. Spurious emissions must be fixed at the transmitter.'
 	},

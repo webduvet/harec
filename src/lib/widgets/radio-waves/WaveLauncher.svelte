@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { psi, sampleGrid, contour, extrema, circulation, voltageAt, currentAt } from '#lib/waves/radio-waves-field';
 
 	const w = useWidget();
@@ -346,7 +347,7 @@
 			{#if front !== null && front > 0.02 && front < 2.2}
 				<circle cx={AX} cy={H / 2} r={front * PX} class="front" />
 				{#if front * PX < H / 2 - 18}
-					<text x={AX} y={H / 2 - front * PX - 6} text-anchor="middle" class="frontlabel">{acOn ? 'first wave sent' : 'last wave sent'}</text>
+					<text x={AX} y={H / 2 - front * PX - 6} text-anchor="middle" class="frontlabel">{acOn ? 'first new wave' : 'last wave sent'}</text>
 				{/if}
 			{/if}
 			<!-- arrowheads where lines cross the middle line -->
@@ -410,7 +411,7 @@
 
 	<div class="lower">
 		<figure class="inset">
-			<figcaption class="tiny muted">The AC fed to the antenna, one cycle</figcaption>
+			<figcaption class="tiny muted"><AbbrText text="The AC fed to the antenna, one cycle" /></figcaption>
 			<svg viewBox="0 0 300 100" role="img" aria-label={acOn ? `Phase ${Math.round(phase)} degrees: voltage ${Math.round(V * 100)} percent, current ${Math.round(I * 100)} percent of their peaks` : 'The AC is switched off'}>
 				<line x1={IX0} y1={IY} x2={IX1} y2={IY} class="axis" />
 				<path d={vPath} class={['vline', !acOn && 'faded']} />
@@ -433,10 +434,10 @@
 			<div class="row" style="--gap: 0.4rem">
 				<button class="btn small primary" onclick={() => (playing = !playing)} aria-pressed={playing}>{playing ? '⏸ Pause' : '▶ Play'}</button>
 				<button class="btn small" onclick={() => (t += STEP)} disabled={playing}>+1/16 cycle</button>
-				<button class="btn small" onclick={toggleAc}>{acOn ? 'Switch the AC off' : 'Switch the AC on'}</button>
+				<button class="btn small" onclick={toggleAc}><span><AbbrText text={acOn ? 'Switch the AC off' : 'Switch the AC on'} interactive={false} /></span></button>
 			</div>
-			<p class="mono small read">{acOn ? `phase ${Math.round(phase)}° · AC on` : 'AC off'}</p>
-			<p class="small status" aria-live="polite">{status}</p>
+			<p class="mono small read"><AbbrText text={acOn ? `phase ${Math.round(phase)}° · AC on` : 'AC off'} /></p>
+			<p class="small status" aria-live="polite"><AbbrText text={status} /></p>
 		</div>
 	</div>
 
@@ -449,6 +450,8 @@
 		</div>
 		{#if spacing && spacing !== 'half'}
 			<p class="small bad" aria-live="polite">Not quite. Pause the wave and measure from the centre of one ↻ loop to the next ↺ loop on the scale.</p>
+		{:else if spacing === 'half'}
+			<p class="small good" aria-live="polite">✓ Right: half a wavelength.</p>
 		{/if}
 	</div>
 
@@ -456,7 +459,7 @@
 		{#each MISSIONS as m (m.id)}
 			<li class={{ done: achieved[m.id] }}>
 				<span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span>
-				<span>{m.text}{#if achieved[m.id]}<span class="aha">{m.aha}</span>{/if}</span>
+				<span><AbbrText text={m.text} />{#if achieved[m.id]}<span class="aha"><AbbrText text={m.aha} /></span>{/if}</span>
 			</li>
 		{/each}
 	</ul>
@@ -646,6 +649,11 @@
 	}
 	.bad {
 		color: var(--bad);
+		margin-top: 0.4rem !important;
+	}
+	.good {
+		color: var(--ok);
+		font-weight: 600;
 		margin-top: 0.4rem !important;
 	}
 	.missions {

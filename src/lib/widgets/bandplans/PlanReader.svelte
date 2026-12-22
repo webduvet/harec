@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { PLAN_80_DETAILED, COA_80, rowsAt80, khz } from '#lib/content/data/bandplans';
 
 	const w = useWidget();
@@ -18,6 +19,11 @@
 
 	let c = $state(3500);
 	const set = (v: number) => (c = Math.max(LO, Math.min(HI, Math.round(v))));
+	/** a move by hand: the last verdict was about the old spot */
+	const move = (v: number) => {
+		set(v);
+		result = null;
+	};
 	const rows = $derived(rowsAt80(c));
 	const bw = $derived(rows.length ? Math.max(...rows.map((r) => r.bw)) : 0);
 
@@ -96,7 +102,7 @@
 			text: 'Find the lowest segment wide enough for a 2.7 kHz SSB voice signal.',
 			judge: (k) => {
 				const b = Math.max(0, ...rowsAt80(k).map((r) => r.bw));
-				if (k >= 3603 && k < 3620) return { ok: true, say: `${khz(3600)}–${khz(3620)} kHz: the first segment with a max bandwidth of 2 700 Hz = 2.7 kHz.` };
+				if (k >= 3603 && k < 3650) return { ok: true, say: `${khz(3600)}–${khz(3650)} kHz: the first segment with a max bandwidth of 2 700 Hz = 2.7 kHz.` };
 				if (k >= 3600 && k < 3603)
 					return { ok: false, say: `Right segment, but right against its bottom edge: a 2.7 kHz voice signal could spill below ${khz(3600)} kHz. Move up a few kHz (a later block shows exactly how far).` };
 				if (b >= 2700) return { ok: false, say: '2.7 kHz fits here, but there is a lower segment that allows it too.' };
@@ -124,14 +130,13 @@
 		if (!svg) return;
 		const r = svg.getBoundingClientRect();
 		const x = ((e.clientX - r.left) / r.width) * VW;
-		set(LO + ((x - 20) * (HI - LO)) / (VW - 40));
-		result = null;
+		move(LO + ((x - 20) * (HI - LO)) / (VW - 40));
 	}
 </script>
 
 <div class="pr" bind:clientWidth={wrapW}>
 	{#if !done}
-		<p class="mission"><span class="eyebrow">Mission {step + 1} of {MISSIONS.length}</span> {MISSIONS[step].text}</p>
+		<p class="mission"><span class="eyebrow">Mission {step + 1} of {MISSIONS.length}</span> <AbbrText text={MISSIONS[step].text} /></p>
 	{:else}
 		<p class="mission done">All four missions done: you can read a band plan.</p>
 	{/if}
@@ -198,11 +203,11 @@
 
 	<div class="ctl">
 		<div class="row" style="--gap: 0.3rem">
-			<button class="btn small" onclick={() => set(c - 5)} aria-label="Down 5 kHz">−5</button>
-			<button class="btn small" onclick={() => set(c - 1)} aria-label="Down 1 kHz">−1</button>
-			<input type="range" min={LO} max={HI} step="1" value={c} oninput={(e) => (set(+e.currentTarget.value), (result = null))} aria-label="Cursor frequency in kHz" />
-			<button class="btn small" onclick={() => set(c + 1)} aria-label="Up 1 kHz">+1</button>
-			<button class="btn small" onclick={() => set(c + 5)} aria-label="Up 5 kHz">+5</button>
+			<button class="btn small" onclick={() => move(c - 5)} aria-label="Down 5 kHz">−5</button>
+			<button class="btn small" onclick={() => move(c - 1)} aria-label="Down 1 kHz">−1</button>
+			<input type="range" min={LO} max={HI} step="1" value={c} oninput={(e) => move(+e.currentTarget.value)} aria-label="Cursor frequency in kHz" />
+			<button class="btn small" onclick={() => move(c + 1)} aria-label="Up 1 kHz">+1</button>
+			<button class="btn small" onclick={() => move(c + 5)} aria-label="Up 5 kHz">+5</button>
 		</div>
 		<p class="readout mono" aria-live="polite">
 			<b>{khz(c)} kHz</b> = {(c / 1000).toFixed(3)} MHz · max bandwidth here <b>{bw} Hz</b>
@@ -211,14 +216,14 @@
 
 	<div class="row" style="--gap: 0.6rem">
 		<button class="btn small primary" onclick={answer} disabled={done}>This is my answer</button>
-		{#if result}<span class={['small', result.ok ? 'good' : 'bad']} aria-live="polite">{result.ok ? '✓' : '✗'} {result.say}</span>{/if}
+		{#if result}<span class={['small', result.ok ? 'good' : 'bad']} aria-live="polite">{result.ok ? '✓' : '✗'} <AbbrText text={result.say} /></span>{/if}
 	</div>
 
 	<div class="tablewrap">
 		<table class="plan">
 			<caption class="small">IARU Region 1 band plan, band <b class="mono">3,5 MHz</b> (the whole 80 m band)</caption>
 			<thead>
-				<tr><th>Segment (kHz)</th><th>Max bw (Hz)</th><th class="mode">Mode</th><th>Usage and centres of activity</th></tr>
+				<tr><th>Segment (kHz)</th><th>Max <abbr title="bandwidth: how wide a signal is">bw</abbr> (Hz)</th><th class="mode">Mode</th><th>Usage and centres of activity</th></tr>
 			</thead>
 			<tbody>
 				{#each PLAN_80_DETAILED as r, i (i)}
@@ -226,17 +231,14 @@
 						<td class="mono nowrap">
 							<button
 								class="seg"
-								onclick={() => {
-									set(r.lo);
-									result = null;
-								}}
+								onclick={() => move(r.lo)}
 								title="Move the cursor to {r.lo} kHz">{r.lo}–{r.hi}</button
 							>
 						</td>
 						<td class="mono">{r.bw}</td>
-						<td class="mode">{r.mode}</td>
+						<td class="mode"><AbbrText text={r.mode} /></td>
 						<td>
-							<span class="mode-inline">{r.mode}</span>{r.usage}{#each coaIn(r.lo, r.hi) as p (p.f)}<span class="coa"><b class="mono">{p.f}</b>: {p.what}</span>{/each}
+							<span class="mode-inline"><AbbrText text={r.mode} /></span><AbbrText text={r.usage} />{#each coaIn(r.lo, r.hi) as p (p.f)}<span class="coa"><b class="mono">{p.f}</b>: <AbbrText text={p.what} /></span>{/each}
 						</td>
 					</tr>
 				{/each}
@@ -246,7 +248,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m, i (i)}
-			<li class={{ done: i < step, now: i === step }}><span aria-hidden="true">{i < step ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: i < step, now: i === step }}><span aria-hidden="true">{i < step ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

@@ -2,6 +2,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { AMP, beatEnvelope, harmonicLevels, idealPeak, imdLevels, outputPower, rfCycle } from '#lib/waves/components-amp';
 	import { plotPath } from '#lib/waves/wave';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const uid = $props.id();
@@ -67,7 +68,12 @@
 	const status = $derived.by(() => {
 		if (drive === 0) return { kind: 'info', text: 'No drive, no output.' };
 		if (!over) {
-			const clean = twoTone ? `The IMD products sit at ${dbText(imd.imd3)} dB` : `The harmonics sit at ${dbText(worstHarm)} dB or lower`;
+			const harmNow = filter ? worstHarm - FILTER_DB : worstHarm;
+			const clean = twoTone
+				? `The IMD products sit at ${dbText(imd.imd3)} dB`
+				: harmNow < -80
+					? 'The harmonics are now more than 80 dB down'
+					: `The harmonics ${filter ? 'after the filter ' : ''}sit at ${dbText(harmNow)} dB or lower`;
 			return { kind: 'good', text: `Within the rating: ${drive} W in → ${pout.toFixed(0)} W out (×10, which is 10 dB). ${clean}, so the signal is clean.` };
 		}
 		const lost = `${drive} W in should give ${ideal.toFixed(0)} W, but only ${pout.toFixed(0)} W comes out: the amplifier is at its limit, so the extra drive just flattens the peaks.`;
@@ -77,7 +83,7 @@
 				text: `${lost} The low-pass filter has removed the harmonics far above your signal, but the IMD right beside it (${dbText(imd.imd3)} dB) goes straight through: it sits inside the filter’s passband.`
 			};
 		if (twoTone) return { kind: 'bad', text: `${lost} Intermodulation products appear right beside your signal at ${dbText(imd.imd3)} dB, and harmonics climb far above it.` };
-		return { kind: 'bad', text: `${lost} The harmonics climb: the 3rd is now at ${dbText(harm[1])} dB.${filter ? ' The filter keeps them off the air, but the amplifier is still being abused.' : ''}` };
+		return { kind: 'bad', text: `${lost} The more you overdrive, the higher the odd harmonics climb: the 3rd is at ${dbText(harm[1])} dB.${filter ? ' The filter keeps them off the air, but the amplifier is still being abused.' : ''}` };
 	});
 
 	const MISSIONS = [
@@ -182,11 +188,11 @@
 			{/each}
 			{#each [14.198, 14.2, 14.202] as f (f)}<text x={CX(f)} y="190" class="tick" text-anchor="middle">{f.toFixed(3)}</text>{/each}
 			<text x="290" y="208" class="tick" text-anchor="end">MHz</text>
-			<text x="40" y="208" class="tick">{filter ? 'the filter changes nothing here' : 'tones 1 kHz apart'}</text>
+			<text x="40" y="208" class="tick">{filter ? 'the filter changes nothing here' : twoTone ? 'tones 1 kHz apart' : 'one tone: nothing to mix'}</text>
 		</svg>
 	</div>
 
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}

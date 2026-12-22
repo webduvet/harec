@@ -64,19 +64,25 @@
 		}
 		tone(false);
 	}
+	/** pending test-pattern steps, cancelled if the widget is reset part-way */
+	let timers: ReturnType<typeof setTimeout>[] = [];
+	$effect(() => () => timers.forEach(clearTimeout));
 	function pattern() {
 		if (playing) return;
 		playing = true;
 		const steps = [240, 80, 80, 80, 240, 80, 80]; // on, off, on, off… in ms
 		let t = 0;
-		steps.forEach((ms, i) => {
-			setTimeout(() => (i % 2 === 0 ? press() : release()), t);
+		timers = steps.map((ms, i) => {
+			const id = setTimeout(() => (i % 2 === 0 ? press() : release()), t);
 			t += ms;
+			return id;
 		});
-		setTimeout(() => {
-			release();
-			playing = false;
-		}, t);
+		timers.push(
+			setTimeout(() => {
+				release();
+				playing = false;
+			}, t)
+		);
 	}
 	function onKey(e: KeyboardEvent, isDown: boolean) {
 		if (e.key !== ' ' && e.key !== 'Enter') return;
@@ -100,6 +106,11 @@
 			osc.frequency.value = 600;
 			osc.connect(amp).connect(ac.destination);
 			osc.start();
+		}
+		// switching sound off in the middle of a note must silence it: the key-up will no longer reach the tone
+		if (!listen && ac && amp) {
+			amp.gain.cancelScheduledValues(ac.currentTime);
+			amp.gain.setValueAtTime(0, ac.currentTime);
 		}
 	}
 	function tone(on: boolean) {
@@ -293,6 +304,7 @@
 			onpointercancel={release}
 			onkeydown={(e) => onKey(e, true)}
 			onkeyup={(e) => onKey(e, false)}
+			onblur={release}
 			oncontextmenu={(e) => e.preventDefault()}>KEY<span class="tiny">press and hold</span></button
 		>
 		<button class="btn" onclick={pattern} disabled={playing}>Send a test pattern</button>

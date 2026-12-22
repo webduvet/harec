@@ -131,7 +131,7 @@ export default defineBank('emergency', 'B3', [
 		],
 		correct: 0,
 		explain:
-			'SOS is sent as one continuous pattern, without the usual spaces between the letters: short-short-short, long-long-long, short-short-short. Three long, three short, three long would be the letters the other way round, and phonetic words belong to voice, where the signal is MAYDAY anyway.'
+			'SOS is sent as one continuous pattern, without the usual spaces between the letters: short-short-short, long-long-long, short-short-short. Three long, three short, three long has the two sizes swapped (that would be O-S-O), and phonetic words belong to voice, where the signal is MAYDAY anyway.'
 	},
 	{
 		id: 'eg-sos-picture',
@@ -142,7 +142,7 @@ export default defineBank('emergency', 'B3', [
 		choices: [keyingChoiceSvg('sos'), keyingChoiceSvg('spaced'), keyingChoiceSvg('oso'), keyingChoiceSvg('even')],
 		correct: 0,
 		explain:
-			'SOS is three short, three long, three short, sent as one unbroken pattern with no extra gaps between the letters. The version with wider gaps is three separate letters; long-short-long is back to front.'
+			'SOS is three short, three long, three short, sent as one unbroken pattern with no extra gaps between the letters. The version with wider gaps is three separate letters; long-short-long has the two sizes swapped (that would be O-S-O); and short and long taking turns is a different rhythm altogether.'
 	},
 	{
 		id: 'eg-signal-scenario',
@@ -188,7 +188,7 @@ export default defineBank('emergency', 'B3', [
 				type: 'mc',
 				...c,
 				prompt: 'Which of these, heard on the air, means you should stop transmitting and listen?',
-				explain: `${right}. The list to know: “emergency”, “welfare traffic”, MAYDAY, SOS and QUF. Hearing any of them means stop transmitting and listen. Other Q-codes and calls such as CQ DX or CQ contest are ordinary operating, with no special priority.`
+				explain: `${right}. The list to know: “emergency”, “welfare traffic”, MAYDAY, SOS and QUF. Hearing any of them means stop transmitting and listen. The other choices are everyday operating shorthand, with no special priority.`
 			};
 		}
 	},
@@ -398,7 +398,7 @@ export default defineBank('emergency', 'B3', [
 				...ascending(all),
 				explain:
 					`Emergency traffic may be anywhere within ±${ZONE_KHZ} kHz of the centre: ${mhz(c.f)} ± 0.020 MHz = ${mhz(rawLo / 1000)} to ${mhz(rawHi / 1000)} MHz.` +
-					(clipped ? ` But the ${c.band} band stops at ${mhz(c.hi)} MHz, so the zone you can actually hear is ${mhz(z.lo)}–${mhz(z.hi)} MHz.` : '') +
+					(clipped ? ` But the ${c.band} band stops at ${mhz(c.hi)} MHz, so only ${mhz(z.lo)}–${mhz(z.hi)} MHz of the zone is inside the band.` : '') +
 					` ${keyStr} is ${Math.abs(inside)} kHz from the centre; the others are 25 kHz or more away${above ? ` (and ${above} is above the top of the band anyway)` : ''}.` +
 					(slip ? ` ${off(c.f, slip)} would only count if you took 20 kHz as 0.2 MHz: it is 0.020 MHz.` : ' Careful with units: 20 kHz is 0.020 MHz, not 0.2 MHz.')
 			};
@@ -618,7 +618,7 @@ export default defineBank('emergency', 'B3', [
 		type: 'mc',
 		difficulty: 2,
 		block: 'served-agencies',
-		prompt: 'In Ireland, each principal emergency service is part of a larger principal response agency. Which one runs the Fire Service?',
+		prompt: 'In Ireland, the Fire Service is a principal emergency service. Which principal response agency runs it?',
 		choices: ['The Local Authorities', 'An Garda Síochána', 'The HSE', 'The Irish Coast Guard'],
 		correct: 0,
 		explain:
@@ -629,11 +629,11 @@ export default defineBank('emergency', 'B3', [
 		type: 'mc',
 		difficulty: 2,
 		block: 'served-agencies',
-		prompt: 'In Ireland, which principal emergency service leads emergencies in Irish waters, harbours and along the coast?',
+		prompt: 'In Ireland, which principal emergency service leads the response to maritime emergencies in Irish waters, harbours and along the coast?',
 		choices: ['The Irish Coast Guard', 'The RNLI', 'An Garda Síochána', 'Civil Defence'],
 		correct: 0,
 		explain:
-			'The Irish Coast Guard is the fourth principal emergency service: it starts, controls and co-ordinates maritime emergencies. The RNLI’s lifeboat crews are volunteers, a voluntary emergency service, not a PES.'
+			'The Irish Coast Guard is the fourth principal emergency service: it starts, controls and co-ordinates the response to maritime emergencies. The RNLI’s lifeboat crews are volunteers, a voluntary emergency service, not a PES.'
 	},
 
 	// ── nets ────────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Terms from './Terms.svelte';
 	import { LOG_FIELDS, hhmm, irishToUtc, parseTime, type LogField } from '#lib/content/data/licence-ie';
 
 	const w = useWidget();
@@ -28,7 +29,7 @@
 			id: 'summer',
 			date: '11 Jul 2026',
 			summer: true,
-			badge: 'Irish summer time: your clock is 1 hour ahead of UTC',
+			badge: 'Irish summer time: UTC is 1 hour behind your clock',
 			events: [
 				{ local: '19:05', band: '20 m', mode: 'SSB', power: '100 W', call: 'EA3QXZ', note: 'First transmission: a contact', example: true },
 				{ local: '19:18', band: '20 m', mode: 'SSB', power: '100 W', call: 'G4QZX', note: 'Contact' },
@@ -41,9 +42,9 @@
 			id: 'winter',
 			date: '12 Dec 2026',
 			summer: false,
-			badge: 'Irish winter time: your clock shows UTC',
+			badge: 'Irish winter time: UTC and your clock agree',
 			events: [
-				{ local: '18:20', band: '2 m', mode: 'FM', power: '25 W', call: 'DL2RHB', note: 'First transmission: a contact' },
+				{ local: '18:20', band: '2 m', mode: 'FM', power: '25 W', call: 'MW0XKA', note: 'First transmission: a contact' },
 				{ local: '18:55', band: '70 cm', mode: 'FM', power: '10 W', call: 'EI4HQ', note: 'Change of band and power, then a contact' },
 				{ local: '19:30', band: '70 cm', mode: 'FM', power: '10 W', call: 'EI4HQ', note: 'Last transmission of the day' }
 			]
@@ -67,6 +68,12 @@
 		});
 		timesChecked[ev.id] = true;
 	}
+	/** why a box can't be read as a time (empty string: it can, right or wrong) */
+	function unread(ev: Evening, i: number) {
+		const text = (typed[key(ev, i)] ?? '').trim();
+		return !text ? 'empty' : parseTime(text) === null ? 'not a time' : '';
+	}
+	const anyUnread = (ev: Evening) => ev.events.some((e, i) => !e.example && unread(ev, i) !== '');
 	const eveningDone = (ev: Evening) => !!timesChecked[ev.id] && ev.events.every((e, i) => e.example || cellRight(ev, i));
 	const doneTabs = $derived([stage1Done, eveningDone(EVENINGS[0]), eveningDone(EVENINGS[1])]);
 
@@ -95,25 +102,25 @@
 			<div class="page-h">Required by your licence ({reqSlots.length}/6)</div>
 			<div class="slots">
 				{#each Array.from({ length: Math.max(6, reqSlots.length) }, (_, i) => i) as i (i)}
-					<div class={['slot', !reqSlots[i] && 'empty', i >= 6 && 'over']}>{reqSlots[i]?.label ?? ''}</div>
+					<div class={['slot', !reqSlots[i] && 'empty', i >= 6 && 'over']}><Terms text={reqSlots[i]?.label ?? ''} /></div>
 				{/each}
 			</div>
 			<div class="page-h">Useful extras ({extraTray.length})</div>
 			<div class="tray">
-				{#each extraTray as f (f.id)}<span class="tchip">{f.label}</span>{:else}<span class="tiny muted">nothing yet</span>{/each}
+				{#each extraTray as f (f.id)}<span class="tchip"><Terms text={f.label} /></span>{:else}<span class="tiny muted">nothing yet</span>{/each}
 			</div>
 		</div>
 		<ul class="fields">
 			{#each FIELDS as f (f.id)}
 				{const verdict = $derived(sortChecked && sort[f.id] ? sortRight(f) : null)}
 				<li class={['field', verdict === true && 'good', verdict === false && 'bad']}>
-					<span class="flabel">{f.label}</span>
+					<span class="flabel"><Terms text={f.label} /></span>
 					<span class="row" style="--gap: 0.3rem">
 						<button type="button" class={['opt', sort[f.id] === 'req' && 'on']} aria-pressed={sort[f.id] === 'req'} onclick={() => put(f, 'req')}>Required</button>
 						<button type="button" class={['opt', sort[f.id] === 'extra' && 'on']} aria-pressed={sort[f.id] === 'extra'} onclick={() => put(f, 'extra')}>Extra</button>
 					</span>
 					{#if verdict !== null}
-						<span class="why tiny">{verdict ? '✓' : '✗'} {verdict ? f.why : f.required ? 'Not an extra: the licence requires this.' : 'Not required by the licence. Try again.'}</span>
+						<span class="why tiny">{verdict ? '✓' : '✗'} <Terms text={verdict ? f.why : f.required ? 'Not an extra: the licence requires this.' : 'Not required by the licence. Try again.'} /></span>
 					{/if}
 				</li>
 			{/each}
@@ -122,7 +129,7 @@
 			<button type="button" class="btn small primary" disabled={!sortedAll} onclick={() => (sortChecked = true)}>Check</button>
 			<span class="small" aria-live="polite">
 				{#if !sortedAll}<span class="muted">{FIELDS.filter((f) => sort[f.id]).length}/12 sorted</span>
-				{:else if stage1Done}<span class="good">✓ All twelve right. Now log two evenings in UTC.</span>
+				{:else if stage1Done}<span class="good">✓ All twelve right. Now log two evenings in <Terms text="UTC" />.</span>
 				{:else if sortChecked}<span class="bad">{FIELDS.filter((f) => !sortRight(f)).length} wrong: fix the red ones and check again.</span>{/if}
 			</span>
 		</div>
@@ -130,12 +137,12 @@
 		{const ev = $derived(EVENINGS[tab - 1])}
 		<div class={["badge", ev.summer && "summer"]}>
 			<span class="clock" aria-hidden="true">{ev.summer ? '☀' : '❄'}</span>
-			<span><b>{ev.date}.</b> {ev.badge}.</span>
+			<span><b>{ev.date}.</b> <Terms text={ev.badge} />.</span>
 		</div>
-		<p class="small">Your clock showed the <b>local</b> times on the left. Write each one into the log in <b>UTC</b> (hh:mm).</p>
+		<p class="small">Your clock showed the <b>local</b> times on the left. Write each one into the log in <b><Terms text="UTC" /></b> (hh:mm).</p>
 		<div class="log" role="table" aria-label="Logbook for {ev.date}">
 			<div class="lrow head" role="row">
-				<span role="columnheader">Your clock</span><span role="columnheader">Time (UTC)</span><span role="columnheader">Band</span><span role="columnheader"
+				<span role="columnheader">Your clock</span><span role="columnheader">Time (<Terms text="UTC" />)</span><span role="columnheader">Band</span><span role="columnheader"
 					>Mode</span
 				><span role="columnheader">Power</span><span role="columnheader">Call sign</span><span role="columnheader">Note</span>
 			</div>
@@ -156,12 +163,13 @@
 								aria-label="UTC time for the event at {e.local} local time"
 								bind:value={typed[k]}
 								oninput={() => (timesChecked[ev.id] = false)}
+								onkeydown={(e) => e.key === 'Enter' && checkTimes(ev)}
 							/>
-							{#if v === false}<span class="tiny bad">✗</span>{:else if v === true}<span class="tiny good">✓</span>{/if}
+							{#if v === false}<span class="tiny bad">✗ {unread(ev, i)}</span>{:else if v === true}<span class="tiny good">✓</span>{/if}
 						{/if}
 					</span>
 					<span role="cell" data-h="Band">{e.band}</span>
-					<span role="cell" data-h="Mode">{e.mode}</span>
+					<span role="cell" data-h="Mode"><Terms text={e.mode} /></span>
 					<span role="cell" class="mono" data-h="Power">{e.power}</span>
 					<span role="cell" class="mono" data-h="Call sign">{e.call}</span>
 					<span role="cell" class="note" data-h="Note">{e.note}</span>
@@ -172,12 +180,14 @@
 			<button type="button" class="btn small primary" onclick={() => checkTimes(ev)}>Check the times</button>
 			<span class="small" aria-live="polite">
 				{#if eveningDone(ev)}
-					<span class="good">✓ All in UTC. {ev.summer ? 'Summer: one hour less than your clock.' : 'Winter: Irish time and UTC are the same.'}</span>
+					<span class="good">✓ All in UTC. <Terms text={ev.summer ? 'Summer: one hour less than your clock.' : 'Winter: Irish time and UTC are the same.'} /></span>
 				{:else if timesChecked[ev.id]}
 					<span class="bad"
-						>Not yet. {ev.summer
-							? 'In summer Irish clocks run 1 hour ahead of UTC, so take 1 hour off.'
-							: 'In winter Irish time is UTC: nothing to change.'}</span
+						>Not yet. {anyUnread(ev) ? 'Write every time as hh:mm, for example 08:45. ' : ''}<Terms
+							text={ev.summer
+								? 'In summer Irish clocks run 1 hour ahead of UTC, so take 1 hour off.'
+								: 'In winter Irish time is UTC: nothing to change.'}
+						/></span
 					>
 				{/if}
 			</span>

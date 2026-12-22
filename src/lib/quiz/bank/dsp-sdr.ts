@@ -1,6 +1,9 @@
 import { defineBank, choicesFrom } from './define';
 import { sig } from '../format';
 
+/** “a 9” but “an 8”, “an 11”, “an 18” (enough for the small numbers used here). */
+const an = (n: number) => (/^(8|11$|18$)/.test(String(n)) ? 'an' : 'a');
+
 /** A small spectrum plot: one labelled bar per tone. */
 function spectrumFig(tones: { f: number; a: number }[]): string {
 	const W = 340;
@@ -98,14 +101,14 @@ export default defineBank('dsp-sdr', 'A3', [
 		block: 'shapes',
 		prompt: 'A CW transmitter switches its carrier on and off instantly, with perfectly sharp edges. What problem does this cause?',
 		choices: [
-			'Key clicks: the sharp edges contain many harmonics, which spread clicks onto nearby frequencies',
+			'Key clicks: the sharp edges contain lots of high frequencies, which spread the signal onto nearby frequencies',
 			'Nothing: sharp edges give the cleanest possible signal',
 			'The transmitter frequency slowly drifts upwards',
 			'The signal becomes too narrow for anyone to hear'
 		],
 		correct: 0,
 		explain:
-			'A sudden jump needs lots of high harmonics to build it, so the signal splatters well beyond its own frequency. Others hear this as clicks. Rounding off the start and end of each dot and dash keeps the signal narrow.'
+			'A sudden jump needs lots of high frequencies to build it, so the signal splatters onto the frequencies either side of its own. Others hear this as clicks. Rounding off the start and end of each dot and dash keeps the signal narrow.'
 	},
 	{
 		id: 'ds-hearing',
@@ -113,9 +116,9 @@ export default defineBank('dsp-sdr', 'A3', [
 		difficulty: 1,
 		block: 'shapes',
 		prompt: 'Roughly what range of frequencies can a young, healthy human ear hear?',
-		choices: ['20 Hz to 20 kHz', '300 Hz to 3 kHz', '20 kHz to 20 MHz', '2 Hz to 2 kHz'],
+		choices: ['20 Hz to 20 kHz', '300 Hz to 2.7 kHz', '20 kHz to 20 MHz', '2 Hz to 2 kHz'],
 		correct: 0,
-		explain: 'About 20 Hz (a deep rumble) up to about 20 kHz (a faint whine), and the top end drops with age. 300 Hz to 3 kHz is the narrower range that is enough for understandable speech.'
+		explain: 'About 20 Hz (a deep rumble) up to about 20 kHz (a faint whine), and the top end drops with age. 300 Hz to 2.7 kHz is the narrower range that matters most for understanding speech.'
 	},
 	{
 		id: 'ds-speech-band',
@@ -123,10 +126,10 @@ export default defineBank('dsp-sdr', 'A3', [
 		difficulty: 2,
 		block: 'shapes',
 		prompt: 'Voice modes such as SSB only send part of the audio range. Which range is enough to understand speech clearly?',
-		choices: ['About 300 Hz to 3 kHz', 'About 20 Hz to 20 kHz', 'About 3 kHz to 30 kHz', 'About 30 Hz to 300 Hz'],
+		choices: ['About 300 Hz to 2.7 kHz', 'About 20 Hz to 20 kHz', 'About 3 kHz to 30 kHz', 'About 30 Hz to 300 Hz'],
 		correct: 0,
 		explain:
-			'The parts of speech that carry the words sit between roughly 300 Hz and 3 kHz. Cutting the rest makes a voice sound a bit thin, but it keeps the signal narrow, so more stations fit on a band. Music needs the full 20 Hz to 20 kHz.'
+			'What matters most for understanding the words sits between roughly 300 Hz and 2.7 kHz (often rounded to 300 Hz–3 kHz). Cutting the rest makes a voice sound a bit thin, but it keeps the signal narrow, so more stations fit on a band. Music needs the full 20 Hz to 20 kHz.'
 	},
 	{
 		id: 'ds-shape-match',
@@ -191,8 +194,8 @@ export default defineBank('dsp-sdr', 'A3', [
 					{ f: f2, a: a2 }
 				]),
 				choices: [
-					`A ${f1} Hz sine of amplitude ${a1} added to a ${f2} Hz sine of amplitude ${a2}`,
-					`A ${f1} Hz sine of amplitude ${a2} added to a ${f2} Hz sine of amplitude ${a1}`,
+					`A ${f1} Hz sine of amplitude ${a1} added to ${an(f2)} ${f2} Hz sine of amplitude ${a2}`,
+					`A ${f1} Hz sine of amplitude ${a2} added to ${an(f2)} ${f2} Hz sine of amplitude ${a1}`,
 					`One sine wave that keeps switching between ${f1} Hz and ${f2} Hz`,
 					`One ${(f1 + f2) / 2} Hz sine of amplitude ${a1 + a2}`
 				],
@@ -446,11 +449,11 @@ export default defineBank('dsp-sdr', 'A3', [
 			const alias = fs - f;
 			return {
 				type: 'numeric',
-				prompt: `An ADC samples at ${fs} kHz, but its anti-aliasing filter is missing. A ${f} kHz tone reaches it. What frequency do the samples show? Answer in kHz.`,
+				prompt: `An ADC samples at ${fs} kHz, but its anti-aliasing filter is missing. ${an(f) === 'an' ? 'An' : 'A'} ${f} kHz tone reaches it. What frequency do the samples show? Answer in kHz.`,
 				answer: alias,
 				unit: 'kHz',
 				distractors: [f, fs + f, f / 2].filter((d) => d !== alias),
-				explain: `${f} kHz is above half the sample rate (${fs / 2} kHz), so it folds back down: ${fs} − ${f} = ${alias} kHz. The samples look exactly like a ${alias} kHz tone that was never there.`
+				explain: `${f} kHz is above half the sample rate (${fs / 2} kHz), so it folds back down: ${fs} − ${f} = ${alias} kHz. The samples look exactly like ${an(alias)} ${alias} kHz tone that was never there.`
 			};
 		}
 	},
@@ -501,7 +504,7 @@ export default defineBank('dsp-sdr', 'A3', [
 				unit: 'levels',
 				tolerance: 0,
 				distractors: [2 * n, n * n, 2 ** (n - 1), 2 ** (n + 1), 10 * n].filter((d) => d !== ans),
-				explain: `Each bit doubles the number of levels: 2 multiplied by itself ${n} times, 2^${n} = ${ans.toLocaleString('en-GB').replace(/,/g, ' ')}.`
+				explain: `Each bit doubles the number of levels, so multiply ${n} twos together: 2<sup>${n}</sup> = ${ans.toLocaleString('en-GB').replace(/,/g, ' ')}.`
 			};
 		}
 	},
@@ -548,7 +551,7 @@ export default defineBank('dsp-sdr', 'A3', [
 				unit: 'times',
 				tolerance: 0,
 				distractors: wrong,
-				explain: `Every extra bit doubles the levels. ${d} more bits: 2 × 2${d > 2 ? ' × …' : ''} (${d} times) = ${ans} times as many levels, and each step is ${ans} times smaller.`
+				explain: `Every extra bit doubles the levels. ${d} more bits: ${Array(d).fill(2).join(' × ')} = ${ans} times as many levels, so each step is about ${ans} times smaller.`
 			};
 		}
 	},
@@ -566,7 +569,7 @@ export default defineBank('dsp-sdr', 'A3', [
 		],
 		correct: 0,
 		explain:
-			'Bits set how finely each sample is measured: more bits, smaller steps, less quantisation noise and a wider dynamic range. Which frequencies you can capture depends on the sample rate, not the bits.'
+			'Bits set how finely each sample is measured: more bits, smaller steps, less quantisation noise (a better signal-to-noise ratio) and a wider dynamic range. Which frequencies you can capture depends on the sample rate, not the bits.'
 	},
 	{
 		id: 'ds-clipping',
@@ -743,7 +746,7 @@ export default defineBank('dsp-sdr', 'A3', [
 			'Across: voltage. Down: current. Colour: power'
 		],
 		correct: 0,
-		explain: 'Each new line is a spectrum (frequency across, strength as brightness) added at the top; older lines slide down. So a steady signal draws a vertical line, and a short burst draws a dash.'
+		explain: 'Each new line is a spectrum (frequency across, strength as brightness) added at the top; older lines slide down. So a steady signal draws a long vertical line, and a short burst draws only a short mark.'
 	},
 	{
 		id: 'ds-waterfall-modes',

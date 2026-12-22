@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import DbBuilder from '#lib/widgets/decibels/DbBuilder.svelte';
 	import GainBench from '#lib/widgets/decibels/GainBench.svelte';
 	import SquareLaw from '#lib/widgets/decibels/SquareLaw.svelte';
@@ -69,7 +70,7 @@
 	</p>
 	<p>
 		A bel turned out to be a rather big step, so everyone uses tenths of a bel instead. <i>Deci-</i> means a tenth, as in a decimetre (a tenth of a
-		metre, 10 cm). One bel is ten <b>decibels</b>, and the symbol is <b>dB</b>:
+		metre, 10 cm). One bel is ten <b>decibels</b>, and the symbol is <b><Abbr t="dB" /></b>:
 	</p>
 	<div class="steps">
 		<span class="mono">×10 = 1 bel = <b>10 dB</b></span>
@@ -112,7 +113,7 @@
 		<span class="mono"><b>+3 dB</b> ≈ ×2 (double)</span>
 		<span class="mono"><b>+10 dB</b> = ×10</span>
 	</div>
-	<p>Turn them round and you get the losses: <b>−3 dB</b> is half, and <b>−10 dB</b> is a tenth.</p>
+	<p>Turn them round and you get the losses: <b>−3 <Abbr t="dB" /></b> is half, and <b>−10 dB</b> is a tenth.</p>
 	<p>
 		Now the magic trick. <b>Adding decibels multiplies the ratios.</b> Two doublings, +3 +3 = 6 dB, make ×2 × 2 = ×4. Three doublings, 9 dB, make ×8.
 		Two lots of +10 dB make ×10 × 10 = ×100. Every line of the table below is built this way:
@@ -197,7 +198,7 @@
 			<p>
 				A 4 W handheld drives an amplifier that delivers 100 W.<br />
 				100 ÷ 4 = ×25, which is ×100 and then a quarter.<br />
-				So 20 dB − 6 dB = <b>+14 dB</b>.
+				So 20 <Abbr t="dB" /> − 6 dB = <b>+14 dB</b>.
 			</p>
 		</div>
 		<div class="card flat">
@@ -248,7 +249,7 @@
 	<Formula block tex={'P = \\frac{V^2}{R} \\qquad\\qquad P = I^2 R'} />
 	<p>
 		The voltage is <b>squared</b>. Double the voltage across a resistor and you push twice the current through it as well, so the power goes up
-		2 × 2 = <b>four times</b>. That is +6 dB, not +3 dB.
+		2 × 2 = <b>four times</b>. That is +6 <Abbr t="dB" />, not +3 dB.
 	</p>
 	<Callout kind="analogy">
 		<p>
@@ -264,12 +265,12 @@
 		<li>Voltage halved → −3 dB, doubled: <b>−6 dB</b> (power ×¼).</li>
 	</ul>
 	<p>Current works exactly the same way, because P = I²R has a square too.</p>
-	<Widget id="square-law" title="Volts, watts and decibels" challenge="Complete all four missions.">
+	<Widget id="square-law" title="Volts, watts and decibels" challenge="Complete all four missions, in order from the top.">
 		<SquareLaw />
 	</Widget>
 	<p>
 		Notice the half-power point in the widget: half the power (−3 dB) needs the voltage at 0.707 of its value, because 0.707 × 0.707 = 0.5. It is
-		the same 0.707 that turns a peak voltage into its <Abbr t="rms" /> value (from <a href="/learn/ac-signals#rms">the AC signals module</a>), and the
+		the same 0.707 that turns a peak voltage into its <Abbr t="rms" /> value (from <a href="/learn/ac-signals#rms">the <AbbrText text="AC" interactive={false} /> signals module</a>), and the
 		same half-power point you met when measuring a filter’s bandwidth in <a href="/learn/resonance#q-factor">Bandwidth, Q and the quartz crystal</a>.
 	</p>
 	<Callout kind="warn">
@@ -293,7 +294,7 @@
 
 <Block id="dbw" title="dBW: decibels with an anchor" gist="Tie the decibel to 1 W and it becomes a real power: 0 dBW is 1 W, 20 dBW is 100 W. dBm does the same from 1 mW." ref="§9.3">
 	<p>
-		Suppose a rule said “your power limit is 20 dB”. 20 dB more than <i>what</i>? A decibel on its own can’t be a limit, because it is only a
+		Suppose a rule said “your power limit is 20 <Abbr t="dB" />”. 20 dB more than <i>what</i>? A decibel on its own can’t be a limit, because it is only a
 		comparison. Give it a fixed starting point, though, and it becomes a real power.
 	</p>
 	<Callout kind="analogy">
@@ -349,7 +350,7 @@
 	</Callout>
 	<Drill title="Why WSPR powers end in 0, 3 or 7">
 		<p>
-			WSPR only accepts powers ending in 0, 3 or 7 dBm: 20, 23, 27, 30, 33, 37… Those endings are ×1, ×2 and ×5 (0 dB, +3 dB, and 10 − 3 dB). So
+			<Abbr t="WSPR" /> only accepts powers ending in 0, 3 or 7 dBm: 20, 23, 27, 30, 33, 37… Those endings are ×1, ×2 and ×5 (0 dB, +3 dB, and 10 − 3 dB). So
 			37 dBm is 30 dBm (1 W) × 5 = <b>5 W</b>, and 23 dBm is 200 mW.
 		</p>
 	</Drill>
@@ -369,9 +370,9 @@
 		multiply all those ratios together, but with decibels you just <b>add them up</b>:
 	</p>
 	<Formula block tex={'P_{\\text{end}} = P_{\\text{start}} + \\text{gains} - \\text{losses}'} label="powers in dBW, gains and losses in dB" />
-	<p>For example: a 10 W radio drives an amplifier with 16 dB of gain, then the signal goes through a cable that loses 3 dB.</p>
+	<p>For example: a 10 W radio drives an amplifier with 16 <Abbr t="dB" /> of gain, then the signal goes through a cable that loses 3 dB.</p>
 	<ol>
-		<li>10 W is <b>10 dBW</b>.</li>
+		<li>10 W is <b>10 <Abbr t="dBW" /></b>.</li>
 		<li>After the amplifier: 10 + 16 = <b>26 dBW</b>, which is 400 W.</li>
 		<li>After the cable: 26 − 3 = <b>23 dBW</b> = 20 dBW + 3 dB = 100 W × 2 = <b>200 W</b>.</li>
 	</ol>
@@ -399,7 +400,7 @@
 		<p>
 			Cables are rated in <b>dB per 100 m</b>, and the loss grows with frequency, which is why good cable matters so much on <Abbr t="VHF" /> and <Abbr t="UHF" />. The loss
 			grows in step with the length: a cable rated at 6 dB per 100 m loses 3 dB in 50 m, and 1.5 dB in 25 m.
-			<a href="/learn/feedlines#loss">Line loss</a>, in Transmission Lines &amp; SWR, goes further.
+			<a href="/learn/feedlines#loss">Line loss</a>, in Transmission Lines &amp; <AbbrText text="SWR" interactive={false} />, goes further.
 		</p>
 	</Drill>
 	<Check qid="db-chain-watts" />
@@ -418,19 +419,19 @@
 	</Callout>
 	<p>
 		To measure antenna gain we compare it with an imaginary <b>isotropic</b> antenna, which radiates exactly equally in every direction, like a bare
-		bulb floating in space. Gain over the isotropic antenna is written <b><Abbr t="dBi" /></b>. When you add up a chain, treat dBi just like dB.
+		bulb floating in space. Gain over the isotropic antenna is written <b><Abbr t="dBi" /></b>. When you add up a chain, treat dBi just like <Abbr t="dB" />.
 	</p>
 	<p>
 		Add the antenna as the last stage of the chain and you get the <b>effective isotropic radiated power</b>, <Abbr t="EIRP" />: the power an
-		isotropic antenna would need to give your signal’s strength in your antenna’s best direction. You met EIRP as the odd one out among the
+		isotropic antenna would need to give your signal’s strength in your antenna’s best direction. You met <Abbr t="EIRP" /> as the odd one out among the
 		<a href="/learn/bandplans#power-limits">power limits</a>; here is how to work it out.
 	</p>
 	<Formula block tex={'\\text{EIRP} = P_{\\text{TX}} - L_{\\text{cable}} + G_{\\text{ant}}'} label="EIRP and transmitter power in dBW, cable loss in dB, antenna gain in dBi" />
 	<div class="card flat example">
 		<p class="eyebrow">Example</p>
 		<p>
-			A 25 W transmitter (14 dBW), a cable that loses 2 dB, and a beam antenna with 8 dBi of gain:<br />
-			14 − 2 + 8 = <b>20 dBW = 100 W EIRP</b>. To the stations in front of the beam, your 25 W looks like 100 W.
+			A 25 W transmitter (14 <Abbr t="dBW" />), a cable that loses 2 dB, and a beam antenna with 8 dBi of gain:<br />
+			14 − 2 + 8 = <b>20 dBW = 100 W <Abbr t="EIRP" /></b>. To the stations in front of the beam, your 25 W looks like 100 W.
 		</p>
 	</div>
 	<p>
@@ -443,10 +444,10 @@
 		<LevelDiagram eirp />
 	</Widget>
 	<p class="small">
-		EIRP matters for safety too: how strong the radio waves are near your antenna depends on it, and the Safety module starts its checks from your
-		EIRP.
+		<Abbr t="EIRP" /> matters for safety too: how strong the radio waves are in front of your antenna depends on it. The
+		<a href="/learn/safety#exposure-control">Safety module</a> shows how power, antenna gain and distance decide whether people are safe.
 	</p>
-	<h4>A second yardstick: dBd and ERP</h4>
+	<h4>A second yardstick: dBd and <Abbr t="ERP" /></h4>
 	<p>
 		The isotropic antenna only exists on paper, so some makers compare their antennas with a real one instead: the <b>half-wave dipole</b>. It is the
 		simplest wire antenna there is: a wire half a <a href="/learn/ac-signals#wavelength">wavelength</a> long, cut in the middle, with the cable
@@ -456,33 +457,33 @@
 	<p>
 		Gain over a dipole is written <b><Abbr t="dBd" /></b>. Because the dipole already has 2.15 dB, the same antenna always has a bigger number in
 		dBi: <b>dBi = dBd + 2.15</b>. Add up a chain with the gain in dBd and you get the <span style="white-space: nowrap"><b><Abbr t="ERP" /></b>,</span> the effective radiated power. For the
-		same station the ERP is always 2.15 dB less than the EIRP.
+		same station the <Abbr t="ERP" /> is always 2.15 dB less than the <Abbr t="EIRP" />.
 	</p>
 	<Formula block tex={'\\text{ERP} = \\text{EIRP} - 2.15 \\text{ dB}'} label="ERP and EIRP in dBW" symbols={ERP_SYM} />
 	<Callout kind="warn">
-		<p>Before you add an antenna gain, look at its unit. dBi belongs in an EIRP sum, dBd in an ERP sum. Mixing them up is a 2.15 dB mistake.</p>
+		<p>Before you add an antenna gain, look at its unit. dBi belongs in an <Abbr t="EIRP" /> sum, dBd in an <Abbr t="ERP" /> sum. Mixing them up is a 2.15 dB mistake.</p>
 	</Callout>
 	<Callout kind="ireland">
 		<p>
 			In Ireland, a power limit is normally about what comes out of your transmitter (or your amplifier, if you add one): the cable and the
-			antenna don’t change the number. 60 m is the exception. On its main range, 5.3515–5.3665 MHz, the limit is <b>15 W EIRP (12 dBW)</b>, so there
+			antenna don’t change the number. 60 m is the exception. On its main range, 5.3515–5.3665 MHz, the limit is <b>15 W <Abbr t="EIRP" /> (12 dBW)</b>, so there
 			your cable and antenna count too (see <a href="/learn/bandplans#power-limits">Power limits</a>).
 		</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>Gain doesn’t create power, and EIRP isn’t the transmitter’s output. Subtract the losses, add the antenna gain.</p>
+		<p>Gain doesn’t create power, and <Abbr t="EIRP" /> isn’t the transmitter’s output. Subtract the losses, add the antenna gain.</p>
 	</Callout>
 	<Check qid="db-eirp-calc" />
 </Block>
 
 <Block id="in-the-wild" title="Decibels on the air" gist="S-meters, signal reports, noise and filters all speak decibels. One S-unit is 6 dB, so four times the power buys one S-unit." ref="§9, §13.3.11, §29.5">
 	<p>
-		Most receivers have an <b>S-meter</b>, a signal-strength meter marked from S1 to S9. Each step, one <b>S-unit</b>, is <b>6 dB</b>: four times the
+		Most receivers have an <b>S-meter</b>, a signal-strength meter marked from S1 to S9. Each step, one <b>S-unit</b>, is <b>6 <Abbr t="dB" /></b>: four times the
 		power. Above S9 the scale changes to decibels over S9: S9 + 10 dB, S9 + 20 dB and so on.
 	</p>
 	<p>
-		That is what on-air signal reports use. In an <Abbr t="RST" /> report such as “59”, the 5 says how readable you are and the 9 is the S-meter
-		reading (you met RST in <a href="/learn/qcodes#abbreviations">Operating abbreviations</a>; it is covered in full in
+		That is what on-air signal reports use. In a voice report such as “59” (the R and S of the <Abbr t="RST" /> code), the 5 says how readable you
+		are and the 9 is the S-meter reading (you met <Abbr t="RST" /> in <a href="/learn/qcodes#abbreviations">Operating abbreviations</a>; it is covered in full in
 		<a href="/learn/operating#rst">Signal reports: RST</a>). “59 plus 20” means 20 dB over S9: a hundred times
 		the power of a signal that just reaches S9.
 	</p>

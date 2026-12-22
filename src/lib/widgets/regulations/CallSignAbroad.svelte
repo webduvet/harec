@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { EURO_PREFIXES, NA_PREFIXES, countryOf, inSentence, lookAlikes, spoken, visitorCall, type Prefix } from '#lib/content/data/regulations';
 
@@ -164,7 +165,7 @@
 				<button class="btn small primary" onclick={() => goA(built.findIndex((x) => !x) >= 0 ? built.findIndex((x) => !x) : b + 1)}>Next destination →</button>
 			{/if}
 		</div>
-		<p class={['small', 'fb', fbA && (fbA.ok ? 'good' : 'bad')]} aria-live="polite">{fbA?.text ?? ''}</p>
+		<p class={['small', 'fb', fbA && (fbA.ok ? 'good' : 'bad')]} aria-live="polite">{#if fbA?.ok}{fbA.text}{:else if fbA}<AbbrText text={fbA.text} />{/if}</p>
 	</section>
 
 	<section>

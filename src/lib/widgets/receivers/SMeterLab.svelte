@@ -2,6 +2,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { dbOverS9, picowatts, sReading, uvAtDb, type MeterBand } from '#lib/radio/receivers-maths';
 	import { plain } from '#lib/quiz/format';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	/** the receiver's own hiss, referred to the input: S1 on the VHF scale, below S0 on HF */
@@ -12,14 +13,19 @@
 	let genOn = $state(true);
 	let squelch = $state(0); // S-units; 0 = always open
 	let covered = $state(false);
-	let revealMsg = $state<string | null>(null);
+	/** the verdict of the last reveal, with the setting it was made at: changing the setting clears it */
+	let revealed = $state<{ gen: number; band: MeterBand; genOn: boolean; sq: number; ok: boolean; text: string } | null>(null);
+	const revealMsg = $derived(
+		revealed && revealed.gen === gen && revealed.band === band && revealed.genOn === genOn && revealed.sq === squelch ? revealed : null
+	);
 
 	const uV = $derived(uvAtDb(gen, 'hf'));
 	const sigUv = $derived(genOn ? uV : 0);
 	const readingDb = $derived(dbOverS9(Math.sqrt(sigUv * sigUv + NOISE_UV * NOISE_UV), band));
 	const reading = $derived(sReading(readingDb));
 	const sqDb = $derived((squelch - 9) * 6);
-	const open = $derived(band === 'hf' || squelch === 0 || readingDb >= sqDb - 0.01);
+	// half a dB of slack: the hiss (−48.2 dB, shown as S1) then opens a squelch set at S1, as the meter suggests
+	const open = $derived(band === 'hf' || squelch === 0 || readingDb >= sqDb - 0.5);
 	const noiseDb = $derived(dbOverS9(NOISE_UV, band));
 
 	// two significant figures: 6 dB is really ×1.995 in voltage, but S-unit tables (and the lesson) use ×2, so S8 shows as 25 µV
@@ -57,16 +63,28 @@
 	}
 	function cover() {
 		covered = true;
-		revealMsg = null;
+		revealed = null;
 	}
 	function reveal() {
 		covered = false;
-		const ok = band === 'hf' && genOn && Math.abs(gen - 20) <= 1;
+		const ok = band === 'hf' && genOn && gen === 20;
 		if (ok) achieved.covered = true;
-		revealMsg = ok
+		const text = ok
 			? `✓ ${reading.label}. 20 dB is ×10 in voltage: 10 × 50 µV = 500 µV.`
-			: `The meter reads ${reading.label}, not S9 +20 dB. Hint: on HF, S9 is 50 µV, and +20 dB means ×10 in voltage. Cover it and try again.`;
+			: band !== 'hf'
+				? 'This mission is on the HF scale. Switch to HF, cover the meter and try again.'
+				: !genOn
+					? 'The generator output is off, so the meter only gets hiss. Switch it on, cover the meter and try again.'
+					: `The meter reads ${reading.label} (${fmtV(uV)}), not S9 +20 dB. Hint: on HF, S9 is 50 µV, and +20 dB means ×10 in voltage. Cover it and try again.`;
+		revealed = { gen, band, genOn, sq: squelch, ok, text };
 	}
+
+	/** the needle rounds to the nearest S unit, so it can show a mission’s reading a little off the exact voltage */
+	const rounded = $derived.by(() => {
+		if (!genOn || reading.over > 0 || (reading.s !== 9 && !(reading.s === 8 && band === 'hf'))) return null;
+		const exact = (reading.s - 9) * 6 + (band === 'vhf' ? -20 : 0);
+		return gen === exact ? null : { s: reading.s, uv: uvAtDb(exact, 'hf') };
+	});
 
 	const stationS = $derived(Math.round(9 + dbOverS9(uV, band) / 6));
 	const MISSIONS = [
@@ -123,8 +141,8 @@
 
 		<div class="ctl">
 			<div class="seg" role="group" aria-label="Band and meter scale">
-				<button class={['btn', 'small', band === 'hf' && 'primary']} onclick={() => (band = 'hf')} aria-pressed={band === 'hf'}>HF (S9 = 50 µV)</button>
-				<button class={['btn', 'small', band === 'vhf' && 'primary']} onclick={() => (band = 'vhf')} aria-pressed={band === 'vhf'}>VHF (S9 = 5 µV)</button>
+				<button class={['btn', 'small', band === 'hf' && 'primary']} onclick={() => (band = 'hf')} aria-pressed={band === 'hf'}><span><AbbrText text="HF (S9 = 50 µV)" interactive={false} /></span></button>
+				<button class={['btn', 'small', band === 'vhf' && 'primary']} onclick={() => (band = 'vhf')} aria-pressed={band === 'vhf'}><span><AbbrText text="VHF (S9 = 5 µV)" interactive={false} /></span></button>
 			</div>
 			<label class="gen">
 				<span class="small">Signal generator <b class="mono">{fmtV(uV)}</b></span>
@@ -156,13 +174,38 @@
 
 	<div class="note small" aria-live="polite">
 		{#if revealMsg}
-			<p class={revealMsg.startsWith('✓') ? 'good' : 'bad'}>{revealMsg}</p>
-		{:else if !covered && band === 'hf' && genOn && gen === -6}
+			<p class={revealMsg.ok ? 'good' : 'bad'}><AbbrText text={revealMsg.text} /></p>
+		{:else if covered}
+			<p>The meter is covered. Work out the voltage, set the generator to it, then press “Reveal the meter”.</p>
+		{:else if rounded}
+			<p>
+				The needle rounds to the nearest S-unit, so it says S{rounded.s} at {fmtV(uV)} too. For exactly S{rounded.s} on
+				<AbbrText text={band.toUpperCase()} /> you need {fmtV(rounded.uv)}.
+			</p>
+		{:else if band === 'hf' && genOn && gen === -6}
 			<p>S8 needs {fmtV(uV)}: half of S9’s 50 µV. One S-unit is 6 dB, and 6 dB is a factor of 2 in voltage (4 in power).</p>
-		{:else if !covered && !genOn}
+		{:else if band === 'vhf' && squelch > 0}
+			<p>
+				{#if genOn && !open && reading.over === 0 && reading.s === squelch}
+					<!-- the meter rounds: a station a little under the threshold can read the same S number as the squelch -->
+					The meter rounds to the nearest S-unit: your station reads {reading.label} but is still just below the S{squelch} threshold, so the speaker
+					stays muted.
+				{:else if genOn && !open}
+					The squelch threshold (S{squelch}) is above your {reading.label} station, so the speaker stays muted and you never hear it.
+				{:else if genOn && squelch < 2}
+					The station opens the squelch, but at S{squelch} the hiss alone (about S1) would open it too.
+				{:else if genOn}
+					Your {reading.label} station is at or above the S{squelch} threshold, so it opens the squelch. The hiss alone (about S1) is below it.
+				{:else if open}
+					The threshold is too low: the hiss alone (about S1) opens the squelch.
+				{:else}
+					Generator off, and the squelch keeps the hiss muted.
+				{/if}
+			</p>
+		{:else if !genOn}
 			<p>Generator off: all that’s left is the receiver’s own hiss, {band === 'vhf' ? 'about S1 on this scale' : 'too weak to move the needle on the HF scale'}.</p>
-		{:else if !covered && band === 'vhf' && gen === 0}
-			<p>50 µV is S9 on HF, but on the VHF scale it reads S9 +20 dB: the VHF standard puts S9 ten times lower, at 5 µV.</p>
+		{:else if band === 'vhf' && gen === 0}
+			<p><AbbrText text="50 µV is S9 on HF, but on the VHF scale it reads S9 +20 dB: the VHF standard puts S9 ten times lower, at 5 µV." /></p>
 		{:else}
 			<p class="muted">The generator is a test box that makes a signal of exactly known strength. Each S-unit is 6 dB; above S9 the meter counts dB.</p>
 		{/if}
@@ -170,7 +213,7 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

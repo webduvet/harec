@@ -33,7 +33,7 @@ export function instantiate(def: QuestionDef, seed: number, mode: QuizMode = 'pr
 			if (mode === 'exam') {
 				// The real exam is all multiple choice: turn the calculation into 4 options.
 				const digits = displayDigits(content.answer);
-				const round = (v: number) => sig(v, digitsFor(v, digits));
+				const round = (v: number) => sig(v, digitsFor(v, Math.max(digits, displayDigits(v))));
 				const answer = round(content.answer);
 				const wrong = uniqueNumbers(content.distractors.map(round), answer).slice(0, 3);
 				const values = rng.shuffle([answer, ...wrong]);

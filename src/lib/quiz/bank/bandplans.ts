@@ -217,7 +217,7 @@ export default defineBank('bandplans', 'B5', [
 					choices: decades(m, p).map((v) => `${dec(v)} MHz`),
 					correct: p,
 					keepOrder: true,
-					explain: `1 MHz = 1 000 kHz, so divide by 1 000: move the decimal point three places to the left. ${khz(k)} kHz = ${m.toFixed(3)} MHz. Writing ${k} MHz forgets to convert at all; the others move the point the wrong number of places.`
+					explain: `1 MHz = 1 000 kHz, so divide by 1 000: move the decimal point three places to the left. ${khz(k)} kHz = ${m.toFixed(3)} MHz. ${p === 0 ? `Writing ${k} MHz forgets to convert at all; the others` : 'The other choices'} move the point the wrong number of places.`
 				};
 			}
 			const m = r.pick([7.115, 3.66, 14.3, 1.85, 3.8, 18.16]);
@@ -710,7 +710,7 @@ export default defineBank('bandplans', 'B5', [
 			['26 dBW', '400 W']
 		],
 		explain:
-			'Every +10 dBW is ×10 watts (10 dBW = 10 W, 20 dBW = 100 W), and every +3 dB roughly doubles the power: 17 dBW ≈ 50 W, 26 dBW ≈ 400 W.'
+			'Every step of +10 dB is ×10 watts (10 dBW = 10 W, 20 dBW = 100 W), and every +3 dB roughly doubles the power: 17 dBW ≈ 50 W, 26 dBW ≈ 400 W.'
 	},
 	{
 		id: 'bp-mobile-limit',
@@ -817,7 +817,7 @@ export default defineBank('bandplans', 'B5', [
 			['160 m above 1.850 MHz', 'Only 10 W']
 		],
 		explain:
-			'60 m: 15 W EIRP. 30 m: CW and narrow data only (that one comes from the band plan, not the licence). 4 m: 50 W at home but 25 W in a car. 6 m: 100 W at home. 160 m: 400 W up to 1.850 MHz, then only 10 W.'
+			'60 m: 15 W EIRP. 30 m: CW and narrow data only. 4 m: 50 W at home but 25 W in a car. 6 m: 100 W at home. 160 m: 400 W up to 1.850 MHz, then only 10 W.'
 	},
 	{
 		id: 'bp-yacht',

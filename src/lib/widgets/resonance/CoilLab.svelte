@@ -3,6 +3,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { coilInductance, coilLengthCm, riseFraction, type Core, type Winding } from '#lib/circuits/resonance-math';
 	import { si } from '#lib/quiz/format';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const START = { turns: 10, diameterCm: 2, winding: 'tight' as Winding, core: 'air' as Core };
@@ -129,7 +130,7 @@
 	const MISSIONS = [
 		{ id: 'close', text: 'Close the switch and watch the coil hold the current back.' },
 		{ id: 'double', text: 'Make L at least twice as big as at the start, without adding turns.' },
-		{ id: 'brass', text: 'Make L smaller by changing only the core.' },
+		{ id: 'brass', text: 'Find a core that makes L smaller than it is with just air.' },
 		{ id: 'spark', text: 'Open the switch while current is flowing.' }
 	];
 	let achieved = $state<Record<string, boolean>>({});
@@ -294,7 +295,7 @@
 
 	<div class="row" style="--gap: 0.6rem; align-items: center">
 		<button class={['btn', 'small', closed ? '' : 'primary']} onclick={toggle}>{closed ? 'Open the switch' : 'Close the switch'}</button>
-		<p class="small status" aria-live="polite">{status}</p>
+		<p class="small status" aria-live="polite"><AbbrText text={status} /></p>
 	</div>
 
 	<ul class="missions">

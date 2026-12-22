@@ -3,6 +3,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { detect, type Detector, type Mode, type Sound } from '#lib/radio/receivers-maths';
 	import { plotPath } from '#lib/waves/wave';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const MODES: { id: Mode; name: string; what: string }[] = [
@@ -22,6 +23,8 @@
 	let offset = $state(400);
 
 	const result = $derived(detect(mode, det, offset));
+	/** a CW note you could copy, but not at the pitch the mission asks for: neither right nor a failure */
+	const nearMiss = $derived(result.sound === 'note' && !result.ok && (result.pitch ?? 0) >= 400 && (result.pitch ?? 0) <= 1000);
 	const oscKHz = $derived((455 + offset / 1000).toFixed(3));
 
 	// ── the IF signal going in (drawn slowed down: about 40 carrier cycles across) ──
@@ -150,10 +153,10 @@
 
 <div class="db">
 	<div class="tabs" role="group" aria-label="Incoming signal">
-		<span class="small lab">Signal at the IF:</span>
+		<span class="small lab">Signal at the <AbbrText text="IF" />:</span>
 		{#each MODES as m (m.id)}
 			<button class={['btn', 'small', mode === m.id && 'primary']} onclick={() => (mode = m.id)} aria-pressed={mode === m.id}>
-				{m.name}{achieved[m.id] ? ' ✓' : ''}
+				<span><AbbrText text={m.name} interactive={false} />{achieved[m.id] ? ' ✓' : ''}</span>
 			</button>
 		{/each}
 	</div>
@@ -167,13 +170,13 @@
 		<label class="osc">
 			<span class="small">Oscillator <b class="mono">{oscKHz} kHz</b> <span class="mono">({offset > 0 ? '+' : offset < 0 ? '−' : '±'}{Math.abs(offset)} Hz from the IF)</span></span>
 			<input type="range" min="-1500" max="1500" step="50" bind:value={offset} aria-label="Oscillator offset from the IF, in hertz" />
-			<span class="tiny muted">For CW this oscillator is called the BFO (beat frequency oscillator); for SSB, the CIO (carrier insertion oscillator).</span>
+			<span class="tiny muted"><AbbrText text="For CW this oscillator is called the BFO (beat frequency oscillator); for SSB, the CIO (carrier insertion oscillator)." interactive={false} /></span>
 		</label>
 	{/if}
 
 	<div class="panels">
 		<figure>
-			<figcaption class="cap">In: {MODES.find((m) => m.id === mode)?.name} at the IF <span class="lc">(455 kHz, {MODES.find((m) => m.id === mode)?.what})</span></figcaption>
+			<figcaption class="cap">In: <AbbrText text={MODES.find((m) => m.id === mode)?.name ?? ''} /> at the <AbbrText text="IF" /> <span class="lc">(455 kHz, {MODES.find((m) => m.id === mode)?.what})</span></figcaption>
 			<svg viewBox="0 0 300 140" role="img" aria-label="Incoming {mode.toUpperCase()} signal: {MODES.find((m) => m.id === mode)?.what}">
 				<line x1={X0} y1="70" x2={X1} y2="70" class="zero" />
 				<path d={inPath} class="rf" />
@@ -192,17 +195,17 @@
 			</svg>
 		</figure>
 	</div>
-	<p class="tiny muted legend"><span class="sw rf-sw"></span> IF signal <span class="sw env-sw"></span> its outline (envelope) <span class="sw aud-sw"></span> audio out</p>
+	<p class="tiny muted legend"><span class="sw rf-sw"></span> <span><AbbrText text="IF signal" /></span> <span class="sw env-sw"></span> its outline (envelope) <span class="sw aud-sw"></span> audio out</p>
 
 	<!-- clean but not the right way (AM through a product detector at zero beat) is shown as neutral, not as a failure -->
-	<div class={['verdict', result.ok ? 'good' : det && result.sound !== 'clean' ? 'bad' : 'info']} aria-live="polite">
-		<p class="small"><b>{result.ok ? '✓ ' : ''}You hear:</b> {result.text}</p>
+	<div class={['verdict', result.ok ? 'good' : det && result.sound !== 'clean' && !nearMiss ? 'bad' : 'info']} aria-live="polite">
+		<p class="small"><b>{result.ok ? '✓ ' : ''}You hear:</b> <AbbrText text={result.text} /></p>
 		<button class="btn small" onclick={listen} disabled={!det}>{playing ? '↺ Play again' : '▶ Listen'}</button>
 	</div>
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

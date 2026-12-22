@@ -18,6 +18,8 @@
 		TUNER_COAX_M,
 		type Knobs
 	} from '#lib/waves/feedlines-line';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { useNarrow } from './narrow.svelte';
 
 	const w = useWidget();
@@ -38,8 +40,9 @@
 			const zAtu = lineInput(band.z, TUNER_COAX_M, band.f, 0.66);
 			return { tx: tNetworkSwr(zAtu, band.f, knobs), coax: swrZ(band.z) };
 		}
+		// the transmitter is at the far end of the coax from the ATU, so it sees what a meter in the shack would read
 		const coax = swrZ(tNetworkInput(band.z, band.f, remote));
-		return { tx: coax, coax };
+		return { tx: swrAtInput(lineLossDb(band.lossPer100, TUNER_COAX_M), coax), coax };
 	});
 	const happy = $derived(view.tx <= GOOD);
 	/** the coax loss hides part of the reflection, so the shack end of the coax reads a lower SWR than the antenna end */
@@ -80,9 +83,10 @@
 	/** after a wrong answer the buttons wait until the student has looked again (moved a knob, or changed the band) */
 	let locked = $state(false);
 	function pickAnswer(id: string) {
-		if (locked) return;
+		// once answered correctly, every button keeps answering
+		if (locked && !achieved.why) return;
 		answer = id;
-		if (!ANSWERS.find((a) => a.id === id)?.ok) locked = true;
+		locked = !achieved.why && !ANSWERS.find((a) => a.id === id)?.ok;
 	}
 	$effect(() => {
 		void [knobs.c1, knobs.l, knobs.c2, bandId];
@@ -139,7 +143,7 @@
 			</div>
 		</div>
 		<div class="grp">
-			<span class="tiny muted">Where is the ATU?</span>
+			<span class="tiny muted">Where is the <Abbr t="ATU" />?</span>
 			<div class="seg" role="group" aria-label="Where the ATU is">
 				<button class={{ on: loc === 'shack' }} disabled={tuning} onclick={() => (loc = 'shack')}>In the shack</button>
 				<button class={{ on: loc === 'antenna' }} disabled={tuning} onclick={() => (loc = 'antenna')}>At the antenna</button>
@@ -196,7 +200,7 @@
 				<path d="M42 66 L60 44 M56 45 L60 44 L60 48" class="adj" />
 				<text x="27" y="58" text-anchor="middle" class="tiny-t">C1</text>
 				<text x="73" y="58" text-anchor="middle" class="tiny-t">C2</text>
-				<text x="40" y="54" text-anchor="end" class="tiny-t">L</text>
+				<text x="58" y="69" class="tiny-t">L</text>
 			</g>
 			<!-- antenna -->
 			<line x1="560" y1="150" x2="560" y2="22" class="mast" />
@@ -218,7 +222,7 @@
 		</svg>
 	{/if}
 	<p class="small readout" aria-live="polite">
-		<span>SWR the transmitter sees: <b class={['mono', happy ? 'ok' : 'bad']}>{fmtSwr(view.tx)}</b></span>
+		<span><Abbr t="SWR" /> the transmitter sees: <b class={['mono', happy ? 'ok' : 'bad']}>{fmtSwr(view.tx)}</b></span>
 		<span>
 			SWR on the coax: <b class="mono">{fmtSwr(view.coax)}</b> at the antenna end{#if view.coax > 1.05}, <b class="mono">{fmtSwr(coaxShackEnd)}</b>
 				at the shack end (the coax loss hides some of it){/if}
@@ -234,9 +238,9 @@
 				<div class="knob">
 					<span class="small">{p.label}: <b class="mono">{fmtPart(p.value(knobs[p.key]))} {p.unit}</b></span>
 					<div class="row" style="--gap: 0.3rem">
-						<button class="btn small ghost" onclick={() => bump(p.key, -1)} aria-label="{p.label}: a little less">−</button>
+						<button class="btn small ghost" onclick={() => bump(p.key, -1)} disabled={knobs[p.key] <= 0} aria-label="{p.label}: a little less">−</button>
 						<input type="range" min="0" max="100" step="1" bind:value={knobs[p.key]} aria-label={p.label} />
-						<button class="btn small ghost" onclick={() => bump(p.key, 1)} aria-label="{p.label}: a little more">+</button>
+						<button class="btn small ghost" onclick={() => bump(p.key, 1)} disabled={knobs[p.key] >= 100} aria-label="{p.label}: a little more">+</button>
 					</div>
 				</div>
 			{/each}
@@ -257,20 +261,20 @@
 
 	{#if achieved.tune14 && loc === 'shack'}
 		<div class="q">
-			<p class="small"><b>Question:</b> when you tuned the ATU in the shack, what did it do to the coax that runs up to the antenna?</p>
+			<p class="small"><b>Question:</b> when you tuned the <Abbr t="ATU" /> in the shack, what did it do to the coax that runs up to the antenna?</p>
 			<div class="answers">
 				{#each ANSWERS as a (a.id)}
 					<button
 						class={['btn', 'small', answer === a.id ? (a.ok ? 'ok' : 'primary') : 'ghost']}
-						disabled={locked && answer !== a.id}
-						onclick={() => pickAnswer(a.id)}>{a.text}</button
+						disabled={!achieved.why && locked && answer !== a.id}
+						onclick={() => pickAnswer(a.id)}><span><AbbrText text={a.text} interactive={false} /></span></button
 					>
 				{/each}
 			</div>
 			{#if answer}
 				<p class={['tiny', ANSWERS.find((a) => a.id === answer)?.ok ? 'ok-t' : 'bad-t']} aria-live="polite">
 					{#if ANSWERS.find((a) => a.id === answer)?.ok}
-						Right. The ATU sits between the transmitter and the coax. It changes what the transmitter sees, but the coax still ends in the same
+						Right. The <Abbr t="ATU" /> sits between the transmitter and the coax. It changes what the transmitter sees, but the coax still ends in the same
 						mismatched antenna, so its standing waves and their extra loss are still there.
 					{:else}
 						Not that one. Move one of the knobs and watch the label under the coax while the needle swings, then answer again.
@@ -290,11 +294,11 @@
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 	<p class="tiny muted">
-		Simplified model: the ATU’s own parts have no loss, the ATU in the shack is worked out as if the coax had no loss, and the transmitter
+		Simplified model: the <Abbr t="ATU" />’s own parts have no loss, the ATU in the shack is worked out as if the coax had no loss, and the transmitter
 		makes 100 W once it sees 1.5 or better.
 	</p>
 </div>

@@ -2,6 +2,7 @@
 	import katex from 'katex';
 	import { annotateTex, type SymbolInfo } from '#lib/content/symbols';
 	import { placeTip } from '../tooltip';
+	import AbbrText from './AbbrText.svelte';
 
 	let {
 		tex,
@@ -68,7 +69,7 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="formula" class:interactive={annotated.symbols.length > 0} onpointerover={over} onpointerleave={leave}>
 		{@html html}
-		{#if label}<div class="label">{label}</div>{/if}
+		{#if label}<div class="label"><AbbrText text={label} /></div>{/if}
 		{@render tooltip()}
 	</div>
 {:else}
@@ -93,7 +94,12 @@
 		color: var(--muted);
 		margin-top: -0.4rem;
 	}
+	.interactive :global(.katex .pstrut) {
+		pointer-events: none;
+	}
 	.interactive :global([data-sym]) {
+		position: relative;
+		z-index: 1;
 		cursor: help;
 		border-bottom: 1.5px dotted color-mix(in srgb, var(--accent) 65%, transparent);
 		border-radius: 2px;

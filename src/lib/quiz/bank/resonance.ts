@@ -654,7 +654,7 @@ export default defineBank('resonance', 'A4', [
 			const what = part === 'coil' ? 'inductance' : 'capacitance';
 			if (r.chance(0.5)) {
 				const up = r.chance(0.5);
-				const CH = ['It goes down', 'It goes up', 'It stays the same', 'Only the coil can change it'];
+				const CH = ['It goes down', 'It goes up', 'It stays the same', 'The circuit can no longer resonate'];
 				return {
 					type: 'mc',
 					prompt: `In a tuned circuit, the ${part} is swapped for one with <b>${up ? 'more' : 'less'}</b> ${what}. What happens to the resonant frequency?`,
@@ -692,11 +692,11 @@ export default defineBank('resonance', 'A4', [
 			const ans = sig(1000 / (2 * Math.PI * root), 3);
 			return {
 				type: 'numeric',
-				prompt: `A ${L} µH coil and a ${C} pF capacitor form a tuned circuit. Roughly what is its resonant frequency? Answer in MHz.`,
+				prompt: `A ${L} µH coil and a ${C} pF capacitor form a tuned circuit. Using f<sub>res</sub> = 1 ÷ (2π√(LC)), roughly what is its resonant frequency? Answer in MHz.`,
 				answer: ans,
 				unit: 'MHz',
 				distractors: [sig(ans * 10, 3), sig(ans / 10, 3), sig(1000 / root, 3), sig(1000 / (2 * Math.PI * L * C), 3)].filter((x) => x !== ans && x > 0),
-				explain: `f<sub>res</sub> = 1 ÷ (2π√(LC)). A handy trick: with L in µH and C in pF, 1000 ÷ (2π√(LC)) comes out straight in MHz. L × C = ${L} × ${C} = ${plain(L * C)}; √${plain(L * C)} ≈ ${t(root)}; 2 × ${PI} × ${t(root)} ≈ ${t(bottom, 4)}; 1000 ÷ ${t(bottom, 4)} ≈ ${ans} MHz. Forgetting 2π gives an answer about 6 times too high. In the Irish exam you need to understand this formula rather than calculate it.`
+				explain: `f<sub>res</sub> = 1 ÷ (2π√(LC)). A handy trick: with L in µH and C in pF, 1000 ÷ (2π√(LC)) comes out straight in MHz. L × C = ${L} × ${C} = ${plain(L * C)}; √${plain(L * C)} ≈ ${t(root)}; 2 × ${PI} × ${t(root)} ≈ ${t(bottom, 4)}; 1000 ÷ ${t(bottom, 4)} ≈ ${ans} MHz. Forgetting 2π gives an answer about 6 times too high. For the Irish exam you don’t need to memorise this formula, only to know that both L and C set the frequency.`
 			};
 		}
 	},
@@ -984,7 +984,7 @@ export default defineBank('resonance', 'A4', [
 		choices: ['IIR (infinite impulse response)', 'FIR (finite impulse response)', 'FFT (fast Fourier transform)', 'DDS (direct digital synthesis)'],
 		correct: 0,
 		explain:
-			'IIR filters use feedback: each output depends on earlier outputs too, which lets them copy any RLC design and make very sharp edges cheaply. FIR filters use no feedback and need more computing. The FFT works out which frequencies are present (it is not a filter), and DDS makes signals.'
+			'IIR filters use feedback: each output depends on earlier outputs too, which lets them copy any classic analogue filter and make very sharp edges cheaply. FIR filters use no feedback and need more computing. The FFT works out which frequencies are present (it is not a filter), and DDS makes signals.'
 	},
 	{
 		id: 'rc-analogue-vs-digital',

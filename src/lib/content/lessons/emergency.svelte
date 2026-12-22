@@ -18,7 +18,7 @@
 	const ZONE = { f: { sym: 'f', name: 'A frequency where emergency traffic may be heard', unit: 'MHz' } };
 	// wide and phone versions of each figure; the .fig style shows one of them
 	const sosFig = sosSvg() + sosSvg(true);
-	const linksFig = linksSvg();
+	const linksFig = linksSvg() + linksSvg(true);
 	const netFig = netSvg() + netSvg(true);
 </script>
 
@@ -37,7 +37,7 @@
 		You may use it <b>only when there is grave and imminent danger to life</b>. <i>Grave</i> means serious. <i>Imminent</i> means happening now,
 		or about to. A boat sinking with people on board counts. A flat battery, a broken antenna or a lost dog do not.
 	</p>
-	<p>There are two distress signals, one for each way of sending a message by radio:</p>
+	<p>There are two distress signals, one for telegraphy (code) and one for voice:</p>
 	<ul>
 		<li>
 			<b>Radiotelegraphy</b> is telegraphy by radio: a message sent as a code of on-off pulses, such as <Abbr t="CW" /> (a carrier switched on and
@@ -59,7 +59,7 @@
 	</p>
 	<Callout kind="exam">
 		<p>
-			Radiotelephony (voice) = <b>MAYDAY</b>. Radiotelegraphy (CW) = <b>SOS</b>. For the exam, saying “SOS” on voice is <b>wrong</b>. Section
+			Radiotelephony (voice) = <b>MAYDAY</b>. Radiotelegraphy (<Abbr t="CW" />) = <b>SOS</b>. For the exam, saying “SOS” on voice is <b>wrong</b>. Section
 			B3 has three questions in the exam.
 		</p>
 	</Callout>
@@ -68,7 +68,7 @@
 	</Widget>
 	<Drill title="MAYDAY’s quieter cousins">
 		<p>
-			Ships and aircraft use two more spoken signals. <b>PAN-PAN</b> means “urgent”: something serious is wrong, but nobody’s life is in
+			Marine radio has two more spoken signals (aircraft use the first one too). <b>PAN-PAN</b> means “urgent”: something serious is wrong, but nobody’s life is in
 			immediate danger yet. <b>SÉCURITÉ</b> (say “say-cure-ee-tay”) comes before a safety message, such as a warning about a drifting container.
 			Neither of them is a distress signal. And at sea MAYDAY is said three times in a row, so nobody can mistake it for an ordinary word.
 		</p>
@@ -77,7 +77,7 @@
 		<p>
 			MAYDAY comes from the French <i>m’aider</i>, “help me”, and was chosen for voice in the 1920s. SOS doesn’t stand for anything at all:
 			“Save Our Souls” was made up afterwards. The pattern was picked in the early 1900s because it is easy to send and almost impossible to
-			mistake. In 1912 the Titanic’s operators sent both SOS and the older call, CQD.
+			mistake. In 1912 the Titanic’s operators sent both SOS and the older call, <Abbr t="CQD" />.
 		</p>
 	</Drill>
 	<Callout kind="warn">
@@ -86,7 +86,7 @@
 	<Check qid="eg-mayday-mode" />
 </Block>
 
-<Block id="hear-distress" title="If you hear a call for help" gist="Hear MAYDAY, SOS, QUF, “emergency” or “welfare traffic”? Stop, listen, write it all down, and phone 999 or 112 if you can’t help." ref="§27.5, 26.1">
+<Block id="hear-distress" title="If you hear a call for help" gist="Hear MAYDAY, SOS, QUF, “emergency” or “welfare traffic”? Stop, listen, write it all down, and if unsure what else to do, phone 999 or 112." ref="§27.5, 26.1">
 	<Callout kind="analogy">
 		<p>
 			An ambulance comes up behind you with its siren on. You pull over and let it through. You don’t follow it to the hospital to help: you just
@@ -208,6 +208,7 @@
 		<CoaTuner />
 	</Widget>
 	<Drill title="The VHF and UHF entries in the Band plans table">
+		<p>Some words you’ll meet next to the <Abbr t="VHF" /> and <Abbr t="UHF" /> centres of activity:</p>
 		<ul>
 			<li><b>Simplex</b>: both stations on the same frequency, talking directly, with no repeater in between.</li>
 			<li>
@@ -220,7 +221,7 @@
 	</Drill>
 	<Drill title="Why do Ireland’s 80 m and 40 m centres differ?" level="rabbit">
 		<p>
-			Each IARU region puts emergency centres into its band plans, and each country may then adjust them to suit its own needs. Ireland adjusted
+			Each <Abbr t="IARU" /> region puts emergency centres into its band plans, and each country may then adjust them to suit its own needs. Ireland adjusted
 			two of them; the other three match the Region 1 plan. For the exam, you only need to know which values Ireland uses, not why.
 		</p>
 	</Drill>
@@ -249,7 +250,7 @@
 			Amateur stations may carry international messages for third parties <b>only in emergencies or disaster relief</b>.
 		</li>
 		<li>Each country’s administration decides whether that applies to its own amateurs.</li>
-		<li>The ITU encourages countries to let amateurs prepare for, and meet, the communication needs of disaster relief.</li>
+		<li>The <Abbr t="ITU" /> encourages countries to let amateurs prepare for, and meet, the communication needs of disaster relief.</li>
 	</ul>
 	<Callout kind="analogy">
 		<p>
@@ -264,9 +265,9 @@
 	</p>
 	<Callout kind="ireland">
 		<p>
-			ComReg has followed the ITU guideline. The <b>Amateur Radio Emergency Network</b> (<Abbr t="AREN" />) is a public service voluntary radio
-			emergency network approved by <Abbr t="ComReg" />, and run by the <Abbr t="IRTS" /> in co-operation with ComReg. If you want to help in
-			emergencies, join AREN and train with it.
+			<Abbr t="ComReg" /> has followed the <Abbr t="ITU" /> guideline. The <b>Amateur Radio Emergency Network</b> (<Abbr t="AREN" />) is a public service voluntary radio
+			emergency network approved by <Abbr t="ComReg" />, and run by the <Abbr t="IRTS" /> in co-operation with <Abbr t="ComReg" />. If you want to help in
+			emergencies, join <Abbr t="AREN" /> and train with it.
 		</p>
 	</Callout>
 	<p>
@@ -289,7 +290,7 @@
 	</Drill>
 	<Drill title="Who AREN can carry messages for">
 		<p>
-			In Ireland, AREN operators may carry messages for a list of designated services. It takes in the blue-light services (the Garda, the Fire
+			In Ireland, <Abbr t="AREN" /> operators may carry messages for a list of designated services. It takes in the blue-light services (the Garda, the Fire
 			and Ambulance Services and the Irish Coast Guard), the <Abbr t="HSE" />, and volunteer bodies such as Civil Defence, the Irish Red Cross,
 			Mountain Rescue and the voluntary ambulance services.
 		</p>
@@ -301,7 +302,7 @@
 		</p>
 	</Callout>
 	<Callout kind="tip">
-		<p>Most countries have an emergency radio group like AREN, often run by or with the national amateur radio society.</p>
+		<p>Most countries have an emergency radio group like <Abbr t="AREN" />, often run by or with the national amateur radio society.</p>
 	</Callout>
 	<Check qid="eg-third-party" />
 </Block>
@@ -310,7 +311,7 @@
 	<p>
 		A <b>served agency</b> is any organisation that may ask you for emergency communication help. You serve <i>them</i>: they don’t work for you.
 	</p>
-	<p>Every country has the same three layers, with different names:</p>
+	<p>Most countries have the same three layers, with different names:</p>
 	<ul>
 		<li>the <b>blue-light services</b> that turn up first: police, ambulance, fire;</li>
 		<li>the <b>bigger bodies behind them</b>, which run the whole response to a major emergency and deal with the aftermath;</li>
@@ -327,13 +328,13 @@
 		<ul>
 			<li>
 				<b>Principal emergency services</b> (<Abbr t="PES" />): An Garda Síochána (Ireland’s police), the Ambulance Service and the Fire Service.
-				A fourth, the <b>Irish Coast Guard</b>, starts, controls and co-ordinates emergencies in Irish waters, harbours and along the coast. They
-				are normally the first to respond.
+				A fourth, the <b>Irish Coast Guard</b>, starts, controls and co-ordinates the response to maritime emergencies in Irish waters, harbours and
+				along the coast. The principal emergency services are normally the first to respond to a major emergency.
 			</li>
 			<li>
 				<b>Principal response agencies</b> (<Abbr t="PRA" />): An Garda Síochána, the Health Service Executive (<Abbr t="HSE" />) and the Local
-				Authorities. Each PES is part of a bigger PRA: the Fire Service, for example, is a Local Authority service. A major emergency needs the
-				staff and resources of the whole organisation.
+				Authorities. Each of the three everyday blue-light services sits inside a <Abbr t="PRA" /> (the Garda is one itself): the Fire Service, for
+				example, is a Local Authority service. A major emergency needs the staff and resources of the whole organisation.
 			</li>
 			<li>
 				<b>Voluntary emergency services</b> (<Abbr t="VES" />): Civil Defence, the Irish Red Cross and others. They may ask for your help too, so
@@ -346,8 +347,8 @@
 	</Widget>
 	<Callout kind="memory">
 		<p>
-			<b>E</b>mergency <b>S</b>ervices arrive first (PES). <b>R</b>esponse <b>A</b>gencies run the whole show (PRA). <b>V</b>olunteers help both
-			(VES). The Garda is the one on both lists.
+			<b>E</b>mergency <b>S</b>ervices arrive first (<Abbr t="PES" />). <b>R</b>esponse <b>A</b>gencies run the whole show (<Abbr t="PRA" />). <b>V</b>olunteers help both
+			(<Abbr t="VES" />). The Garda is the one on both lists.
 		</p>
 	</Callout>
 	<Drill title="The full volunteer list">
@@ -362,7 +363,7 @@
 
 <Block id="nets" title="Nets, and why emergencies are different" gist="An emergency net is run by a net control station. Unlike everyday radio it is urgent, portable, multi-agency, and about teamwork rather than scores." ref="§27.4.3, 27.4.5">
 	<p>
-		A <b>net</b> is short for a communications network: a group of stations working together, usually on one frequency. In an emergency it is an
+		<b>Net</b> is short for communications network: a group of stations working together, usually on one frequency. In an emergency it is an
 		<b>emergency net</b>. One station is the <b>net control station</b> (<Abbr t="NCS" />): it decides who transmits next, so nobody talks over
 		anybody. How to run a net, or join one properly, is part of further emergency training.
 	</p>
@@ -400,7 +401,7 @@
 			</tr>
 			<tr>
 				<th scope="row">Nets</th>
-				<td data-label="Everyday">A relaxed club net, maybe once a week</td>
+				<td data-label="Everyday">One relaxed club net in an evening</td>
 				<td data-label="Emergency"><b>Several nets at the same time</b>, running day and night</td>
 			</tr>
 		</tbody>
@@ -484,7 +485,7 @@
 		<p>Not first, not the boss, not everything. Just the message.</p>
 	</Callout>
 	<Callout kind="exam">
-		<p>Expect scenario questions: “A served agency asks you to … What should you do?” The answer is nearly always to do what they need, by any means, without taking charge.</p>
+		<p>Expect scenario questions: “A served agency asks you to … What should you do?” The usual answer is to help them get the message through, by whatever sensible means work, without taking charge or going beyond your skills and safety.</p>
 	</Callout>
 	<Check qid="eg-any-means" />
 </Block>
@@ -505,11 +506,11 @@
 			<tr><td>You’re thinking of leaving the frequency</td><td>only once you’re sure you can’t help, or someone else is helping</td></tr>
 			<tr><td>A frightened voice says “SOS” or just “help”</td><td>treat it as a real call for help</td></tr>
 			<tr><td>Net control gives an instruction</td><td>follow it</td></tr>
-			<tr><td>An emergency is in the news</td><td>keep off the emergency centres, ±20 kHz, even with CW</td></tr>
+			<tr><td>An emergency is in the news</td><td>keep off the emergency centres, ±20 kHz, even with <Abbr t="CW" /></td></tr>
 			<tr><td>You’re not sure whether one is going on</td><td>keep off them anyway</td></tr>
 			<tr><td>You own a repeater or gateway</td><td>offer it to an approved emergency group</td></tr>
 			<tr><td>An agency asks you to use a courier or its own radio</td><td>do it: the message matters, not how it travels</td></tr>
-			<tr><td>You want to help in future</td><td>join an approved group (in Ireland, AREN) and train</td></tr>
+			<tr><td>You want to help in future</td><td>join an approved group (in Ireland, <Abbr t="AREN" />) and train</td></tr>
 		</tbody>
 	</table>
 	<Callout kind="exam">

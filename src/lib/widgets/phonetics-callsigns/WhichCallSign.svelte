@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { spellWords } from '#lib/content/data/phonetic';
 
 	const w = useWidget();
@@ -16,7 +18,7 @@
 		{ who: 'me', text: 'A summer holiday in Split, Croatia.', front: '9A/', call: ME, end: '', why: 'Abroad: the host prefix and a slash go in front of your own call.' },
 		{ who: 'me', text: 'Visiting your cousins in Belfast, Northern Ireland.', front: 'MI/', call: ME, end: '', why: 'Northern Ireland is in the UK, so you’re abroad. The UK wants visitors to use the M form: MI/.' },
 		{ who: 'friend', text: 'Your Polish friend Kasia comes to stay with you in Westport, County Mayo.', front: 'EI/', call: FRIEND, end: '', why: 'A visitor to Ireland puts EI/ in front of her own call sign.' },
-		{ who: 'friend', text: 'Kasia joins you on the ferry for a day on Clare Island, off the Mayo coast.', front: 'EJ/', call: FRIEND, end: '', why: 'On an Irish offshore island, visitors use EJ/ instead of EI/.' }
+		{ who: 'friend', text: 'On a day trip to Clare Island, off the Mayo coast, Kasia sets up her radio in a field on the island.', front: 'EJ/', call: FRIEND, end: '', why: 'On an Irish offshore island, visitors use EJ/ instead of EI/.' }
 	];
 	const FRONTS = ['', 'EI/', 'EJ/', '9A/', 'MI/', 'GI/'];
 	const ENDS = ['', '/M', '/MM', '/P', '/QRP', '/9A'];
@@ -36,7 +38,8 @@
 	let end = $state<string | null>(null);
 	let fb = $state<{ ok: boolean; text: string } | null>(null);
 	let results = $state<('first' | 'retry' | null)[]>(SCENES.map(() => null));
-	let tried = $state(false);
+	// remembered per situation, so leaving and coming back doesn't turn a miss into a "first try"
+	let missed = $state<boolean[]>(SCENES.map(() => false));
 
 	const scene = $derived(SCENES[i]);
 	const calls = $derived(scene.who === 'me' ? [ME, 'EJ7GT'] : [FRIEND, 'EI2KVM']);
@@ -57,6 +60,8 @@
 
 	function reason(): string {
 		const s = scene;
+		if ((end === '/P' || end === '/QRP') && (s.front === '9A/' || s.front === 'MI/'))
+			return `Abroad, the host country’s rules apply, and nothing here calls for ${end}. You need the host prefix in front of your own call sign, with nothing on the end.`;
 		if (end === '/P') return '/P isn’t allowed under Irish rules. You may say “operating portable” in words, but don’t add it to your call sign.';
 		if (end === '/QRP') return '/QRP isn’t allowed under Irish rules. Say “low power” in words if you like.';
 		if (end === '/9A') {
@@ -94,11 +99,11 @@
 		if (!ready) return;
 		const s = scene;
 		if (front === s.front && mine === s.call && end === s.end) {
-			results[i] = tried ? 'retry' : 'first';
+			results[i] = missed[i] ? 'retry' : 'first';
 			fb = { ok: true, text: `✓ ${built}. ${s.why}` };
 			if (results.every(Boolean)) w.complete();
 		} else {
-			tried = true;
+			missed[i] = true;
 			fb = { ok: false, text: `✗ ${reason()}` };
 		}
 	}
@@ -111,7 +116,6 @@
 		mine = solved ? s.call : null;
 		end = solved ? s.end : null;
 		fb = solved ? { ok: true, text: `✓ ${s.front}${s.call}${s.end}. ${s.why}` } : null;
-		tried = false;
 	}
 	function nextOpen() {
 		const k = SCENES.findIndex((_, j) => j > i && !results[j]);
@@ -135,7 +139,7 @@
 
 	<div class="scene">
 		<span class={['who', scene.who === 'friend' && 'friend']}
-			>{scene.who === 'me' ? `You: ${ME}, Irish licence` : `Kasia: ${FRIEND}, Polish licence (CEPT)`}</span
+			>{#if scene.who === 'me'}You: {ME}, Irish licence{:else}Kasia: {FRIEND}, Polish licence (<Abbr t="CEPT" />){/if}</span
 		>
 		<p>{scene.text}</p>
 	</div>
@@ -156,7 +160,7 @@
 		<fieldset disabled={!!results[i]}>
 			<legend>At the end</legend>
 			{#each ENDS as e (e)}
-				<label class={['opt', end === e && 'on']}><input type="radio" name="wc-end" value={e} bind:group={end} onchange={() => (fb = null)} />{e || 'nothing'}</label>
+				<label class={['opt', end === e && 'on']}><input type="radio" name="wc-end" value={e} bind:group={end} onchange={() => (fb = null)} /><span><AbbrText text={e || 'nothing'} interactive={false} /></span></label>
 			{/each}
 		</fieldset>
 	</div>
@@ -174,7 +178,7 @@
 		{/if}
 	</div>
 	<div aria-live="polite">
-		{#if fb}<p class={['small', 'fb', fb.ok ? 'ok' : 'bad']}>{fb.text}</p>{/if}
+		{#if fb}<p class={['small', 'fb', fb.ok ? 'ok' : 'bad']}><AbbrText text={fb.text} /></p>{/if}
 		{#if allDone}<p class="small good">All 9 situations right. You can sign on in Ireland and abroad!</p>{/if}
 	</div>
 </div>

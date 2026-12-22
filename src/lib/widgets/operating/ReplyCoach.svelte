@@ -2,6 +2,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng } from '#lib/quiz/rng';
 	import { ME } from '#lib/content/data/operating';
+	import Tagged from './Tagged.svelte';
 
 	const w = useWidget();
 
@@ -127,7 +128,7 @@
 					text: 'Wait for a pause, then kindly offer: “Easy one to mix up: the name comes from the wavelength, about 20 metres.”',
 					ok: true,
 					why: '',
-					bubble: '(at the next pause) Sorry to butt in! Easy one to mix up: the name comes from the wavelength, about 20 metres. Over.'
+					bubble: '(at the next pause) EI4QXZ here, sorry to butt in! Easy one to mix up: the name comes from the wavelength, about 20 metres. Over.'
 				}
 			]
 		},
@@ -213,7 +214,7 @@
 <div class="rc">
 	<div class="screen">
 		<div class="top">
-			<span class="band mono">{scene.band}</span>
+			<span class="band mono"><Tagged text={scene.band} /></span>
 			<span class="listen" aria-label="{scene.listeners} stations listening">
 				<span class="dots" aria-hidden="true">
 					{#each Array.from({ length: scene.listeners }) as _, i (i)}<i></i>{/each}
@@ -221,15 +222,15 @@
 				<span class="small">{scene.listeners} stations listening</span>
 			</span>
 		</div>
-		{#if scene.context}<p class="ctx small">{scene.context}</p>{/if}
+		{#if scene.context}<p class="ctx small"><Tagged text={scene.context} /></p>{/if}
 		<div class="bubble them">
 			<span class="who mono">{scene.from}</span>
-			<span>{scene.says}</span>
+			<span><Tagged text={scene.says} /></span>
 		</div>
 		{#if pickedOk}
 			<div class="bubble me">
 				<span class="who mono">{ME} (you)</span>
-				<span>{okReply.bubble ?? okReply.text}</span>
+				<span><Tagged text={okReply.bubble ?? okReply.text} /></span>
 			</div>
 		{/if}
 	</div>
@@ -240,7 +241,7 @@
 			{const wrong = $derived(tried[idx].includes(i))}
 			<button class={['opt', wrong && 'wrong', pickedOk && r.ok && 'right']} disabled={wrong || pickedOk} onclick={() => pick(i)}>
 				<span class="mark" aria-hidden="true">{wrong ? '✗' : pickedOk && r.ok ? '✓' : '○'}</span>
-				<span>{r.text}{#if wrong}<span class="why">{r.why}</span>{/if}</span>
+				<span><Tagged text={r.text} interactive={false} />{#if wrong}<span class="why"><Tagged text={r.why} interactive={false} /></span>{/if}</span>
 			</button>
 		{/each}
 	</div>
@@ -249,7 +250,7 @@
 		{#if pickedOk}
 			<div class="verdict good small">
 				<b>✓ {scene.principle}.</b>
-				{scene.lesson}
+				<Tagged text={scene.lesson} />
 			</div>
 		{:else if lastWrong !== undefined}
 			<div class="verdict bad small"><b>Not the best reply.</b> Try another one.</div>

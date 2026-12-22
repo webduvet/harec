@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import NumberNote from '#lib/components/NumberNote.svelte';
+	import { readNumber } from '#lib/quiz/format';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { REPORT_ROUNDS, checkReports, dealContacts, minimalReports, IE, type Contact } from '#lib/content/data/licence-ie';
 
@@ -34,8 +36,9 @@
 	let checked = $state(false);
 	let solved = $state<boolean[]>([false, false, false]);
 	let extra = $state(0);
-	let typed = $state<number | null>(null);
-	let typedNote = $state('');
+	let typed = $state('');
+	/** what the last press of "Add or remove" (or Enter) did */
+	let typedNote = $state<{ ok: boolean; text: string } | null>(null);
 	let rng: Rng | undefined;
 
 	const round = $derived(rounds[idx]);
@@ -44,37 +47,38 @@
 	const fixedDone = $derived(solved.slice(0, 3).every(Boolean));
 	let svgEl = $state<SVGSVGElement>();
 
-	function place(raw: number) {
-		let m = Math.round(raw);
-		if (m < 0 || m > SPAN) return;
-		const near = [...marks].sort((a, b) => Math.abs(a - raw) - Math.abs(b - raw))[0];
-		if (near !== undefined && Math.abs(near - raw) <= 2) {
-			marks = marks.filter((x) => x !== near);
-			checked = false;
-			return;
-		}
-		for (const c of round.contacts) {
-			for (const edge of [c.start, c.end]) if (Math.abs(edge - raw) <= 2) m = edge;
-		}
-		if (marks.some((x) => Math.abs(x - m) < 3)) return;
-		marks = [...marks, m].sort((a, b) => a - b);
+	/** Add a report at exactly this minute, or remove the one that is there. Returns true if it was added. */
+	function toggle(m: number) {
+		const had = marks.includes(m);
+		marks = had ? marks.filter((x) => x !== m) : [...marks, m].sort((a, b) => a - b);
 		checked = false;
+		return !had;
 	}
+	// A tap is imprecise: it removes a marker close by, and snaps to the start or end of a contact.
 	function tap(e: MouseEvent) {
 		if (!svgEl) return;
 		const box = svgEl.getBoundingClientRect();
 		const vx = ((e.clientX - box.left) / box.width) * VW;
-		place(((vx - X0) / (X1 - X0)) * SPAN);
-	}
-	function addTyped() {
-		if (typed === null || !Number.isFinite(typed)) return;
-		if (typed < 0 || typed > SPAN) {
-			typedNote = `The chart runs from minute 0 to minute ${SPAN}. Type a minute in that range.`;
-			return;
+		const raw = ((vx - X0) / (X1 - X0)) * SPAN;
+		typedNote = null;
+		const near = [...marks].sort((a, b) => Math.abs(a - raw) - Math.abs(b - raw))[0];
+		if (near !== undefined && Math.abs(near - raw) <= 2.5) return void toggle(near);
+		let m = Math.min(SPAN, Math.max(0, Math.round(raw)));
+		for (const c of round.contacts) {
+			for (const edge of [c.start, c.end]) if (Math.abs(edge - raw) <= 2) m = edge;
 		}
-		typedNote = '';
-		place(typed);
-		typed = null;
+		toggle(m);
+	}
+	// A typed minute is taken exactly as typed.
+	function addTyped() {
+		const m = readNumber(typed, 'min').value;
+		const refuse = (text: string) => (typedNote = { ok: false, text });
+		if (m === null) return refuse(`Nothing added: type a minute from 0 to ${SPAN}, such as 30.`);
+		if (m < 0 || m > SPAN) return refuse(`The chart runs from minute 0 to minute ${SPAN}. Type a minute in that range.`);
+		if (!Number.isInteger(m)) return refuse('Use whole minutes, such as 30.');
+		const added = toggle(m);
+		typedNote = { ok: true, text: `${added ? 'Added' : 'Removed'} the report at minute ${m}.` };
+		typed = '';
 	}
 	function check() {
 		checked = true;
@@ -90,7 +94,8 @@
 		idx = i;
 		marks = [];
 		checked = false;
-		typedNote = '';
+		typed = '';
+		typedNote = null;
 	}
 	function fresh() {
 		rng ??= makeRng(randomSeed());
@@ -135,7 +140,7 @@
 	</div>
 	<p class="small rule">
 		<b>{round.title}.</b> Mark each moment you give your position. Rule: at the <b>start</b> and <b>end</b> of every contact, and never more than
-		<b>{IE.positionMinutes} minutes</b> without one.
+		<b>{IE.positionMinutes} minutes</b> without one during a contact.
 	</p>
 
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -206,14 +211,14 @@
 		<label class="row" style="--gap: 0.4rem">
 			<span class="small">Report at minute</span>
 			<input
-				type="number"
-				min="0"
-				max={SPAN}
+				type="text"
+				inputmode="decimal"
+				autocomplete="off"
 				bind:value={typed}
 				class="num"
 				aria-label="Minute for a position report"
 				onkeydown={(e) => e.key === 'Enter' && addTyped()}
-				oninput={() => (typedNote = '')}
+				oninput={() => (typedNote = null)}
 			/>
 		</label>
 		<button type="button" class="btn small" onclick={addTyped}>Add or remove</button>
@@ -222,10 +227,17 @@
 			<button type="button" class="btn small" onclick={fresh}>New contacts</button>
 		{/if}
 	</div>
-	<p class="small bad-note" aria-live="polite">{typedNote}</p>
+	<NumberNote text={typed} unit="min" />
+	<p class={['small', 'note', typedNote && !typedNote.ok && 'bad-note']} aria-live="polite">{typedNote?.text ?? ''}</p>
 	{#if marks.length}
 		<p class="tiny muted marks">
-			Reports at: {#each marks as m (m)}<button type="button" class="mchip mono" onclick={() => place(m)} aria-label="Remove the report at minute {m}">{m} ×</button>{/each}
+			Reports at: {#each marks as m (m)}<button
+					type="button"
+					class="mchip mono"
+					onclick={() => {
+						typedNote = null;
+						toggle(m);
+					}} aria-label="Remove the report at minute {m}">{m} ×</button>{/each}
 		</p>
 	{/if}
 
@@ -385,12 +397,14 @@
 	.contacts {
 		margin: 0.4rem 0 0;
 	}
+	.note {
+		margin: 0.2rem 0 0;
+	}
 	.bad-note {
 		color: var(--bad);
 		font-weight: 600;
-		margin: 0.2rem 0 0;
 	}
-	.bad-note:empty {
+	.note:empty {
 		display: none;
 	}
 	.num {

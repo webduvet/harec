@@ -2,6 +2,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed } from '#lib/quiz/rng';
 	import { besselJ } from '#lib/waves/modulation-math';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const GOAL = 6;
@@ -36,7 +37,7 @@
 		fm: 'FM: a comb of evenly spaced lines whose heights keep changing, the carrier among them, more than 10 kHz across. F3E.',
 		cw: 'CW: one narrow line switching on and off. A1A, 50–200 Hz wide.',
 		rtty: 'RTTY: two tones 170 Hz apart, flicking between them. F1B (J2B when made as audio), 300–500 Hz wide.',
-		ft8: 'FT8: lots of little 50 Hz blocks that all start and stop together, every 15 seconds. J2B, sent as audio through USB.',
+		ft8: 'FT8: lots of little 50 Hz blocks that all start and stop together, every 15 seconds on the air (sped up here). J2B, sent as audio through USB.',
 		psk31: 'PSK31: one thin, steady double track; the phase flips spread it only a little. About 100 Hz or less. G1B (J2B as audio).'
 	};
 	const LOOKS: Record<Kind, string> = {
@@ -53,7 +54,7 @@
 		usb: [300, 3000, '≈ 2.7 kHz'],
 		lsb: [-3000, -300, '≈ 2.7 kHz'],
 		am: [-3000, 3000, '≈ 6 kHz'],
-		fm: [-6000, 6000, '≈ 12 kHz or more'],
+		fm: [-6000, 6000, '≈ 11 kHz or more'],
 		cw: [-40, 40, '≈ 80 Hz'],
 		rtty: [-150, 150, '≈ 300 Hz: two tones 170 Hz apart'],
 		ft8: [1120, 1170, 'one ≈ 50 Hz'],
@@ -289,7 +290,7 @@
 	{#if !roundOver}
 		<div class="choices" role="group" aria-label="Which mode is it?">
 			{#each BUTTONS as b (b.id)}
-				<button class={['btn', 'small', correct && b.id === kind && 'ok']} onclick={() => guess(b.id)} disabled={correct && b.id !== kind} aria-pressed={correct && b.id === kind}>{b.name}</button>
+				<button class={['btn', 'small', correct && b.id === kind && 'ok']} onclick={() => guess(b.id)} disabled={correct && b.id !== kind} aria-pressed={correct && b.id === kind}><span><AbbrText text={b.name} interactive={false} /></span></button>
 			{/each}
 		</div>
 		<div class="row" style="--gap: 0.5rem; align-items: center; margin-top: 0.5rem">
@@ -299,7 +300,7 @@
 				<button class="btn small ghost" onclick={() => (hint = !hint)} aria-pressed={hint}>{hint ? 'Hide the hint' : 'Hint: how wide?'}</button>
 			{/if}
 		</div>
-		{#if feedback}<p class={['small', 'status', feedback.kind]} aria-live="polite">{feedback.text}</p>{/if}
+		{#if feedback}<p class={['small', 'status', feedback.kind]} aria-live="polite"><AbbrText text={feedback.text} /></p>{/if}
 	{:else}
 		<p class={['small', 'status', firstTry >= GOAL ? 'good' : 'bad']} aria-live="polite">
 			Round over: {firstTry} of {order.length} right first time. {firstTry >= GOAL ? 'Well spotted!' : `You need ${GOAL} for the challenge: try a new round.`}

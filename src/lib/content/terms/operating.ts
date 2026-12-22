@@ -22,4 +22,16 @@ export const GLOSSARY: TermsFile["GLOSSARY"] = {
     note: "Morse shorthand for “I’m switching off: please don’t call me.”",
   },
   SRI: { full: "Sorry", note: "Morse shorthand, as in “SRI DE EI4QXZ”." },
+  DE: {
+    full: "From (this is)",
+    note: "Morse shorthand between the station called and the station calling: THEM DE ME.",
+  },
+  KN: {
+    full: "Over, to you only",
+    note: "Ends a Morse transmission when only the station you are working should reply.",
+  },
+  RST: {
+    full: "Readability, Strength, Tone",
+    note: "The signal report: R 1–5, S 1–9 and, in Morse and digital modes, T 1–9.",
+  },
 };

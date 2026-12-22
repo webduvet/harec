@@ -247,7 +247,7 @@ export default defineBank('safety', 'A1', [
 				choices: options.map((f) => `${f} A`),
 				correct: options.indexOf(fuse),
 				keepOrder: true,
-				explain: `I = P ÷ V = ${fmtW(a.watts ?? 0)} ÷ 230 = ${fmtA(a.amps)} A. The lowest rating above that, with a little margin, is ${fuse} A. A smaller fuse would blow at switch-on; a bigger one would let a fault overheat the lead before it blew.`
+				explain: `I = P ÷ V = ${fmtW(a.watts ?? 0)} ÷ 230 = ${fmtA(a.amps)} A. The lowest rating above that, with a little margin, is ${fuse} A. A smaller fuse is below what the device draws in normal use, so it would blow; a bigger one would let a fault overheat the lead before it blew.`
 			};
 		}
 	},
@@ -545,7 +545,7 @@ export default defineBank('safety', 'A1', [
 				{
 					what: 'an inverted-V dipole hung from a single mast',
 					right: 'At its two ends, which are also its lowest points',
-					wrong: ['At the feed point, high up at the very top of the mast', 'Where the two wires leave the mast', 'It is the same all along the wire'],
+					wrong: ['At the feed point, high up at the very top of the mast', 'Halfway along each of its two sloping legs', 'It is the same all along the wire'],
 					why: 'An inverted-V is a dipole with its legs sloping down: the voltage is highest at the ends, which are also the parts nearest the ground. Keep them out of reach.'
 				}
 			]);
@@ -923,7 +923,7 @@ export default defineBank('safety', 'A1', [
 			const P = r.pick([100, 400]);
 			return {
 				type: 'mc',
-				prompt: `Ready-made assessments say that an HF dipole for the 160–40 m bands is likely to meet the exposure limits at up to ${P} W average, if it is high enough and nobody can get too close. Which figures go with ${P} W?`,
+				prompt: `Ready-made assessments say that a half-wave dipole for the 160–40 m bands is likely to meet the exposure limits at up to ${P} W average, if it is high enough and nobody can get too close. Which figures go with ${P} W?`,
 				choices: [
 					'At least 2.4 m up, and nobody closer to it than 0.6 m',
 					'At least 3.7 m up, and nobody closer to it than 1.2 m',

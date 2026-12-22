@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -237,6 +238,7 @@
 		<div class="row" style="--gap: 0.4rem">
 			<button
 				class="btn small primary"
+				disabled={mx === XC}
 				onclick={() => {
 					moved = true;
 					moveTo(XC);
@@ -244,6 +246,7 @@
 			>
 			<button
 				class="btn small"
+				disabled={mx === START}
 				onclick={() => {
 					moved = true;
 					moveTo(START);
@@ -258,7 +261,7 @@
 	{#each MISSIONS as m (m.id)}
 		<li class={{ done: achieved[m.id] }}>
 			<span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span>
-			<span>{m.text}{#if achieved[m.id]}<span class="aha">{m.aha}</span>{/if}</span>
+			<span><AbbrText text={m.text} />{#if achieved[m.id]}<span class="aha"><AbbrText text={m.aha} /></span>{/if}</span>
 		</li>
 	{/each}
 </ul>

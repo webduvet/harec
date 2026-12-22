@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { dbText, dbwOf, levelText, wattsText } from '#lib/content/data/decibels';
 	import { levelLayout, type Stage } from '#lib/content/data/decibels-figures';
 
@@ -58,7 +59,7 @@
 				},
 				{
 					id: 'limit',
-					text: 'Get exactly 12 dBW (15 W) EIRP, the kind of limit some bands have.',
+					text: 'Get exactly 12 dBW (15 W) EIRP: the limit on Ireland’s main 60 m range.',
 					test: () => end === 12,
 					done: (s) => `${s}: right on a 15 W EIRP limit. Cable and antenna count, not just the radio.`
 				},
@@ -147,7 +148,7 @@
 				<div class="row chips" style="--gap: 0.3rem" role="group" aria-label="Antenna">
 					{#each ANTENNAS as a (a.id)}
 						<button class={['pill', antenna.id === a.id && 'on']} aria-pressed={antenna.id === a.id} onclick={() => (antenna = a)}>
-							{a.name} <b class="mono">{a.change} dBi</b>
+							{a.name} <b class="mono">{a.change} <AbbrText text="dBi" interactive={false} /></b>
 						</button>
 					{/each}
 				</div>
@@ -187,17 +188,17 @@
 			{#if i === L.cols.length - 1 && i > 0}
 				<text x={c.xc} y={c.y - 30} class="tagl" text-anchor="middle">{eirp ? 'EIRP' : 'END'}</text>
 			{/if}
-			<text x={c.xc} y={L.bottom + 30} class="name" text-anchor="middle">{c.name}</text>
-			<text x={c.xc} y={L.bottom + 50} class={['sub', c.kind]} text-anchor="middle">{c.sub}</text>
+			<text x={c.xc} y={L.bottom + 38} class="name" text-anchor="middle">{c.name}</text>
+			<text x={c.xc} y={L.bottom + 58} class={['sub', c.kind]} text-anchor="middle">{c.sub}</text>
 		{/each}
 	</svg>
 
-	<p class="mono small sum">{sum}</p>
-	{#if note}<p class="small status" aria-live="polite">{note}</p>{/if}
+	<p class="mono small sum"><AbbrText text={sum} interactive={false} /></p>
+	{#if note}<p class="small status" aria-live="polite"><AbbrText text={note} /></p>{/if}
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

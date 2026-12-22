@@ -2,6 +2,7 @@
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 	import { FAULTS, PARTS, TEST_POINTS, isHigh, partInText, partsInPath, proves, swrLabel, testSwr, type PartIndex, type TestResult } from '#lib/circuits/measurements-station';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	const GOAL = 3;
@@ -80,11 +81,11 @@
 </script>
 
 <div class="ff">
-	<p class="small station-h"><b>Station {station}.</b> The transceiver shows a high SWR. Which part is to blame?</p>
+	<p class="small station-h"><b>Station {station}.</b> <AbbrText text="The transceiver shows a high SWR. Which part is to blame?" /></p>
 	<div class="chain" role="img" aria-label="Station chain. Dummy load {TEST_POINTS[point]}. Parts beyond it are disconnected.">
 		<div class="card part rig">
 			<span class="pname">Transceiver</span>
-			<span class={['swr', last && isHigh(last.swr) ? 'hi' : last ? 'lo' : '']}>SWR {last ? swrLabel(last.swr) : '–'}</span>
+			<span class={['swr', last && isHigh(last.swr) ? 'hi' : last ? 'lo' : '']}><AbbrText text="SWR" interactive={false} /> {last ? swrLabel(last.swr) : '–'}</span>
 		</div>
 		{#each PARTS as p, i (p)}
 			{#if point === i}
@@ -97,7 +98,7 @@
 			{/if}
 			<span class={['cable', i >= inPath && 'off']} aria-hidden="true"></span>
 			<div class={['card', 'part', i >= inPath && 'off', solved && i === fault && 'guilty']}>
-				<span class="pname">{p}</span>
+				<span class="pname"><AbbrText text={p} interactive={false} /></span>
 				{#if i >= inPath}<span class="tiny">disconnected</span>{/if}
 				{#if solved && i === fault}<span class="tiny"><b>faulty</b></span>{/if}
 			</div>
@@ -110,7 +111,7 @@
 			<span class="small"><b>Put the dummy load</b></span>
 			<div class="chips" role="group" aria-label="Where the dummy load goes">
 				{#each TEST_POINTS as t, j (t)}
-					<button type="button" class={['chip-b', point === j && 'on']} aria-pressed={point === j} disabled={solved} onclick={() => (point = j)}>{t}</button>
+					<button type="button" class={['chip-b', point === j && 'on']} aria-pressed={point === j} disabled={solved} onclick={() => (point = j)}><AbbrText text={t} interactive={false} /></button>
 				{/each}
 			</div>
 		</div>
@@ -126,7 +127,7 @@
 				<table class="log">
 					<tbody>
 						{#each log as t, i (i)}
-							<tr><td class="mono">#{i + 1}</td><td>{t.point === 5 ? 'antenna connected, no dummy load' : `dummy load ${TEST_POINTS[t.point]}`}</td><td class={['mono', isHigh(t.swr) ? 'hi' : 'lo']}>SWR {swrLabel(t.swr)}</td></tr>
+							<tr><td class="mono">#{i + 1}</td><td><AbbrText text={t.point === 5 ? 'antenna connected, no dummy load' : `dummy load ${TEST_POINTS[t.point]}`} /></td><td class={['mono', isHigh(t.swr) ? 'hi' : 'lo']}><AbbrText text="SWR" /> {swrLabel(t.swr)}</td></tr>
 						{/each}
 					</tbody>
 				</table>
@@ -138,10 +139,10 @@
 			<span class="small"><b>The faulty part is:</b></span>
 			<div class="chips" role="group" aria-label="Accuse a part">
 				{#each PARTS as p, i (p)}
-					<button type="button" class={['chip-b', accused === i && (solved ? 'right' : 'on')]} disabled={solved} onclick={() => accuse(i as PartIndex)}>{p}</button>
+					<button type="button" class={['chip-b', accused === i && (solved ? 'right' : 'on')]} disabled={solved} onclick={() => accuse(i as PartIndex)}><AbbrText text={p} interactive={false} /></button>
 				{/each}
 			</div>
-			{#if verdict}<p class={['small', 'status', verdict.kind]} aria-live="polite">{verdict.text}</p>{/if}
+			{#if verdict}<p class={['small', 'status', verdict.kind]} aria-live="polite"><AbbrText text={verdict.text} /></p>{/if}
 			{#if solved}<button type="button" class="btn small primary" onclick={next}>Next station →</button>{/if}
 		</div>
 	</div>

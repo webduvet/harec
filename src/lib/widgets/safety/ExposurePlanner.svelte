@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import Abbr from '#lib/components/lesson/Abbr.svelte';
 	import {
 		ANTENNAS,
 		POWERS,
@@ -38,6 +39,14 @@
 	/** the longest stretch of unsafe ground gets the label */
 	const widest = $derived(bad.length ? bad.reduce((a, b) => (b[1] - b[0] > a[1] - a[0] ? b : a)) : null);
 	const near = $derived(nearOf(ant));
+	/** "over the limit here" goes on the widest unsafe stretch, moved aside if a person would cover it */
+	const groundLabelX = $derived.by(() => {
+		if (!widest) return 0;
+		const mid = (widest[0] + widest[1]) / 2;
+		const half = 4.6; // half the width of the words, m
+		const free = (x: number) => x >= -1.5 && SCENE.walkers.every((p) => Math.abs(p - x) >= half);
+		return [mid, ...SCENE.walkers.flatMap((p) => [p - half, p + half])].filter(free).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] ?? mid;
+	});
 
 	const zone = $derived.by(() => {
 		const pts: string[] = [];
@@ -188,7 +197,7 @@
 			<line x1={X(a)} y1={GROUND_Y - 1} x2={X(b)} y2={GROUND_Y - 1} class="badground" />
 		{/each}
 		{#if widest}
-			<text x={X((widest[0] + widest[1]) / 2)} y={GROUND_Y - 6} class="lab bad-t" text-anchor="middle">over the limit here</text>
+			<text x={X(groundLabelX)} y={GROUND_Y - 6} class="lab bad-t" text-anchor="middle">over the limit here</text>
 		{/if}
 		<text x={X(-3)} y={GROUND_Y + 30} class="lab" text-anchor="middle">your garden</text>
 		<text x={X(36.5)} y={GROUND_Y - 4} class="lab" text-anchor="middle">footpath</text>
@@ -198,8 +207,10 @@
 			<path d={zone} class="zone" />
 		</g>
 		<circle cx={X(0)} cy={Y(h)} r={near * S} class="near" />
-		{#if ant === 'dipole'}
-			<text x={X(Math.max(crest.x, 2))} y={Math.max(Y(crest.y) - 6, Y(SCENE.yMax) + 12)} class="lab bad-t extra" text-anchor="middle">over the limit inside</text>
+		{#if ant === 'dipole' && Y(crest.y) - 6 >= Y(SCENE.yMax) + 12}
+			<text x={X(Math.max(crest.x, 2))} y={Y(crest.y) - 6} class="lab bad-t extra" text-anchor="middle">over the limit inside</text>
+		{:else if ant === 'dipole'}
+			<text x={X(Math.max(tip, 2)) + 4} y={Y(h) + 4} class="lab bad-t extra">over the limit inside</text>
 		{:else if tip < SCENE.xMax - 6}
 			<text x={X(tip) + 4} y={Y(h) - 10} class="lab bad-t extra">over the limit inside</text>
 		{:else}
@@ -242,7 +253,7 @@
 	</svg>
 	<p class="tiny muted cap">
 		Tap the picture to drop a field probe. Rough estimate at 144 MHz, with an allowance for reflections off the ground; limit {LIMIT} V/m
-		(the ICNIRP level for the general public at this frequency). Detailed computer modelling of this very set-up (an 8-element Yagi 8 m up,
+		(the <Abbr t="ICNIRP" /> level for the general public at this frequency). Detailed computer modelling of this very set-up (an 8-element Yagi 8 m up,
 		400 W average) found spots on the ground over the limit, and none at 50 W; this model is tuned to agree. Inside the dotted circle, the
 		reactive near field, the estimate means nothing, and within about 12 m of a beam this long it is only rough. Real assessments model or
 		measure.
@@ -259,7 +270,16 @@
 		</p>
 	{/if}
 	{#if doubled}
-		<p class="small good-t">Double the distance: {fmtE(doubled.from)} → {fmtE(doubled.to)} V/m. The field strength halved.</p>
+		<p class="small good-t" aria-live="polite">Double the distance: {fmtE(doubled.from)} → {fmtE(doubled.to)} V/m. The field strength halved.</p>
+	{:else if probe && !canDouble}
+		<p class="small muted" aria-live="polite">
+			{probeD < near
+				? 'The probe is inside the near field, where this estimate means nothing. Drop it outside the dotted circle to try doubling the distance.'
+				: 'Twice that distance would be off the picture. Drop the probe closer to the antenna to try doubling.'}
+		</p>
+	{/if}
+	{#if h === 8 && ant === 'yagi' && allSafe && watts < 50 && !achieved.power}
+		<p class="small note" aria-live="polite">Everyone is safe at {watts} W, but that is not the most you can run. Try the next power up.</p>
 	{/if}
 	{#if ant === 'dipole' && !allSafe}
 		<p class="small note">A dipole spreads its power out, but at {watts} W from this low mast it still puts someone over the limit.</p>

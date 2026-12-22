@@ -13,6 +13,7 @@
 		type Suffix
 	} from '#lib/content/data/licence-ie';
 	import RigScene from './RigScene.svelte';
+	import Terms from './Terms.svelte';
 
 	let { mode = 'land' }: { mode?: 'land' | 'water' } = $props();
 
@@ -98,7 +99,7 @@
 				<div class="call mono">{CALL}<span class="suf">{suffix ?? ''}</span></div>
 				{#if suffix === null}<div class="line mono unset">suffix: not chosen yet</div>{/if}
 				<div class="line mono">{b.name} · {b.mhz} MHz</div>
-				<div class="line mono">{wattsText(power)}</div>
+				<div class="line mono"><Terms text={wattsText(power)} /></div>
 			</div>
 
 			<div class="ctl">
@@ -140,7 +141,7 @@
 				<span class="lab">Power {s.powerNote ? `(${s.powerNote})` : ''}</span>
 				<div class="row pw" style="--gap: 0.4rem">
 					<button type="button" class="btn small" onclick={() => step(-1)} disabled={fixedPower || power === POWER_STEPS[0]} aria-label="Less power">−</button>
-					<span class="mono pv">{wattsText(power)}</span>
+					<span class="mono pv"><Terms text={wattsText(power)} /></span>
 					<button type="button" class="btn small" onclick={() => step(1)} disabled={fixedPower || power === POWER_STEPS.at(-1)} aria-label="More power"
 						>+</button
 					>
@@ -170,7 +171,7 @@
 
 	<div class="verdict" aria-live="polite">
 		{#if result}
-			<p class={['status', result.pass ? 'good' : 'bad']}>{result.pass ? '✓' : '✗'} {result.text}</p>
+			<p class={['status', result.pass ? 'good' : 'bad']}>{result.pass ? '✓' : '✗'} <Terms text={result.text} /></p>
 			{#if result.rows.length}
 				<table class="rules">
 					<tbody>
@@ -178,7 +179,7 @@
 							<tr class={r.ok ? 'ok' : 'no'}>
 								<td class="mark">{r.ok ? '✓ OK' : '✗ Not OK'}</td>
 								<th scope="row">{r.rule}</th>
-								<td>{r.text}</td>
+								<td><Terms text={r.text} /></td>
 							</tr>
 						{/each}
 					</tbody>

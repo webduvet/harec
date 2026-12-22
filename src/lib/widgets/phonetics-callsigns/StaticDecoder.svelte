@@ -21,6 +21,8 @@
 	let played = $state(0);
 	let copy = $state('');
 	let result = $state<boolean[] | null>(null);
+	/** Check was pressed with nothing readable in the box */
+	let blank = $state(false);
 	let decoded = $state(0);
 	let looked = $state({ plain: false, code: false });
 	let inspect = $state<{ lane: 'plain' | 'code'; i: number } | null>(null);
@@ -53,22 +55,28 @@
 		check();
 	}
 
+	// only the characters count: spaces, dashes and full stops are ignored
+	const got = $derived(clean(copy).replace(/[^A-Z0-9]/g, ''));
+
 	function submit() {
-		const got = clean(copy);
-		if (!got) return;
-		result = [...round.call].map((ch, i) => got[i] === ch);
-		if (got.length === round.call.length && result.every(Boolean)) {
-			decoded++;
+		blank = !got;
+		if (!got) {
+			result = null;
+			return;
 		}
+		// one box per character, extra typed ones included, so a too-long copy shows what is wrong
+		result = Array.from({ length: Math.max(round.call.length, got.length) }, (_, i) => got[i] === round.call[i]);
+		if (result.every(Boolean)) decoded++;
 		check();
 	}
-	const solved = $derived(!!result && result.every(Boolean) && clean(copy).length === round.call.length);
+	const solved = $derived(!!result && result.every(Boolean));
 
 	function next() {
 		played++;
 		round = played < DECODER_ROUNDS.length ? DECODER_ROUNDS[played] : randomRound(random());
 		copy = '';
 		result = null;
+		blank = false;
 		inspect = null;
 	}
 
@@ -145,13 +153,16 @@
 				id="sd-copy"
 				class="mono"
 				bind:value={copy}
-				maxlength="8"
+				maxlength="24"
 				autocomplete="off"
 				spellcheck="false"
 				placeholder="e.g. AB1CD"
 				disabled={solved}
 				onkeydown={(e) => e.key === 'Enter' && submit()}
-				oninput={() => (result = null)}
+				oninput={() => {
+					result = null;
+					blank = false;
+				}}
 			/>
 			{#if !solved}
 				<button class="btn small primary" onclick={submit} disabled={!copy.trim()}>Check</button>
@@ -159,17 +170,19 @@
 				<button class="btn small primary" onclick={next}>Next call sign →</button>
 			{/if}
 		</div>
-		{#if result}
+		{#if blank}
+			<p class="small bad" aria-live="polite">Nothing to check yet: type the letters and digits you copied.</p>
+		{:else if result}
 			<div class="boxes" aria-label="Your copy, character by character">
-				{#each [...round.call] as ch, i (i)}
-					<span class={['box', 'mono', result[i] ? 'ok' : 'bad']}>
-						{clean(copy)[i] ?? '·'}<span class="mark" aria-hidden="true">{result[i] ? '✓' : '✗'}</span>
+				{#each result as ok, i (i)}
+					<span class={['box', 'mono', ok ? 'ok' : 'bad']}>
+						{got[i] ?? '·'}<span class="mark" aria-hidden="true">{ok ? '✓' : '✗'}</span>
 					</span>
 				{/each}
 			</div>
 			<p class={['small', solved ? 'good' : 'bad']} aria-live="polite">
 				{#if solved}✓ Copied: {round.call}, spelled {[...round.call].map(codeWord).join(' ')}.
-				{:else}Not quite: the ✗ boxes are wrong{clean(copy).length !== round.call.length ? ` (the call sign has ${round.call.length} characters)` : ''}. Lane B is the reliable one.{/if}
+				{:else}Not quite: the ✗ boxes are wrong{got.length !== round.call.length ? ` (the call sign has ${round.call.length} characters, you typed ${got.length})` : ''}. Lane B is the reliable one.{/if}
 			</p>
 		{/if}
 	</div>
@@ -343,6 +356,7 @@
 	}
 	.boxes {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.3rem;
 		margin: 0.5rem 0 0.2rem;
 	}

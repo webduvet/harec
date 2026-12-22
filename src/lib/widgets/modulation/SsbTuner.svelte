@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
 	import { ssbHeard, ssbOnAir, type Sideband } from '#lib/waves/modulation-math';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 
@@ -85,10 +86,11 @@
 		if (heard.inverted)
 			return { kind: 'bad', text: `Upside down! You are on the wrong sideband, so high and low notes swap places and speech would be gibberish. Switch to ${st.mode}.` };
 		const off = heard.offset ?? 0;
-		const some = n < TONES.length ? ` Only ${n} of the 3 notes get through.` : '';
+		const some = n < TONES.length ? ` Only ${n} of the 3 notes ${n === 1 ? 'gets' : 'get'} through.` : '';
 		if (off > 20) return { kind: 'warn', text: `Every note comes out ${off} Hz too high: a voice would sound squeaky, like a duck.${some}` };
 		if (off < -20) return { kind: 'warn', text: `Every note comes out ${-off} Hz too low: a voice would sound deep and growly.${some}` };
-		return { kind: 'good', text: `Spot on! You hear ${heard.pitches.join(', ')} Hz, just as they were sent.` };
+		const close = off === 0 ? 'just as they were sent' : `only ${Math.abs(off)} Hz ${off > 0 ? 'high' : 'low'}, close enough for a voice to sound natural`;
+		return { kind: 'good', text: `Spot on! You hear ${heard.pitches.join(', ')} Hz: ${close}.` };
 	});
 
 	// RF view: the station's carrier ± 5 kHz
@@ -147,10 +149,10 @@
 			{parts.carrier ? '✕ Remove the carrier' : '↺ Put the carrier back'}
 		</button>
 		<button class={['btn', 'small', !parts.lsb && 'restore']} onclick={() => (parts.lsb = !parts.lsb)} aria-pressed={!parts.lsb}>
-			{parts.lsb ? '✕ Remove the lower sideband' : '↺ Put the LSB back'}
+			{#if parts.lsb}✕ Remove the lower sideband{:else}<span>↺ Put the <AbbrText text="LSB" interactive={false} /> back</span>{/if}
 		</button>
 		<button class={['btn', 'small', !parts.usb && 'restore']} onclick={() => (parts.usb = !parts.usb)} aria-pressed={!parts.usb}>
-			{parts.usb ? '✕ Remove the upper sideband' : '↺ Put the USB back'}
+			{#if parts.usb}✕ Remove the upper sideband{:else}<span>↺ Put the <AbbrText text="USB" interactive={false} /> back</span>{/if}
 		</button>
 	</div>
 	<figure>
@@ -172,18 +174,18 @@
 		</svg>
 	</figure>
 	<div class="facts">
-		<span class={['chip', 'des', isSsb && 'win']}>{what.chip}</span>
+		<span class={['chip', 'des', isSsb && 'win']}><span><AbbrText text={what.chip} /></span></span>
 		<span class="small">Bandwidth <b class="mono">{bandwidth ? `${bandwidth.toFixed(1)} kHz` : '—'}</b></span>
 	</div>
 	<div class="power" aria-label="Power split: carrier {Math.round(shares.carrier * 100)} percent, lower sideband {Math.round(shares.lsb * 100)} percent, upper sideband {Math.round(shares.usb * 100)} percent">
 		<div class="bar">
 			{#if shares.carrier}<span class="seg c" style:width="{shares.carrier * 100}%">carrier {Math.round(shares.carrier * 100)} %</span>{/if}
-			{#if shares.lsb}<span class="seg s" style:width="{shares.lsb * 100}%">{shares.lsb > 0.3 ? `LSB ${Math.round(shares.lsb * 100)} %` : 'LSB'}</span>{/if}
-			{#if shares.usb}<span class="seg s2" style:width="{shares.usb * 100}%">{shares.usb > 0.3 ? `USB ${Math.round(shares.usb * 100)} %` : 'USB'}</span>{/if}
+			{#if shares.lsb}<span class="seg s" style:width="{shares.lsb * 100}%"><span><AbbrText text={shares.lsb > 0.3 ? `LSB ${Math.round(shares.lsb * 100)} %` : 'LSB'} interactive={false} /></span></span>{/if}
+			{#if shares.usb}<span class="seg s2" style:width="{shares.usb * 100}%"><span><AbbrText text={shares.usb > 0.3 ? `USB ${Math.round(shares.usb * 100)} %` : 'USB'} interactive={false} /></span></span>{/if}
 		</div>
 		<p class="tiny muted">Where the transmitter’s power goes (at full modulation). Whatever you remove, all the power goes into what is left.</p>
 	</div>
-	<p class="small said" aria-live="polite">{what.text}</p>
+	<p class="small said" aria-live="polite"><AbbrText text={what.text} /></p>
 
 	<h4>2 · Tune it in</h4>
 	<p class="small">
@@ -221,7 +223,7 @@
 	<div class="controls">
 		<div class="row" style="--gap: 0.3rem" role="group" aria-label="Receiver sideband">
 			{#each MODES as md (md)}
-				<button class={['btn', 'small', mode === md && 'primary']} aria-pressed={mode === md} onclick={() => (mode = md)}>{md}</button>
+				<button class={['btn', 'small', mode === md && 'primary']} aria-pressed={mode === md} onclick={() => (mode = md)}><AbbrText text={md} interactive={false} /></button>
 			{/each}
 		</div>
 		<div class="row tunes" style="--gap: 0.25rem" role="group" aria-label="Tuning steps">
@@ -230,7 +232,7 @@
 			{/each}
 		</div>
 		<input type="range" min={st.carrier - RANGE} max={st.carrier + RANGE} step="10" bind:value={dial} aria-label="Dial frequency {mhz(dial)} megahertz" />
-		<p class="small mono dialread">Dial {mhz(dial)} MHz · {mode}</p>
+		<p class="small mono dialread">Dial {mhz(dial)} MHz · <AbbrText text={mode} /></p>
 	</div>
 	<figure>
 		<figcaption class="cap">What you hear · audio pitch in Hz</figcaption>
@@ -257,11 +259,11 @@
 		<button class="btn small" onclick={listen} disabled={heard.pitches.every((p) => p === null)}>▶ Listen</button>
 		<span class="tiny muted">Blue bars: what comes out of your loudspeaker, numbered in the order the notes were sent.</span>
 	</div>
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
 
 	<ul class="missions">
 		{#each MISSIONS as ms (ms.id)}
-			<li class={{ done: achieved[ms.id] }}><span aria-hidden="true">{achieved[ms.id] ? '✓' : '○'}</span> {ms.text}</li>
+			<li class={{ done: achieved[ms.id] }}><span aria-hidden="true">{achieved[ms.id] ? '✓' : '○'}</span> <AbbrText text={ms.text} /></li>
 		{/each}
 	</ul>
 </div>
@@ -288,8 +290,6 @@
 	.cap {
 		font-size: 0.7rem;
 		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
 		color: var(--muted);
 	}
 	svg {

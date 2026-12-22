@@ -1,6 +1,7 @@
 import type { TermsFile } from '../glossary';
 
 export const GLOSSARY: TermsFile['GLOSSARY'] = {
+	CQD: { full: 'CQ Distress', note: 'An early radio distress call, later replaced by SOS: CQ (calling all stations) with D for distress.' },
 	EMCOMM: { full: 'Emergency communications', note: 'Getting messages through when the normal ways of communicating have failed.' },
 	NCS: { full: 'Net control station', note: 'The station that runs a net and decides who transmits next.' },
 	PES: {

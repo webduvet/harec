@@ -6,6 +6,7 @@
 	import Widget from '#lib/components/lesson/Widget.svelte';
 	import Check from '#lib/components/lesson/Check.svelte';
 	import Abbr from '#lib/components/lesson/Abbr.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import DiodeBench from '#lib/widgets/components/DiodeBench.svelte';
 	import TransistorLab from '#lib/widgets/components/TransistorLab.svelte';
 	import TransformerBench from '#lib/widgets/components/TransformerBench.svelte';
@@ -122,7 +123,7 @@
 	<p>Four numbers describe a diode. You will meet each of them on the test bench below.</p>
 	<ul>
 		<li>
-			<b>Forward voltage.</b> Push the right way and, at first, almost nothing happens. Once the push reaches about <b>0.6–0.7 V</b> (for silicon), the
+			<b>Forward voltage</b> (also called the <b>bias voltage</b>). Push the right way and, at first, almost nothing happens. Once the push reaches about <b>0.6–0.7 V</b> (for silicon), the
 			diode opens up and current flows freely. From then on it always keeps about 0.7 V for itself, however much current flows: its <b>voltage drop</b>.
 		</li>
 		<li>
@@ -138,7 +139,7 @@
 	<Callout kind="analogy">
 		<p>
 			A diode is a cat flap that only swings outwards. It needs a firm nudge to open (the forward voltage). A little draught gets through the gaps even
-			when it’s shut (leakage). And if a big dog shoves hard enough from the wrong side, it breaks (the PIV), after which it swings both ways for good.
+			when it’s shut (leakage). And if a big dog shoves hard enough from the wrong side, it breaks (the <Abbr t="PIV" />), after which it swings both ways for good.
 		</p>
 	</Callout>
 	<Widget id="diode-bench" title="Diode test bench" challenge="Complete all four missions.">
@@ -159,8 +160,8 @@
 		must be chosen with their power in mind, and big ones are bolted to a heatsink.
 	</p>
 	<p>
-		Choosing the PIV has a trap. On <Abbr t="AC" />, a diode must block the <b>peak</b> of the reverse voltage, not the rms value. On 230 V mains the
-		peak is about 325 V (<a href="/learn/ac-signals#mains">Mains</a>), so a diode rated at 250 V would not survive. Always pick a PIV comfortably above
+		Choosing the <Abbr t="PIV" /> has a trap. On <Abbr t="AC" />, a diode must block the <b>peak</b> of the reverse voltage, not the <Abbr t="rms" /> value. On 230 V mains the
+		peak is about 325 V (<a href="/learn/ac-signals#mains">Mains</a>), so a diode rated at 250 V would not survive. Always pick a <Abbr t="PIV" /> comfortably above
 		the peak.
 	</p>
 	<Drill title="Inside the junction">
@@ -177,7 +178,7 @@
 		</p>
 	</Drill>
 	<Callout kind="exam">
-		<p>Silicon forward voltage: 0.6–0.7 V. PIV: the highest reverse voltage. Leakage: the tiny reverse current. A diode must survive the <b>peak</b>.</p>
+		<p>Silicon forward voltage: 0.6–0.7 V. <Abbr t="PIV" />: the highest reverse voltage. Leakage: the tiny reverse current. A diode must survive the <b>peak</b>.</p>
 	</Callout>
 	<Callout kind="ireland">
 		<p>
@@ -196,7 +197,7 @@
 		{#each familySvgs as d (d.kind)}
 			<figure>
 				{@html d.svg}
-				<figcaption><b>{d.name}</b>{#if d.deeper}<span class="chip tag">deeper</span>{/if}<br /><span class="tiny muted">{d.job}</span></figcaption>
+				<figcaption><b><AbbrText text={d.name} /></b>{#if d.deeper}<span class="chip tag">deeper</span>{/if}<br /><span class="tiny muted"><AbbrText text={d.job} /></span></figcaption>
 			</figure>
 		{/each}
 	</div>
@@ -211,7 +212,7 @@
 		</li>
 		<li>
 			<b>Light-emitting diode (<Abbr t="LED" />):</b> gives out light while forward current flows. Indicators, displays, room lighting, even lasers. An
-			LED needs more push than a silicon diode and always a series resistor to limit its current.
+			<Abbr t="LED" /> needs more push than a silicon diode and always a series resistor to limit its current.
 		</li>
 		<li>
 			<b>Photodiode:</b> lets current through when light falls on it. Remote-control receivers, light sensors and optical-fibre links use them.
@@ -221,7 +222,7 @@
 	<div class="fig">{@html zenerReg}</div>
 	<p>
 		If the input rises, the Zener simply conducts a bit more, the series resistor drops the extra volts, and the output stays at 5.1 V. Notice the
-		difference between the two kinds of breakdown: for an ordinary diode, going past the PIV is a disaster. For a Zener, breakdown is planned. It is
+		difference between the two kinds of breakdown: for an ordinary diode, going past the <Abbr t="PIV" /> is a disaster. For a Zener, breakdown is planned. It is
 		the whole point.
 	</p>
 	<Callout kind="analogy">
@@ -231,7 +232,7 @@
 		</p>
 	</Callout>
 	<Callout kind="tip">
-		<p>LED arrows point <b>out</b>: light leaves. Photodiode arrows point <b>in</b>: light arrives.</p>
+		<p><Abbr t="LED" /> arrows point <b>out</b>: light leaves. Photodiode arrows point <b>in</b>: light arrives.</p>
 	</Callout>
 	<Drill title="The varicap: a diode as a tuning knob">
 		<p>
@@ -242,7 +243,7 @@
 	</Drill>
 	<Drill title="LED colours" level="rabbit">
 		<p>
-			The colour of an LED depends on the material, and so does its forward voltage: roughly 2 V for red and about 3 V for blue or white. Blue LEDs
+			The colour of an <Abbr t="LED" /> depends on the material, and so does its forward voltage: roughly 2 V for red and about 3 V for blue or white. Blue <Abbr t="LED" />s
 			were the hard one to make; their inventors won a Nobel prize in 2014.
 		</p>
 	</Drill>
@@ -263,11 +264,11 @@
 		<b>emitter</b> (E). The arrow on the emitter shows which way conventional current flows there.
 	</p>
 	<div class="pair">
-		<figure>{@html npn}<figcaption class="small">NPN: the arrow points out</figcaption></figure>
-		<figure>{@html pnp}<figcaption class="small">PNP: the arrow points in</figcaption></figure>
+		<figure>{@html npn}<figcaption class="small"><Abbr t="NPN" />: the arrow points out</figcaption></figure>
+		<figure>{@html pnp}<figcaption class="small"><Abbr t="PNP" />: the arrow points in</figcaption></figure>
 	</div>
 	<Callout kind="memory">
-		<p>NPN: the arrow is <b>N</b>ot <b>P</b>ointing i<b>N</b>.</p>
+		<p><Abbr t="NPN" />: the arrow is <b>N</b>ot <b>P</b>ointing i<b>N</b>.</p>
 	</Callout>
 	<p>
 		The base and emitter form a diode junction, so they behave like one: until the base–emitter voltage <i>V</i><sub>BE</sub> reaches about
@@ -276,12 +277,12 @@
 	</p>
 	<p>
 		Once it is on, two currents flow: a small <b>base current</b> <i>I</i><sub>B</sub> and a much bigger <b>collector current</b>
-		<i>I</i><sub>C</sub>. Both leave through the emitter, so the emitter carries their sum (currents meeting at a point add up, as in
-		<a href="/learn/resistors#parallel">parallel circuits</a>):
+		<i>I</i><sub>C</sub>. In an <Abbr t="NPN" /> both flow in and leave together through the emitter (in a <Abbr t="PNP" /> all three run the other way), so the
+		emitter carries their sum (currents meeting at a point add up, as in <a href="/learn/resistors#parallel">parallel circuits</a>):
 	</p>
 	<div class="fig">{@html currents}</div>
 	<Formula block tex={'I_{\\text{E}} = I_{\\text{C}} + I_{\\text{B}}'} />
-	<p>How many times bigger the collector current is than the base current is the transistor’s <b>current gain</b>, β (the Greek letter beta):</p>
+	<p>How many times bigger the collector current is than the base current is the transistor’s <b>current gain</b>, β (the Greek letter beta). You may also see it called the <b>transistor gain</b> or <b>amplification factor</b>:</p>
 	<Formula block tex={'\\beta = \\frac{I_{\\text{C}}}{I_{\\text{B}}} \\qquad I_{\\text{C}} = \\beta \\times I_{\\text{B}}'} />
 	<div class="card flat example">
 		<p class="eyebrow">Worked example</p>
@@ -307,17 +308,17 @@
 	<Callout kind="analogy">
 		<p>
 			Picture a big pipe from the water mains with a gate in it, and a thin side pipe whose trickle pushes the gate open. More trickle, wider gate:
-			the big flow is always β times the trickle. The push comes from the water mains, not from the trickle, which only controls it. That is the
+			the big flow is β times the trickle, until the gate is wide open (saturated). The push comes from the water mains, not from the trickle, which only controls it. That is the
 			base current steering the collector current.
 		</p>
 	</Callout>
 	<p>
-		The other big family is the <b>field-effect transistor</b> (<Abbr t="FET" />). The difference that matters: a FET is controlled by the
-		<b>voltage</b> on its control lead, and draws almost no current from whatever drives it. A BJT is controlled by the <b>current</b> into its base.
+		The other big family is the <b>field-effect transistor</b> (<Abbr t="FET" />). The difference that matters: a <Abbr t="FET" /> is controlled by the
+		<b>voltage</b> on its control lead, the <b>gate</b>, and draws almost no current from whatever drives it. A <Abbr t="BJT" /> is controlled by the <b>current</b> into its base.
 	</p>
 	<Drill title="FET terminals">
 		<p>
-			A FET’s leads are the <b>gate</b> (like the base), the <b>source</b> (like the emitter) and the <b>drain</b> (like the collector). The
+			A <Abbr t="FET" />’s leads are the <b>gate</b> (like the base), the <b>source</b> (like the emitter) and the <b>drain</b> (like the collector). The
 			<Abbr t="MOSFET" /> is the commonest kind: computer chips are built from billions of tiny ones, and big ones drive many modern
 			<Abbr t="RF" /> power amplifiers.
 		</p>
@@ -340,11 +341,11 @@
 	<Callout kind="exam">
 		<p>
 			Turn-on <i>V</i><sub>BE</sub> ≈ 0.6–0.7 V. <i>I</i><sub>E</sub> = <i>I</i><sub>C</sub> + <i>I</i><sub>B</sub>. β = <i>I</i><sub>C</sub> ÷
-			<i>I</i><sub>B</sub>. A BJT is current-controlled, a FET voltage-controlled.
+			<i>I</i><sub>B</sub>. A <Abbr t="BJT" /> is current-controlled, a <Abbr t="FET" /> voltage-controlled.
 		</p>
 	</Callout>
 	<Callout kind="ireland">
-		<p>For the Irish exam you study the BJT in some detail, but for the FET you only need to know that its voltage, not a current, controls it.</p>
+		<p>For the Irish exam you study the <Abbr t="BJT" /> in some detail, but for the <Abbr t="FET" /> you only need to know that its voltage, not a current, controls it.</p>
 	</Callout>
 	<Check qid="cp-beta" />
 	<Check qid="cp-npn-pnp" label="Name that symbol" />
@@ -371,7 +372,7 @@
 		</li>
 	</ul>
 	<p>
-		So a small changing <b>voltage</b> on the grid controls a large anode current. That is an amplifier, and like a FET it is controlled by voltage.
+		So a small changing <b>voltage</b> on the grid controls a large anode current. That is an amplifier, and like a <Abbr t="FET" /> it is controlled by voltage.
 	</p>
 	<Callout kind="analogy">
 		<p>
@@ -382,7 +383,7 @@
 	<p>
 		Valves are still found in some high-power <Abbr t="RF" /> amplifiers. They give a lot of watts fairly cheaply, and they cope better than
 		transistors with a <b>badly matched load</b>: an antenna system that isn’t the impedance the amplifier expects (more in
-		<a href="/learn/feedlines#impedance">Transmission Lines &amp; SWR: Characteristic impedance</a>). The downsides: the heater wastes power, they need time to warm up, they wear out like light
+		<a href="/learn/feedlines#impedance"><AbbrText text="Transmission Lines &amp; SWR: Characteristic impedance" interactive={false} /></a>). The downsides: the heater wastes power, they need time to warm up, they wear out like light
 		bulbs and must be replaced, and they need <b>thousands of volts</b>.
 	</p>
 	<Callout kind="warn" title="Valve equipment can kill">
@@ -394,23 +395,23 @@
 	</Callout>
 	<p>
 		At the other extreme is the <b>integrated circuit</b> (<Abbr t="IC" />): many transistors, diodes, resistors and capacitors made together on one
-		small chip of silicon, sealed in plastic or ceramic with metal pins. One IC can hold anything from a handful of parts to billions.
+		small chip of silicon, sealed in plastic or ceramic with metal pins. One <Abbr t="IC" /> can hold anything from a handful of parts to billions.
 	</p>
 	<p>Inside a modern transceiver you would find both kinds:</p>
 	<ul>
 		<li>
-			<b>Digital ICs</b>, the “chips”, do the thinking with ones and zeros. A microprocessor reads the knobs and drives the display.
-			<Abbr t="ADC" />s and <Abbr t="DAC" />s turn signals into numbers and back, and <Abbr t="DSP" /> chips, <Abbr t="FPGA" />s and
-			<Abbr t="NCO" />s do the fast sums of a software-defined radio (<a href="/learn/dsp-sdr#sdr">Software-defined radio</a>). The humblest digital ICs
+			<b>Digital <Abbr t="IC" />s</b>, the “chips”, do the thinking with ones and zeros. A microprocessor reads the knobs and drives the display.
+			<Abbr t="ADC" />s and <Abbr t="DAC" />s turn signals into numbers and back, <Abbr t="DSP" /> chips and <Abbr t="FPGA" />s do the fast
+			sums, and <Abbr t="NCO" />s make oscillator signals out of numbers, all inside a software-defined radio (<a href="/learn/dsp-sdr#sdr">Software-defined radio</a>). The humblest digital <Abbr t="IC" />s
 			are logic gates and counters.
 		</li>
 		<li>
-			<b>Analogue (linear) ICs</b> handle smoothly varying voltages: the audio amplifier that drives the loudspeaker, the regulator in the power
+			<b>Analogue (linear) <Abbr t="IC" />s</b> handle smoothly varying voltages: the audio amplifier that drives the loudspeaker, the regulator in the power
 			supply, op-amp filters, and in simple sets a whole analogue radio on one chip.
 		</li>
 	</ul>
 	<Callout kind="analogy">
-		<p>An IC is a whole city of transistors on your fingernail.</p>
+		<p>An <Abbr t="IC" /> is a whole city of transistors on your fingernail.</p>
 	</Callout>
 	<Drill title="Why “valve”?" level="rabbit">
 		<p>
@@ -421,7 +422,7 @@
 	</Drill>
 	<Drill title="The op-amp">
 		<p>
-			The <b>operational amplifier</b> is a general-purpose amplifier IC with an enormous gain. On its own that gain is too big to use, but two
+			The <b>operational amplifier</b> is a general-purpose amplifier <Abbr t="IC" /> with an enormous gain. On its own that gain is too big to use, but two
 			resistors around it set the gain to exactly what you want. Audio filters, microphone amplifiers and countless measuring circuits are built
 			around op-amps.
 		</p>
@@ -429,7 +430,7 @@
 	<Callout kind="exam">
 		<p>
 			Know the triode’s four parts and what each does, that a small grid voltage controls the big anode current, and that valve equipment can kill
-			long after it is switched off. Digital ICs work with ones and zeros; analogue (linear) ICs with smoothly varying voltages.
+			long after it is switched off. Digital <Abbr t="IC" />s work with ones and zeros; analogue (linear) <Abbr t="IC" />s with smoothly varying voltages.
 		</p>
 	</Callout>
 	<Check qid="cp-triode-parts" />
@@ -438,13 +439,13 @@
 
 <Block id="transformer" title="Transformers: trading volts for amps" gist="Two coils share a magnetic core. Voltage changes by the turns ratio, current by its inverse, impedance by its square. AC only." ref="§10.5">
 	<p>
-		The heavy lump in an old power supply, or the brick on a laptop charger, contains a <b>transformer</b>. It changes the size of an AC voltage, up
+		The heavy lump in an old power supply, or the brick on a laptop charger, contains a <b>transformer</b>. It changes the size of an <Abbr t="AC" /> voltage, up
 		or down, with no moving parts.
 	</p>
 	<p>
 		It is two coils sharing an iron core. You met the key idea in <a href="/learn/resonance#inductor">Resonance</a>: a current in a coil makes a
 		magnetic field, and a <i>changing</i> field makes a voltage in any coil it passes through. The core carries the field from the first coil, the
-		<b>primary</b> (input), to the second, the <b>secondary</b> (output). AC changes all the time, so energy keeps flowing across. Steady
+		<b>primary</b> (input), to the second, the <b>secondary</b> (output). <Abbr t="AC" /> changes all the time, so energy keeps flowing across. Steady
 		<Abbr t="DC" /> makes a steady field, which induces nothing: you get one blip as you switch on, then nothing at all.
 	</p>
 	<div class="fig">{@html xfmr}</div>
@@ -460,7 +461,7 @@
 	</ul>
 	<div class="card flat example">
 		<p class="eyebrow">Worked example</p>
-		<p>A transformer has 460 turns on its primary and 24 on its secondary. 230 V AC goes in.</p>
+		<p>A transformer has 460 turns on its primary and 24 on its secondary. 230 V <Abbr t="AC" /> goes in.</p>
 		<p class="mono small">V<sub>s</sub> = 230 × 24 ÷ 460 = 12 V &nbsp;(a step-down of 19.2 : 1)</p>
 	</div>
 	<p>
@@ -473,14 +474,14 @@
 		the power is lost, mostly as heat in the core and windings.
 	</p>
 	<p>
-		Transformers also change <b>impedance</b>: the AC version of resistance, how many volts it takes to push each amp. Here comes the twist. If the turns
+		Transformers also change <b>impedance</b>: the <Abbr t="AC" /> version of resistance, how many volts it takes to push each amp. Here comes the twist. If the turns
 		ratio is <i>n</i>, the voltage changes <i>n</i> times and the current changes <i>n</i> times the <i>other</i> way, so volts per amp changes
 		<i>n</i> × <i>n</i> = <i>n</i>² times:
 	</p>
 	<Formula block tex={'\\frac{Z_{\\text{s}}}{Z_{\\text{p}}} = \\left(\\frac{N_{\\text{s}}}{N_{\\text{p}}}\\right)^2'} />
 	<p>
 		With turns of 1 : 4, a 50 Ω radio sees an 800 Ω antenna as 50 Ω (800 ÷ 4² = 50). That is how transformers <b>match</b> a radio to an antenna
-		whose impedance is different from its own (more in <a href="/learn/feedlines#baluns">Transmission Lines &amp; SWR: Baluns and chokes</a>).
+		whose impedance is different from its own (more in <a href="/learn/feedlines#baluns"><AbbrText text="Transmission Lines &amp; SWR: Baluns and chokes" interactive={false} /></a>).
 	</p>
 	<Widget id="transformer-bench" title="Wind a transformer" challenge="Complete all four missions.">
 		<TransformerBench />
@@ -505,7 +506,7 @@
 	</Callout>
 	<Drill title="Iron, ferrite or air?">
 		<p>
-			At 50 Hz a transformer needs a heavy iron core. At radio frequencies iron wastes too much power, so RF transformers, such as the baluns that join
+			At 50 Hz a transformer needs a heavy iron core. At radio frequencies iron wastes too much power, so <Abbr t="RF" /> transformers, such as the baluns that join
 			coax to an antenna, are wound on <b>ferrite</b>, or on nothing at all.
 		</p>
 	</Drill>
@@ -517,7 +518,7 @@
 		</p>
 	</Drill>
 	<Callout kind="exam">
-		<p>Transformers don’t work on DC. The impedance ratio is the turns ratio <b>squared</b>, not the turns ratio itself.</p>
+		<p>Transformers don’t work on <Abbr t="DC" />. The impedance ratio is the turns ratio <b>squared</b>, not the turns ratio itself.</p>
 	</Callout>
 	<Check qid="cp-xfmr-vs" />
 	<Check qid="cp-xfmr-z" label="Impedance" />
@@ -525,21 +526,21 @@
 
 <Block id="rectifier" title="From AC to DC: rectifiers" gist="A power supply turns 230 V AC into low-voltage DC in stages. One diode gives half-wave DC; a bridge of four diodes uses both halves of every cycle." ref="§10.6, 10.6.3">
 	<p>
-		A 100 W transceiver wants about <b>13.5–13.8 V DC</b> at up to about <b>20 A</b>. The wall socket offers 230 V AC. A <b>power supply unit</b> (<Abbr t="PSU" />) bridges the gap in stages, and you now know almost every part it needs:
+		A 100 W transceiver wants about <b>13.5–13.8 V <Abbr t="DC" /></b> at up to about <b>20 A</b>. The wall socket offers 230 V <Abbr t="AC" />. A <b>power supply unit</b> (<Abbr t="PSU" />) bridges the gap in stages, and you now know almost every part it needs:
 	</p>
 	<div class="stages" role="list">
 		{#each stageSvgs as s, i (s.name)}
 			<div class="stage" role="listitem">
 				<span class="small"><b>{s.name}</b></span>
 				{@html s.svg}
-				<span class="tiny muted">{s.out}</span>
+				<span class="tiny muted"><AbbrText text={s.out} /></span>
 			</div>
 			{#if i < stageSvgs.length - 1}<span class="arrow" aria-hidden="true">→</span>{/if}
 		{/each}
 	</div>
 	<p>
 		The transformer you already know. Next comes the <b>rectifier</b>, which makes the current flow one way only. The simplest is a single diode:
-		<b>half-wave rectification</b>. It passes the halves of the AC that push the right way and blocks the others. What comes out is DC (it never
+		<b>half-wave rectification</b>. It passes the halves of the <Abbr t="AC" /> that push the right way and blocks the others. What comes out is <Abbr t="DC" /> (it never
 		reverses), but it arrives in bumps, with gaps where the other halves were: 50 bumps a second from 50 Hz mains.
 	</p>
 	<div class="fig">{@html halfTrace}</div>
@@ -573,7 +574,7 @@
 	</Drill>
 	<Drill title="Bridges in a box">
 		<p>
-			You rarely wire four separate diodes. Bridge rectifiers come as one block with four leads, marked ~ ~ for the AC in and + and − for the DC out.
+			You rarely wire four separate diodes. Bridge rectifiers come as one block with four leads, marked ~ ~ for the <Abbr t="AC" /> in and + and − for the <Abbr t="DC" /> out.
 		</p>
 	</Drill>
 	<Callout kind="exam">
@@ -584,7 +585,7 @@
 
 <Block id="smoothing-regulation" title="Smoothing, regulating, and switch-mode supplies" gist="A reservoir capacitor fills on every peak and feeds the load in between. A regulator holds the output steady. Switch-mode supplies are small and light but can be electrically noisy." ref="§10.6.1–10.6.4">
 	<p>
-		Bumpy DC would make a radio hum and misbehave. The cure is a <b>capacitor</b> (<a href="/learn/resonance#capacitor">Resonance</a>): a store of
+		Bumpy <Abbr t="DC" /> would make a radio hum and misbehave. The cure is a <b>capacitor</b> (<a href="/learn/resonance#capacitor">Resonance</a>): a store of
 		charge, like a small tank. A big one, thousands of microfarads (µF), goes across the rectifier’s output as a <b>smoothing</b> or
 		<b>reservoir capacitor</b>.
 	</p>
@@ -603,19 +604,19 @@
 		</p>
 	</Callout>
 	<p>
-		With a light load, the capacitor charges almost all the way to the <b>peak</b> of the AC (peak = 1.414 × rms, from
-		<a href="/learn/ac-signals#rms">rms</a>), minus the diode drops:
+		With a light load, the capacitor charges almost all the way to the <b>peak</b> of the <Abbr t="AC" /> (peak = 1.414 × <Abbr t="rms" />, from
+		<a href="/learn/ac-signals#rms"><AbbrText text="rms" interactive={false} /></a>), minus the diode drops:
 	</p>
 	<Formula block tex={'V_{\\text{DC}} \\approx 1.414 \\times V_{\\text{rms}} - 1.4'} label="bridge rectifier, big capacitor, light load" />
 	<p>
-		An 18 V rms winding peaks at 1.414 × 18 ≈ 25.5 V, so through a bridge it gives about 24 V of DC. Even when smooth, that DC still moves around:
+		An 18 V <Abbr t="rms" /> winding peaks at 1.414 × 18 ≈ 25.5 V, so through a bridge it gives about 24 V of <Abbr t="DC" />. Even when smooth, that <Abbr t="DC" /> still moves around:
 		the mains voltage wanders, and the voltage sags whenever the radio starts drawing 20 A to transmit (the same sag as in
 		<a href="/learn/electricity#voltage">Electricity</a>). So the last stage is a <b>regulator</b>, or <b>stabiliser</b>, which holds the output at
-		exactly what the radio wants, usually 13.5–13.8 V, whatever happens. It can be built from a Zener and a transistor, or bought as a regulator IC.
+		exactly what the radio wants, usually 13.5–13.8 V, whatever happens. It can be built from a Zener and a transistor, or bought as a regulator <Abbr t="IC" />.
 	</p>
 	<p>
 		A regulator needs <b>headroom</b>: its input must stay a couple of volts above its output even at the bottom of the ripple, or the dips get
-		through. That is why the supply is built to give 24 V of DC for a 13.8 V output, and not just 15 V. The price: a simple (<b>linear</b>) regulator gets rid of
+		through. That is why the supply is built to give 24 V of <Abbr t="DC" /> for a 13.8 V output, and not just 15 V. The price: a simple (<b>linear</b>) regulator gets rid of
 		the extra volts by turning them into heat:
 	</p>
 	<Formula block tex={'P = (V_{\\text{in}} - V_{\\text{out}}) \\times I'} symbols={REG} />
@@ -653,9 +654,9 @@
 	</p>
 	<Callout kind="tip" title="Noise hunt">
 		<p>
-			Cheap switch-mode phone chargers and the supplies inside LED lamps are the most common sources of RF noise in a home. To find yours, listen on a
+			Cheap switch-mode phone chargers and the supplies inside <Abbr t="LED" /> lamps are the most common sources of <Abbr t="RF" /> noise in a home. To find yours, listen on a
 			battery-powered radio and unplug things one at a time. Keeping equipment from disturbing each other is called electromagnetic compatibility
-			(<Abbr t="EMC" />), and it has its own module: <a href="/learn/emc">Interference & EMC</a>.
+			(<Abbr t="EMC" />), and it has its own module: <a href="/learn/emc"><AbbrText text="Interference & EMC" interactive={false} /></a>.
 		</p>
 	</Callout>
 	<Drill title="The diode’s PIV, once more">
@@ -679,8 +680,8 @@
 	</Callout>
 	<Callout kind="exam">
 		<p>
-			A station power supply turns 230 V AC into about 13.5–13.8 V DC: transformer, rectifier, smoothing, regulator. Switch-mode: small, light and
-			efficient, but a source of RF noise. Linear: heavy, but quiet.
+			A station power supply turns 230 V <Abbr t="AC" /> into about 13.5–13.8 V <Abbr t="DC" />: transformer, rectifier, smoothing, regulator. Switch-mode: small, light and
+			efficient, but a source of <Abbr t="RF" /> noise. Linear: heavy, but quiet.
 		</p>
 	</Callout>
 	<Check qid="cp-smoothing-cap" />
@@ -699,7 +700,7 @@
 			<p><b>Power gain:</b> how many times bigger the output power is. 2 W in and 50 W out is a gain of 50 ÷ 2 = 25.</p>
 			<Formula block tex={'G = \\frac{P_{\\text{out}}}{P_{\\text{in}}}'} symbols={GAIN} />
 			<p>
-				Gains are often given in decibels (<a href="/learn/decibels#three-and-ten">Decibels</a>): ×2 = 3 dB, ×10 = 10 dB, ×100 = 20 dB.
+				Gains are often given in decibels (<a href="/learn/decibels#three-and-ten">Decibels</a>): ×2 = 3 <Abbr t="dB" />, ×10 = 10 dB, ×100 = 20 dB.
 			</p>
 		</li>
 		<li>
@@ -715,8 +716,9 @@
 			<b>Frequency range:</b> the frequencies it works on. An <Abbr t="HF" /> amplifier built for 1.8–30 MHz won’t work on the 2 m band.
 		</li>
 		<li>
-			<b>Stability:</b> it must amplify only what you feed it, never start oscillating on its own. You’ve heard an unstable amplifier: the howl when a
-			microphone gets too close to its loudspeaker. An unstable RF amplifier can transmit on frequencies you never chose.
+			<b>Stability:</b> it keeps the frequency of what you feed it and never starts oscillating on its own. You’ve heard such an oscillation: the howl
+			when a microphone gets too close to its loudspeaker, and the output feeds back into the input. An unstable <Abbr t="RF" /> amplifier can transmit on
+			frequencies you never chose.
 		</li>
 		<li>
 			<p>
@@ -726,6 +728,10 @@
 			<p>
 				A transmitter drawing 20 A from 13.8 V takes in 276 W. If 100 W of <Abbr t="RF" /> comes out, it is 100 ÷ 276 × 100 % ≈ 36 % efficient,
 				and 176 W becomes heat.
+			</p>
+			<p>
+				Strictly, efficiency counts <i>all</i> the power going in: the drive signal as well as the supply. The drive is usually so small next to the
+				supply that you can leave it out, as here.
 			</p>
 		</li>
 	</ol>
@@ -743,7 +749,7 @@
 			fairly simple. It should still distort very little, which is why it is class A or AB (next block).
 		</li>
 		<li>
-			<b>RF amplifiers</b> sit in every receiver, lifting the tiny signals from the antenna, and in every transmitter, raising the signal to 5–100 W or
+			<b><Abbr t="RF" /> amplifiers</b> sit in every receiver, lifting the tiny signals from the antenna, and in every transmitter, raising the signal to 5–100 W or
 			so. Separate external amplifiers can take that to 1 kW and beyond.
 		</li>
 	</ul>
@@ -756,7 +762,7 @@
 	</Drill>
 	<Drill title="Where the heat goes">
 		<p>
-			A 100 W transmitter may turn more power into heat than into RF. That heat must go somewhere, which is why transceivers have big finned heatsinks
+			A 100 W transmitter may turn more power into heat than into <Abbr t="RF" />. That heat must go somewhere, which is why transceivers have big finned heatsinks
 			and fans that roar on long transmissions, and why the supply must deliver 20 A even though only 100 W goes up the coax.
 		</p>
 	</Drill>
@@ -771,7 +777,7 @@
 
 <Block id="classes" title="Amplifier classes A, AB, B and C" gist="Bias decides how much of each cycle the device conducts: all of it (A), most (AB), half (B) or less than half (C). More efficiency costs linearity." ref="§10.7.2–10.7.3, 10.7.5–10.7.6">
 	<p>
-		Remember that a transistor does nothing until its base reaches about 0.65 V. An amplifier adds a steady DC voltage under the signal, the
+		Remember that a transistor does nothing until its base reaches about 0.65 V. An amplifier adds a steady <Abbr t="DC" /> voltage under the signal, the
 		<b>bias</b>, and that decides how much of each cycle sits above the turn-on point. One cycle is 360° (<a href="/learn/ac-signals#sine">Sine waves</a>),
 		so we describe it in degrees. This choice gives four classes:
 	</p>
@@ -811,7 +817,7 @@
 	<ul>
 		<li>
 			If the message is in the strength, the amplifier must be <b>linear</b>. That covers <Abbr t="AM" /> and <Abbr t="SSB" />, the main voice
-			mode on HF, which carries your voice in its strength (<a href="/learn/modulation#ssb">Modulation</a>). They need class A, AB, or B as a
+			mode on <Abbr t="HF" />, which carries your voice in its strength (<a href="/learn/modulation#ssb">Modulation</a>). They need class A, AB, or B as a
 			push-pull pair.
 		</li>
 		<li>
@@ -822,7 +828,7 @@
 		</li>
 		<li>Audio stages use class A or AB, for low distortion.</li>
 		<li>
-			Most transceivers’ RF power amplifiers are class AB, or B as a push-pull pair: linear enough for every mode, at a decent efficiency.
+			Most transceivers’ <Abbr t="RF" /> power amplifiers are class AB, or B as a push-pull pair: linear enough for every mode, at a decent efficiency.
 		</li>
 	</ul>
 	<p>Now set the bias yourself, and pick the right class for two jobs:</p>
@@ -836,19 +842,19 @@
 		<p>
 			A class A transistor sits half-on all the time, with current flowing and volts across it, even when there is no signal at all. That standing
 			current is pure heat. A class C transistor is off for most of each cycle, and when it does conduct it is switched hard on, with very few volts
-			across it. Little current with volts, or volts with little current, means little heat.
+			across it. Volts with no current, or current with almost no volts, means little heat.
 		</p>
 	</Drill>
 	<Drill title="Classes D, E and beyond" level="rabbit">
 		<p>
 			Switch the transistors fully on and off very fast, like a switch-mode supply, and efficiency approaches 100 %. These switching classes (D, E, F)
-			are not linear by themselves, but clever designs get round that: most modern audio amplifiers are class D. Not in the exam.
+			are not linear by themselves, but clever designs get round that: many modern audio amplifiers are class D. Not in the exam.
 		</p>
 	</Drill>
 	<Callout kind="exam">
 		<p>
-			Efficiencies: A 25–30 %, AB 50–60 %, B 65 %, C 80 %. Only class A gives an output identical to the input. Common RF power amplifiers are
-			class AB and B. Class C suits FM, CW and one-tone data modes such as RTTY and FT8, never AM or SSB.
+			Efficiencies: A 25–30 %, AB 50–60 %, B 65 %, C 80 %. Only class A gives an output identical to the input. Common <Abbr t="RF" /> power amplifiers are
+			class AB and B. Class C suits <Abbr t="FM" />, <Abbr t="CW" /> and one-tone data modes such as <Abbr t="RTTY" /> and <Abbr t="FT8" />, never <Abbr t="AM" /> or <Abbr t="SSB" />.
 		</p>
 	</Callout>
 	<Check qid="cp-class-figure" />
@@ -884,7 +890,7 @@
 		<p>Both products are just 1 kHz outside the two tones. No filter can remove them without removing your own signal too.</p>
 	</div>
 	<p>
-		In the next widget, levels are in dB below your signal (<a href="/learn/decibels#ratios">Decibels</a>): −10 dB is a tenth of the power, −20 dB a
+		In the next widget, levels are in <Abbr t="dB" /> below your signal (<a href="/learn/decibels#ratios">Decibels</a>): −10 dB is a tenth of the power, −20 dB a
 		hundredth, −30 dB a thousandth. A clean transmitter keeps its unwanted products far down.
 	</p>
 	<Widget id="overdrive-lab" title="Don’t overdrive it" challenge="Complete all four missions.">
@@ -898,8 +904,8 @@
 	</Callout>
 	<p>
 		Transmitters help you with <b><Abbr t="ALC" /></b>, automatic level control: feedback from the power amplifier that turns the drive down as the
-		output nears its limit. It helps, but it can’t rescue grossly excessive drive, and a poor ALC can add distortion of its own. Set the microphone
-		gain, or the audio level from a computer for data modes, so the ALC barely moves.
+		output nears its limit. It helps, but it can’t rescue grossly excessive drive, and a poor <Abbr t="ALC" /> can add distortion of its own. Set the microphone
+		gain, or the audio level from a computer for data modes, so the <Abbr t="ALC" /> barely moves.
 	</p>
 	<Callout kind="warn" title="Never overdrive">
 		<p>
@@ -909,7 +915,7 @@
 	</Callout>
 	<Drill title="The two-tone test">
 		<p>
-			To check an SSB transmitter, feed it two clean audio tones and look at its output on a spectrum analyser
+			To check an <Abbr t="SSB" /> transmitter, feed it two clean audio tones and look at its output on a spectrum analyser
 			(<a href="/learn/measurements#spectrum">Measurements</a>). You see the two tones, and the intermodulation products either side of them. The
 			further down they are, the cleaner the transmitter.
 		</p>
@@ -921,7 +927,7 @@
 		</p>
 	</Drill>
 	<Callout kind="exam">
-		<p>Harmonics: exact multiples, far away, filterable. IMD: mixing products, close by, not filterable. The cure for both is not to overdrive.</p>
+		<p>Harmonics: exact multiples, far away, filterable. <Abbr t="IMD" />: mixing products, close by, not filterable. The cure for both is not to overdrive.</p>
 	</Callout>
 	<Check qid="cp-lpf-imd" />
 </Block>

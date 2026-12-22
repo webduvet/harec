@@ -133,7 +133,7 @@ export function ssbHeard(
 // so these are for the teaching widget, not exam formulas.
 
 /** Occupied bandwidth (Hz, measured 30 dB down) of CW keyed with smooth edges of the given rise/fall time. */
-export const cwBandwidthHz = (riseMs: number) => 800 / riseMs;
+export const cwBandwidthHz = (riseMs: number) => Math.min(800 / riseMs, 1500);
 
 /** Fastest comfortable speed (WPM) for a rise time: a dit must last at least 4 rise times. */
 export const cwMaxWpm = (riseMs: number) => 300 / riseMs;

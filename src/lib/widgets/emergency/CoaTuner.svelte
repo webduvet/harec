@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { HF_CENTRES, R1_80M, ZONE_KHZ, zoneOf, mhz, type HfCentre } from '#lib/content/data/emergency';
 
 	const w = useWidget();
@@ -110,7 +111,7 @@
 		else if (Math.abs(d) <= ZONE_KHZ)
 			fb = {
 				ok: false,
-				text: `${here} is ${Math.abs(d)} kHz from ${mhz(c.f)}: inside the emergency zone. Even CW must keep off a centre of activity while it’s in emergency use.`
+				text: `${here} is ${d === 0 ? 'the centre itself' : `${Math.abs(d)} kHz from ${mhz(c.f)}`}: inside the emergency zone. Even CW must keep off a centre of activity while it’s in emergency use.`
 			};
 		else if (Math.abs(d) < ZONE_ROOM)
 			fb = {
@@ -199,12 +200,12 @@
 	<ol class="missions">
 		{#each MISSIONS as m, i (i)}
 			<li class={[i < mission && 'done', i === mission && 'now']}>
-				<span class="mk" aria-hidden="true">{i < mission ? '✓' : '○'}</span>{m.text}<span class="sr-only">{i < mission ? ' (done)' : ''}</span>
+				<span class="mk" aria-hidden="true">{i < mission ? '✓' : '○'}</span><span><AbbrText text={m.text} /></span><span class="sr-only">{i < mission ? ' (done)' : ''}</span>
 			</li>
 		{/each}
 	</ol>
 	<div aria-live="polite">
-		{#if fb}<p class={['fb', fb.ok ? 'good' : 'bad']}><b>{fb.ok ? '✓' : '✗'}</b> {fb.text}</p>{/if}
+		{#if fb}<p class={['fb', fb.ok ? 'good' : 'bad']}><b>{fb.ok ? '✓' : '✗'}</b> <AbbrText text={fb.text} /></p>{/if}
 		{#if mission >= MISSIONS.length}<p class="tiny muted">All missions done. Explore 17 m and 15 m too: those centres are in the band plan, but you needn’t memorise them.</p>{/if}
 	</div>
 </div>

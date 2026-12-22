@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useWidget } from '#lib/components/lesson/context.svelte';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 	import { CORE_QCODES, type QCode } from '#lib/content/data/qcodes';
 	import { makeRng, randomSeed, type Rng } from '#lib/quiz/rng';
 
@@ -50,8 +51,8 @@
 	</div>
 
 	{#if card}
-		<button class={['card3d', { flipped }]} onclick={() => (flipped = !flipped)} aria-label="Flip card">
-			<span class="face front">
+		<button class={['card3d', { flipped }]} onclick={() => (flipped = !flipped)} title="Flip card">
+			<span class="face front" aria-hidden={flipped}>
 				{#if direction === 'code'}
 					<span class="code mono">{card.code}</span>
 					<span class="hint small muted">What does it mean? Click to flip.</span>
@@ -60,11 +61,11 @@
 					<span class="hint small muted">Which Q-code? Click to flip.</span>
 				{/if}
 			</span>
-			<span class="face back">
+			<span class="face back" aria-hidden={!flipped}>
 				<span class="code mono small-code">{card.code}</span>
 				<span class="row-q"><b>{card.code}?</b> {card.question}</span>
 				<span class="row-q"><b>{card.code}</b> {card.answer}</span>
-				{#if card.tip}<span class="tip small">{card.tip}</span>{/if}
+				{#if card.tip}<span class="tip small"><AbbrText text={card.tip} interactive={false} /></span>{/if}
 			</span>
 		</button>
 		<div class="actions">
@@ -100,22 +101,22 @@
 		box-shadow: var(--shadow);
 	}
 	.card3d {
-		position: relative;
-		display: block;
+		display: grid;
 		width: 100%;
 		max-width: 460px;
-		height: 210px;
+		min-height: 210px;
 		margin: 1rem auto;
 		border: 0;
 		background: none;
 		cursor: pointer;
+		padding: 0;
 		perspective: 900px;
 		font: inherit;
 		color: inherit;
 	}
+	/* both faces share one grid cell, so the card grows to fit the longer side on narrow screens */
 	.face {
-		position: absolute;
-		inset: 0;
+		grid-area: 1 / 1;
 		display: flex;
 		flex-direction: column;
 		align-items: center;

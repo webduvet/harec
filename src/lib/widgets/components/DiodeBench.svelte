@@ -4,6 +4,7 @@
 	import { diodeBody } from '#lib/circuits/components-symbols';
 	import { resistorShape } from '#lib/circuits/network';
 	import { si } from '#lib/quiz/format';
+	import AbbrText from '#lib/components/lesson/AbbrText.svelte';
 
 	const w = useWidget();
 	let dir = $state<BenchDir>('forward');
@@ -19,6 +20,12 @@
 		if (d === dir) return;
 		dir = d;
 		supply = 0;
+	}
+
+	/** A blown diode is swapped, not repaired; the ticked missions stay. */
+	function newDiode() {
+		supply = 0;
+		blown = false;
 	}
 
 	const fmtV = (v: number) => (dir === 'forward' ? v.toFixed(2) : v.toFixed(0));
@@ -88,7 +95,7 @@
 		if (blown)
 			return {
 				kind: 'bad',
-				text: `Breakdown! Past its ${DIODE.piv} V peak inverse voltage the junction failed. It is now a short circuit that conducts both ways. Press Reset for a new diode.`
+				text: `Breakdown! Past its ${DIODE.piv} V peak inverse voltage the junction failed. It is now a short circuit that conducts both ways. Fit a new diode to carry on.`
 			};
 		if (dir === 'forward') {
 			if (supply === 0) return { kind: 'info', text: 'Forward: the battery’s + goes to the anode. Raise the supply.' };
@@ -229,11 +236,12 @@
 	</div>
 
 	<p class="small mono readout">{readout}</p>
-	<p class={['small', 'status', status.kind]} aria-live="polite">{status.text}</p>
+	<p class={['small', 'status', status.kind]} aria-live="polite"><AbbrText text={status.text} /></p>
+	{#if blown}<button class="btn small" onclick={newDiode}>Fit a new diode</button>{/if}
 
 	<ul class="missions">
 		{#each MISSIONS as m (m.id)}
-			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> {m.text}</li>
+			<li class={{ done: achieved[m.id] }}><span aria-hidden="true">{achieved[m.id] ? '✓' : '○'}</span> <AbbrText text={m.text} /></li>
 		{/each}
 	</ul>
 </div>

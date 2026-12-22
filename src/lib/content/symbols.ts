@@ -42,7 +42,7 @@ const CORE: Record<string, SymbolInfo> = {
 	ell: { sym: 'ℓ', name: 'Length of the wire', unit: 'metres (m)' },
 	A: { sym: 'A', name: 'Cross-sectional area of the wire', unit: 'square metres (m²)' },
 	lambda: { sym: 'λ (lambda)', name: 'Wavelength', unit: 'metres (m)' },
-	c: { sym: 'c', name: 'Speed of light', unit: 'about 300 000 000 m/s' },
+	c: { sym: 'c', name: 'Speed of light', unit: 'metres per second (about 300 000 000)' },
 	f: { sym: 'f', name: 'Frequency', unit: 'hertz (Hz)' },
 	d_km: { sym: 'd', name: 'Distance to the radio horizon', unit: 'kilometres (km)' },
 	h_m: { sym: 'h', name: 'Height of the antenna above the ground', unit: 'metres (m)' },

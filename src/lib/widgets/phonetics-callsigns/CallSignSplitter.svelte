@@ -93,7 +93,14 @@
 	function pickReason(r: BrokenReason) {
 		const real = diagnose(card.call)!;
 		if (r !== real) {
-			fb = { ok: false, text: `“${REASON_TEXT[r]}” isn’t the problem here. Check in order: does it end in a letter? Is there a digit in place 2 or 3? What is in front of it and after it?` };
+			// EI25KITE looks like it has no single digit: say which digit counts. Place 3 wins over place 2,
+			// because in S59ABCDE the 5 belongs to the prefix (S5)
+			const at = [2, 1].find((k) => /\d/.test(card.call[k] ?? ''));
+			const hint =
+				r === 'digit' && at !== undefined
+					? `There is a digit in place ${at + 1}: the ${showCall(card.call[at])}. Everything after it, further digits included, is the suffix. Now check what is in front of it and behind it.`
+					: 'Check in order: does it end in a letter? Is there a digit in place 2 or 3? What is in front of it and after it?';
+			fb = { ok: false, text: `“${REASON_TEXT[r]}” isn’t the problem here. ${hint}` };
 			return;
 		}
 		asking = false;
